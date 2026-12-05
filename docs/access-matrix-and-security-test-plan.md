@@ -26,13 +26,17 @@
 | Ödemeyi `paid` işaretleme | Hayır | Evet | Hayır | Evet, dekont yükleme şartıyla |
 | Dekont yükleme | Hayır | Evet | Hayır | Evet |
 | Dekont önizleme/görüntüleme | Kendi gönderisi, mevcut kural | Evet | Kapsamı netleştirilecek | Kapsamı netleştirilecek; yükleyen kişinin aynı akışta önizlemesi desteklenmeli |
+| Müşteri adı ve soyadı | Kendi bilgisi | Evet | Evet; yalnızca ad + soyad | Evet; yalnızca ad + soyad |
+| Müşteri telefon numarası, e-posta, adres ve diğer kişisel bilgiler | Kendi bilgisi / kendi adresi | Evet | Hayır | Hayır |
 | Banka alıcı bilgisi / finansal referans ve not | Kendi gönderisine ait mevcut müşteri görünümü | Evet | Hayır | Hayır; açıkça ihtiyaç ve onay olmadan |
 | `settings_audit` ve genel finansal audit | Hayır | Mevcut yönetici koruması | Hayır | Hayır |
 | Personel/izin yönetimi | Hayır | Evet | Hayır | Hayır |
 
 ### Matristeki önemli sınırlar
 
-- Personel, gönderinin sahibi olsa bile müşteri sahipliği RLS kolu üzerinden yönetim/ödeme alanlarına erişememeli.
+- Personel, müşteri kaydında yalnızca ad ve soyad alanlarını görebilir. Telefon numarası, e-posta, adres, kimlik veya diğer iletişim/kişisel bilgiler personel DTO'suna hiç eklenmemeli.
+- Yönetici müşteri kişisel bilgilerini mevcut yönetici yetkisi ve AAL2 korumasıyla görüntüleyebilir.
+- Personel, gönderinin sahibi olsa bile müşteri sahipliği RLS kolu üzerinden yönetim/ödeme alanlarına veya kişisel iletişim bilgilerine erişememeli.
 - Personel için `shipment_operations(*)` gibi geniş sorgular kullanılmamalı.
 - Personel ekranı, yalnızca ilgili görev için gereken alanları döndüren dar RPC/DTO kullanmalı.
 - Ödeme yetkisi yalnızca dekont yükleme ve aynı işlem akışında ödemeyi kaydetme yetkisini verir; genel ödeme tablosu, müşteri banka bilgileri, payment reference/note veya audit okuma hakkı vermez.
@@ -61,12 +65,13 @@
 2. Personel, atandığı gönderide yalnızca operasyon DTO'sundaki alanları görür.
 3. Personel, `shipment_operations` tablosundan `payment_status`, `approved_amount`, `payment_reference`, `payment_note` gibi finansal alanları doğrudan okuyamaz.
 4. Personel, `settings_audit` veya genel finansal audit verisini okuyamaz.
-5. Personel, müşterinin başka gönderilerine veya adreslerine erişemez.
-6. Personel kendisine `business_admins` rolü atayamaz.
-7. Personel kendi izinlerini değiştiremez veya `payments.record` iznini istemci payload'ıyla taklit edemez.
-8. Pasif personel üyeliğiyle işlem yapılamaz.
-9. Gönderi ataması kaldırıldığında yeni operasyon RPC çağrısı reddedilir.
-10. Yönetici AAL1 oturumuyla korumalı yönetim RPC'sine erişemez; AAL2 şartı korunur.
+5. Personel, müşterinin telefon numarası, e-posta adresi, açık adresi veya diğer kişisel/iletişim bilgilerini hiçbir personel listeleme, detay, arama, export veya RPC yanıtından elde edemez.
+6. Personel, müşterinin başka gönderilerine veya adreslerine erişemez.
+7. Personel kendisine `business_admins` rolü atayamaz.
+8. Personel kendi izinlerini değiştiremez veya `payments.record` iznini istemci payload'ıyla taklit edemez.
+9. Pasif personel üyeliğiyle işlem yapılamaz.
+10. Gönderi ataması kaldırıldığında yeni operasyon RPC çağrısı reddedilir.
+11. Yönetici AAL1 oturumuyla korumalı yönetim RPC'sine erişemez; AAL2 şartı korunur.
 
 ## 5. Müşteri ve sözleşme testleri
 
@@ -92,7 +97,7 @@
 
 ## 7. Uygulama öncesi kapatılacak kararlar
 
-- Ödeme yetkili personel yalnızca kendi yüklediği dekontu mu görebilir, yoksa tüm dekontları mı? Yönetici ve müşterinin mevcut görünürlüğü korunur.
+- Ödeme yetkili personel yalnızca aynı işlem akışında kendi yüklediği dekontu önizleyebilir; diğer personelin dekontlarını görüntüleme yetkisi varsayılan olarak yoktur. Yönetici ve müşterinin mevcut görünürlüğü korunur.
 - Personel ödeme yöntemini görebilmeli mi, yoksa yalnızca operasyon için gerekli genel etiket mi gösterilmeli?
 - Personel gönderi bazında mı atanacak, yoksa ortak operasyon kuyruğuna mı erişecek?
 - Kabul edilen kg'nin ödeme hesabına etkisi nedir?
