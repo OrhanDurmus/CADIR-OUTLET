@@ -3,9 +3,9 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "PAKET_ADI_BURAYA",
+      "package_name": "dev.workers.o_durmus1903.cadir_outlet.twa",
       "sha256_cert_fingerprints": [
-        "PAKET_SERTIFIKA_SHA256_BURAYA"
+        "7A:E1:F3:77:0E:56:52:C8:C0:5E:1A:E2:EA:FF:3C:02:94:CB:4F:69:9A:42:0E:4E:C8:49:A9:BD:C3:D3:9D:EB"
       ]
     }
   }
