@@ -52,7 +52,8 @@ try {
   }
   if (!adminDisposition.includes('Onaylanmayan ürün tercihleri')) throw new Error('Admin rejected-disposition queue is missing');
   if (!migration.includes('enable row level security') || !migration.includes('auth.uid()') ||
-      !migration.includes('submit_shipment_rejected_disposition') || !migration.includes('actual_items')) {
+      !migration.includes('submit_shipment_rejected_disposition') || !migration.includes('actual_items') ||
+      !migration.includes("notify pgrst, 'reload schema'")) {
     throw new Error('Rejected-disposition migration security or weighing validation is incomplete');
   }
   for (const [label, source] of [

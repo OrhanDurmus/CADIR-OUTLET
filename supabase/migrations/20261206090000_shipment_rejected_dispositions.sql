@@ -130,3 +130,5 @@ $$;
 
 revoke all on function public.submit_shipment_rejected_disposition(uuid, text) from public, anon;
 grant execute on function public.submit_shipment_rejected_disposition(uuid, text) to authenticated;
+
+notify pgrst, 'reload schema';
