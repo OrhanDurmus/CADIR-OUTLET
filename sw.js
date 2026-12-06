@@ -1,4 +1,4 @@
-const CACHE='cadir-pwa-v4';
+const CACHE='cadir-pwa-v5';
 const ASSETS=['/','/admin.html','/logo.png','/manifest.webmanifest','/sw.js'];
 
 self.addEventListener('install',event=>{

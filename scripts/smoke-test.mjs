@@ -35,7 +35,7 @@ try {
     throw new Error('Photo step does not require sales contract acceptance');
   }
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
-  if (!serviceWorker.includes('cadir-pwa-v4') || !serviceWorker.includes('/admin.html')) throw new Error('PWA cache is incomplete');
+  if (!serviceWorker.includes('cadir-pwa-v5') || !serviceWorker.includes('/admin.html')) throw new Error('PWA cache is incomplete');
 
   console.log('Smoke test passed');
 } finally {
