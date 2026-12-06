@@ -39,15 +39,16 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v12') || !serviceWorker.includes('/admin.html') || !serviceWorker.includes('/scripts/customer-disposition-v2.js')) throw new Error('PWA cache is incomplete');
+  if (!serviceWorker.includes('cadir-pwa-v13') || !serviceWorker.includes('/admin.html') || !serviceWorker.includes('/scripts/customer-disposition-v2.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, migration, scopeMigration] = await Promise.all([
+  const [customerDisposition, adminDisposition, migration, scopeMigration, paymentProofMigration] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('supabase/migrations/20261206090000_shipment_rejected_dispositions.sql', 'utf8'),
-    readFile('supabase/migrations/20261206092500_add_return_scope.sql', 'utf8')
+    readFile('supabase/migrations/20261206092500_add_return_scope.sql', 'utf8'),
+    readFile('supabase/migrations/20261206094000_require_payment_proof_for_paid_shipments.sql', 'utf8')
   ]);
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
@@ -69,6 +70,22 @@ try {
       !scopeMigration.includes('add column if not exists return_scope') ||
       !scopeMigration.includes('submit_shipment_rejected_disposition(uuid, text, text)')) {
     throw new Error('Return scope is not persisted and visible to admins');
+  }
+  if (!admin.includes("form.dataset.shipmentId=item.id") ||
+      !admin.includes("i.dataset.paymentField=k") ||
+      !admin.includes("i.dataset.paymentField=k;fields[k]=i") ||
+      !admin.includes("İşlem referansı veya BİM kart numarası") ||
+      !admin.includes("receipt.dataset.hasProof=String(files.length>0)") ||
+      !adminDisposition.includes("db.storage.from('payment-receipts').list(shipmentId)") ||
+      !adminDisposition.includes("saveButton.disabled = paid && (checking || (!hasReceipt && !hasCardReference))") ||
+      !adminDisposition.includes("event.stopImmediatePropagation()")) {
+    throw new Error('Admin paid-status update is not gated on receipt or payment reference');
+  }
+  if (!paymentProofMigration.includes('BEFORE INSERT OR UPDATE ON public.shipment_operations') ||
+      !paymentProofMigration.includes("bucket_id = 'payment-receipts'") ||
+      !paymentProofMigration.includes("NEW.payment_status = 'paid'") ||
+      !paymentProofMigration.includes('NEW.payment_reference')) {
+    throw new Error('Database payment-proof enforcement is incomplete');
   }
   if (!migration.includes('enable row level security') || !migration.includes('auth.uid()') ||
       !migration.includes('submit_shipment_rejected_disposition') || !migration.includes('actual_items') ||
