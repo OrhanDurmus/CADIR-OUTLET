@@ -10,7 +10,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 try {
   await wait(300);
-  for (const path of ['/', '/admin.html', '/manifest.webmanifest', '/sw.js', '/logo.png', '/scripts/customer-disposition-v2.js', '/scripts/admin-disposition.js']) {
+  for (const path of ['/', '/admin.html', '/manifest.webmanifest', '/sw.js', '/logo.png', '/scripts/customer-disposition-v2.js', '/scripts/admin-disposition.js', '/scripts/admin-staff.js']) {
     const response = await fetch(baseUrl + path);
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
   }
@@ -39,17 +39,21 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v13') || !serviceWorker.includes('/admin.html') || !serviceWorker.includes('/scripts/customer-disposition-v2.js')) throw new Error('PWA cache is incomplete');
+  if (!serviceWorker.includes('cadir-pwa-v14') || !serviceWorker.includes('/admin.html') ||
+      !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
+      !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
+    readFile('scripts/admin-staff.js', 'utf8'),
     readFile('supabase/migrations/20261206090000_shipment_rejected_dispositions.sql', 'utf8'),
     readFile('supabase/migrations/20261206092500_add_return_scope.sql', 'utf8'),
     readFile('supabase/migrations/20261206094000_require_payment_proof_for_paid_shipments.sql', 'utf8'),
-    readFile('supabase/migrations/20261206100000_allow_admin_payment_receipts.sql', 'utf8')
+    readFile('supabase/migrations/20261206100000_allow_admin_payment_receipts.sql', 'utf8'),
+    readFile('supabase/migrations/20261206102000_business_staff_permissions.sql', 'utf8')
   ]);
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
@@ -59,6 +63,12 @@ try {
   }
   if (!index.includes('/scripts/customer-disposition-v2.js') || !admin.includes('/scripts/admin-disposition.js')) {
     throw new Error('Rejected-disposition scripts are not loaded by the pages');
+  }
+  if (!admin.includes('<div id="staff"></div>') ||
+      !admin.includes('/scripts/admin-staff.js') ||
+      !admin.includes("window.adminStaffPermissions.includes('shipments')") ||
+      !admin.includes('window.resolveBusinessStaffAccess()')) {
+    throw new Error('Staff access is not integrated into the admin panel');
   }
   if (!adminDisposition.includes('Onaylanmayan ürün tercihleri')) throw new Error('Admin rejected-disposition queue is missing');
   if (!customerDisposition.includes('İade kapsamını seç') || !customerDisposition.includes('Tüm gönderi') ||
@@ -95,6 +105,20 @@ try {
       !receiptPolicyMigration.includes('/receipt$')) {
     throw new Error('Admin-only receipt storage policies are incomplete');
   }
+  if (!staffPermissionsMigration.includes('business_staff_permissions_check') ||
+      !staffPermissionsMigration.includes('admin_upsert_business_staff_by_email') ||
+      !staffPermissionsMigration.includes('admin_remove_business_staff') ||
+      !staffPermissionsMigration.includes('auth.jwt() ->> \'aal\' = \'aal2\'') ||
+      !staffPermissionsMigration.includes("has_business_staff_permission('shipments')") ||
+      !staffPermissionsMigration.includes("has_business_staff_permission('branding')") ||
+      !staffPermissionsMigration.includes('FOR UPDATE')) {
+    throw new Error('Staff permissions are not managed and enforced by the database');
+  }
+  for (const permission of ['reports', 'shipments', 'customers', 'memberships', 'catalog', 'payments', 'settings', 'branding']) {
+    if (!staffAccess.includes(`['${permission}'`) || !staffPermissionsMigration.includes(`'${permission}'`)) {
+      throw new Error(`Staff permission "${permission}" is missing from the UI or database allowlist`);
+    }
+  }
   if (!migration.includes('enable row level security') || !migration.includes('auth.uid()') ||
       !migration.includes('submit_shipment_rejected_disposition') || !migration.includes('actual_items') ||
       !migration.includes("notify pgrst, 'reload schema'")) {
@@ -102,7 +126,9 @@ try {
   }
   for (const [label, source] of [
     ['customer disposition', customerDisposition],
-    ['admin disposition', adminDisposition]
+    ['admin disposition', adminDisposition],
+    ['admin staff', staffAccess],
+    ['admin inline', admin.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1] || '']
   ]) {
     try {
       new Function(source);
