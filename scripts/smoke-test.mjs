@@ -10,7 +10,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 try {
   await wait(300);
-  for (const path of ['/', '/admin.html', '/manifest.webmanifest', '/sw.js', '/logo.png', '/scripts/customer-disposition.js', '/scripts/admin-disposition.js']) {
+  for (const path of ['/', '/admin.html', '/manifest.webmanifest', '/sw.js', '/logo.png', '/scripts/customer-disposition-v2.js', '/scripts/admin-disposition.js']) {
     const response = await fetch(baseUrl + path);
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
   }
@@ -36,12 +36,12 @@ try {
     throw new Error('Photo step does not require sales contract acceptance');
   }
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
-  if (!serviceWorker.includes('cadir-pwa-v10') || !serviceWorker.includes('/admin.html') || !serviceWorker.includes('/scripts/customer-disposition.js')) throw new Error('PWA cache is incomplete');
+  if (!serviceWorker.includes('cadir-pwa-v11') || !serviceWorker.includes('/admin.html') || !serviceWorker.includes('/scripts/customer-disposition-v2.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
   const [customerDisposition, adminDisposition, migration] = await Promise.all([
-    readFile('scripts/customer-disposition.js', 'utf8'),
+    readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('supabase/migrations/20261206090000_shipment_rejected_dispositions.sql', 'utf8')
   ]);
@@ -51,7 +51,7 @@ try {
       !customerDisposition.includes('Yalnızca onaylanmayan')) {
     throw new Error('Customer rejected-disposition flow or approved/rejected distinction is missing');
   }
-  if (!index.includes('/scripts/customer-disposition.js') || !admin.includes('/scripts/admin-disposition.js')) {
+  if (!index.includes('/scripts/customer-disposition-v2.js') || !admin.includes('/scripts/admin-disposition.js')) {
     throw new Error('Rejected-disposition scripts are not loaded by the pages');
   }
   if (!adminDisposition.includes('Onaylanmayan ürün tercihleri')) throw new Error('Admin rejected-disposition queue is missing');
