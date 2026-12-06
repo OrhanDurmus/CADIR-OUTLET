@@ -39,7 +39,7 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v21') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v22') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
