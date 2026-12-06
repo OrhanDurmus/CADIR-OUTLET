@@ -78,3 +78,5 @@ Tam yetkili yönetici, **Personel ve yetkiler** bölümünden kullanıcı adı, 
 Yetkiler raporlar, gönderiler/dekontlar, müşteri görüntüleme, yıldızlı üyelikler, kategori/fiyat, ödeme yöntemleri, kampanya/gönderim ayarları ve marka/içerik bölümlerini kapsar. Yetkiler hem paneldeki modülleri hem de veritabanı RLS erişimini sınırlar. Personel yönetimi yalnızca tam yetkili yöneticilere açıktır.
 
 Personelin müşteri profillerindeki telefon ve diğer kişisel alanları görmesini engelleyip yalnızca ad-soyad bilgisini açmak için `supabase/migrations/20261206110000_staff_customer_name_only.sql` dosyasını önceki personel migration'larından sonra çalıştırın. Bu migration, profil tablosunu personel erişimine kapatır ve yetkili personele yalnızca ad-soyad döndüren kısıtlı bir RPC sağlar. Tam yetkili yöneticiler mevcut müşteri bilgilerini görmeye devam eder.
+
+Personel girişinde MFA'yı devre dışı bırakıp yönetici MFA'sını korumak için `supabase/migrations/20261206112000_staff_without_mfa.sql` dosyasını çalıştırın. Bu ayar personel bölüm yetkilerini değiştirmez; tam yetkili yönetici işlemleri MFA/AAL2 gerektirmeye devam eder.
