@@ -39,13 +39,13 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v20') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v21') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -59,7 +59,8 @@ try {
     readFile('supabase/migrations/20261206110000_staff_customer_name_only.sql', 'utf8'),
     readFile('supabase/migrations/20261206111000_fix_staff_permission_update_rpc.sql', 'utf8'),
     readFile('supabase/migrations/20261206112000_staff_without_mfa.sql', 'utf8'),
-    readFile('supabase/migrations/20261206113000_staff_shipment_controls.sql', 'utf8')
+    readFile('supabase/migrations/20261206113000_staff_shipment_controls.sql', 'utf8'),
+    readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8')
   ]);
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
@@ -157,6 +158,7 @@ try {
     throw new Error('Staff customer personal information is not restricted to names');
   }
   if (!admin.includes("shipmentColumns=window.adminStaffMode?") ||
+    !admin.includes("window.adminStaffMode?'Gönderi yönetimi · Yönetici görünümü':'Gönderi yönetimi · Personel görünümü'") ||
     !admin.includes("shipment_operations(stage,tracking_number,actual_kg,actual_items,photo_retention_hold)") ||
     !admin.includes("if(window.adminStaffMode&&(item.cancelled||['completed','rejected'].includes(m?.stage)))continue") ||
     !admin.includes("Object.entries(stages).filter(([k])=>['pending','in_transit','received','weighed'].includes(k))") ||
@@ -172,6 +174,13 @@ try {
     !staffShipmentControlsMigration.includes('DROP POLICY IF EXISTS "Staff can upload payment receipts"') ||
     !staffShipmentControlsMigration.includes('NEW.payment_reference')) {
     throw new Error('Staff shipment visibility, payment controls, or stage limits are incomplete');
+  }
+  if (!staffShipmentVisibilityMigration.includes('AS RESTRICTIVE') ||
+      !staffShipmentVisibilityMigration.includes('public.staff_can_view_shipment(shipment_id)') ||
+      !staffShipmentVisibilityMigration.includes("stage IN ('pending', 'in_transit', 'received', 'weighed')") ||
+      !staffShipmentVisibilityMigration.includes("o.stage IN ('completed', 'rejected')") ||
+      !staffShipmentVisibilityMigration.includes('NOT COALESCE(s.cancelled, false)')) {
+    throw new Error('Staff terminal shipment rows are not restricted by database RLS');
   }
       if (!staffRpcFixMigration.includes('CREATE OR REPLACE FUNCTION public.admin_update_business_staff_permissions') ||
           !staffRpcFixMigration.includes('REVOKE ALL ON FUNCTION public.admin_update_business_staff_permissions(uuid, text[])') ||
