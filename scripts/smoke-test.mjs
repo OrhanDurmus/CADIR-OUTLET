@@ -39,13 +39,13 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v14') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v15') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -53,7 +53,9 @@ try {
     readFile('supabase/migrations/20261206092500_add_return_scope.sql', 'utf8'),
     readFile('supabase/migrations/20261206094000_require_payment_proof_for_paid_shipments.sql', 'utf8'),
     readFile('supabase/migrations/20261206100000_allow_admin_payment_receipts.sql', 'utf8'),
-    readFile('supabase/migrations/20261206102000_business_staff_permissions.sql', 'utf8')
+    readFile('supabase/migrations/20261206102000_business_staff_permissions.sql', 'utf8'),
+    readFile('supabase/migrations/20261206105000_staff_usernames_and_passwords.sql', 'utf8'),
+    readFile('supabase/functions/admin-create-staff/index.ts', 'utf8')
   ]);
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
@@ -113,6 +115,21 @@ try {
       !staffPermissionsMigration.includes("has_business_staff_permission('branding')") ||
       !staffPermissionsMigration.includes('FOR UPDATE')) {
     throw new Error('Staff permissions are not managed and enforced by the database');
+  }
+  if (!staffCredentialsMigration.includes('ADD COLUMN IF NOT EXISTS username') ||
+      !staffCredentialsMigration.includes('admin_update_business_staff_permissions') ||
+      !staffCredentialsMigration.includes('DROP FUNCTION IF EXISTS public.admin_upsert_business_staff_by_email') ||
+      !staffFunction.includes("payload.action === 'create'") ||
+      !staffFunction.includes("payload.action === 'set-password'") ||
+      !staffFunction.includes("payload.action === 'remove'") ||
+      !staffFunction.includes("claimsData?.claims?.aal !== 'aal2'") ||
+      !staffFunction.includes("app_metadata: { staff_managed: true") ||
+      !staffFunction.includes("app_metadata?.staff_managed === true") ||
+      !staffAccess.includes("db.functions.invoke('admin-create-staff'") ||
+      !staffAccess.includes("admin_update_business_staff_permissions") ||
+      !admin.includes('E-posta veya kullanıcı adı') ||
+      !admin.includes("'@staff.invalid'")) {
+    throw new Error('Username/password staff management is incomplete');
   }
   for (const permission of ['reports', 'shipments', 'customers', 'memberships', 'catalog', 'payments', 'settings', 'branding']) {
     if (!staffAccess.includes(`['${permission}'`) || !staffPermissionsMigration.includes(`'${permission}'`)) {

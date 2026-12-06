@@ -86,6 +86,21 @@ clearAdminData = function () {
   clearAdminDataBeforeStaff();
 };
 
+async function invokeStaffFunction(body) {
+  const result = await db.functions.invoke('admin-create-staff', { body });
+  if (result.error) {
+    if (result.error.context instanceof Response) {
+      const details = await result.error.context.clone().json();
+      if (details && typeof details === 'object' && typeof details.error === 'string') {
+        throw new Error(details.error);
+      }
+    }
+    throw result.error;
+  }
+  if (result.data?.error) throw new Error(result.data.error);
+  return result.data;
+}
+
 async function loadBusinessStaff() {
   const root = document.getElementById('staff');
   root.replaceChildren();
@@ -95,18 +110,30 @@ async function loadBusinessStaff() {
   root.append(heading);
 
   const notice = document.createElement('p');
-  notice.textContent = 'Bu ekran, Supabase Auth’ta hesabı bulunan ve e-posta adresini doğrulamış personele panel erişimi verir. Personel hesabı önce oluşturmalıdır; bu ekran davet veya parola oluşturmaz. Her personelin girişte doğrulama uygulaması kurması gerekir.';
+  notice.textContent = 'Yönetici burada personel kullanıcı adı ve şifresi oluşturur; personelin ayrı bir Supabase Auth hesabı açması gerekmez. Şifreler yalnızca güvenli Auth servisine gönderilir. Personel ilk girişte doğrulama uygulamasıyla MFA kurar.';
   root.append(notice);
 
   const form = document.createElement('form');
-  const emailLabel = document.createElement('label');
-  emailLabel.textContent = 'Personelin kayıtlı e-posta adresi';
-  const email = document.createElement('input');
-  email.type = 'email';
-  email.required = true;
-  email.autocomplete = 'email';
-  emailLabel.append(email);
-  form.append(emailLabel);
+  const usernameLabel = document.createElement('label');
+  usernameLabel.textContent = 'Kullanıcı adı (3–32 karakter)';
+  const username = document.createElement('input');
+  username.type = 'text';
+  username.required = true;
+  username.pattern = '[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}';
+  username.autocomplete = 'username';
+  usernameLabel.append(username);
+  form.append(usernameLabel);
+
+  const passwordLabel = document.createElement('label');
+  passwordLabel.textContent = 'Şifre (12–128 karakter)';
+  const password = document.createElement('input');
+  password.type = 'password';
+  password.minLength = 12;
+  password.maxLength = 128;
+  password.required = true;
+  password.autocomplete = 'new-password';
+  passwordLabel.append(password);
+  form.append(passwordLabel);
 
   const permissionHeading = document.createElement('h3');
   permissionHeading.textContent = 'Verilecek yetkiler';
@@ -122,24 +149,60 @@ async function loadBusinessStaff() {
     form.append(wrapper);
   }
 
+  let editingUserId = null;
   const save = document.createElement('button');
-  save.textContent = 'Personel ekle / yetkileri güncelle';
-  form.append(save);
+  const cancelEdit = document.createElement('button');
+  cancelEdit.type = 'button';
+  cancelEdit.textContent = 'Düzenlemeyi iptal et';
+  cancelEdit.hidden = true;
+  function setCreateMode() {
+    editingUserId = null;
+    username.disabled = false;
+    password.required = true;
+    password.value = '';
+    passwordLabel.firstChild.textContent = 'Şifre (12–128 karakter)';
+    save.textContent = 'Personel oluştur';
+    cancelEdit.hidden = true;
+  }
+  cancelEdit.onclick = setCreateMode;
+  save.textContent = 'Personel oluştur';
+  form.append(save, cancelEdit);
+
   form.onsubmit = event => {
     event.preventDefault();
     run(async () => {
+      const wasEditing = Boolean(editingUserId);
       const permissions = [...permissionInputs]
         .filter(([, input]) => input.checked)
         .map(([permission]) => permission);
       if (!permissions.length) throw new Error('En az bir yetki seçin.');
-      const result = await db.rpc('admin_upsert_business_staff_by_email', {
-        p_email: email.value.trim(),
-        p_permissions: permissions
-      });
-      if (result.error) throw result.error;
+
+      if (editingUserId) {
+        const updated = await db.rpc('admin_update_business_staff_permissions', {
+          p_user_id: editingUserId,
+          p_permissions: permissions
+        });
+        if (updated.error) throw updated.error;
+        if (password.value) {
+          await invokeStaffFunction({
+            action: 'set-password',
+            user_id: editingUserId,
+            password: password.value
+          });
+        }
+      } else {
+        await invokeStaffFunction({
+          action: 'create',
+          username: username.value.trim(),
+          password: password.value,
+          permissions
+        });
+      }
+
       form.reset();
+      setCreateMode();
       await loadBusinessStaff();
-      status('Personel yetkileri kaydedildi.');
+      status(wasEditing ? 'Personel yetkileri güncellendi.' : 'Personel hesabı oluşturuldu.');
     });
   };
   root.append(form);
@@ -154,12 +217,13 @@ async function loadBusinessStaff() {
   if (result.error) {
     if (['PGRST202', 'PGRST205', '42P01'].includes(result.error.code)) {
       const setup = document.createElement('p');
-      setup.textContent = 'Personel yönetimini açmak için supabase/migrations/20261206102000_business_staff_permissions.sql migration dosyasını çalıştırın.';
+      setup.textContent = 'Personel yetki migration dosyalarını ve admin-create-staff Edge Function servisini Supabase projesine kurun.';
       list.append(setup);
       return;
     }
     throw result.error;
   }
+  if (!Array.isArray(result.data)) throw new Error('Personel listesi beklenen biçimde alınamadı.');
   if (!result.data.length) {
     const empty = document.createElement('p');
     empty.textContent = 'Henüz personel eklenmedi.';
@@ -170,7 +234,7 @@ async function loadBusinessStaff() {
   for (const person of result.data) {
     const entry = document.createElement('section');
     const name = document.createElement('strong');
-    name.textContent = person.email;
+    name.textContent = person.username;
     const grants = document.createElement('p');
     grants.textContent = staffPermissionOptions
       .filter(([permission]) => person.permissions.includes(permission))
@@ -178,23 +242,29 @@ async function loadBusinessStaff() {
       .join(' · ');
     const edit = document.createElement('button');
     edit.type = 'button';
-    edit.textContent = 'Yetkileri düzenle';
+    edit.textContent = 'Yetkileri / şifreyi düzenle';
     edit.onclick = () => {
-      email.value = person.email;
+      editingUserId = person.user_id;
+      username.value = person.username;
+      username.disabled = true;
+      password.required = false;
+      password.value = '';
+      passwordLabel.firstChild.textContent = 'Yeni şifre (boş bırakılırsa değişmez)';
+      save.textContent = 'Değişiklikleri kaydet';
+      cancelEdit.hidden = false;
       for (const [permission, input] of permissionInputs) {
         input.checked = person.permissions.includes(permission);
       }
-      email.focus();
+      username.focus();
     };
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.textContent = 'Erişimi kaldır';
+    remove.textContent = 'Personeli kaldır';
     remove.onclick = () => run(async () => {
-      if (!confirm(person.email + ' personelinin yönetim paneli erişimi kaldırılsın mı?')) return;
-      const removed = await db.rpc('admin_remove_business_staff', { p_user_id: person.user_id });
-      if (removed.error) throw removed.error;
+      if (!confirm(person.username + ' personelinin erişimi kaldırılsın mı? Uygulama tarafından oluşturulan hesaplarda Auth hesabı da silinir.')) return;
+      await invokeStaffFunction({ action: 'remove', user_id: person.user_id });
       await loadBusinessStaff();
-      status('Personel erişimi kaldırıldı.');
+      status('Personel hesabı ve erişimi kaldırıldı.');
     });
     entry.append(name, grants, edit, remove);
     list.append(entry);
