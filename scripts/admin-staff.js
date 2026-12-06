@@ -86,6 +86,26 @@ clearAdminData = function () {
   clearAdminDataBeforeStaff();
 };
 
+window.loadAdminCustomerProfiles = async function ({ userIds, search, limit = 100 } = {}) {
+  if (window.adminStaffMode) {
+    const result = await db.rpc('admin_list_customer_names', {
+      p_user_ids: userIds ?? null,
+      p_search: search ?? null,
+      p_limit: limit
+    });
+    if (result.error) throw result.error;
+    if (!Array.isArray(result.data)) throw new Error('Müşteri adları beklenen biçimde alınamadı.');
+    return result.data;
+  }
+
+  let query = db.from('profiles').select('user_id,full_name,phone').order('full_name');
+  if (userIds) query = query.in('user_id', userIds);
+  if (search) query = query.or('full_name.ilike.%' + search + '%,phone.ilike.%' + search + '%');
+  const result = await query.limit(limit);
+  if (result.error) throw result.error;
+  return result.data;
+};
+
 async function invokeStaffFunction(body) {
   const result = await db.functions.invoke('admin-create-staff', { body });
   if (result.error) {

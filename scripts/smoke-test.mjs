@@ -39,13 +39,13 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v17') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v18') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -55,7 +55,8 @@ try {
     readFile('supabase/migrations/20261206100000_allow_admin_payment_receipts.sql', 'utf8'),
     readFile('supabase/migrations/20261206102000_business_staff_permissions.sql', 'utf8'),
     readFile('supabase/migrations/20261206105000_staff_usernames_and_passwords.sql', 'utf8'),
-    readFile('supabase/functions/admin-create-staff/index.ts', 'utf8')
+    readFile('supabase/functions/admin-create-staff/index.ts', 'utf8'),
+    readFile('supabase/migrations/20261206110000_staff_customer_name_only.sql', 'utf8')
   ]);
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
@@ -135,6 +136,21 @@ try {
       !admin.includes('E-posta veya kullanıcı adı') ||
       !admin.includes("'@staff.invalid'")) {
     throw new Error('Username/password staff management is incomplete');
+  }
+  if (!staffPrivacyMigration.includes('DROP POLICY IF EXISTS "Staff can read customer profiles"') ||
+      !staffPrivacyMigration.includes('AS RESTRICTIVE') ||
+      !staffPrivacyMigration.includes('RETURNS TABLE(user_id uuid, full_name text)') ||
+      !staffPrivacyMigration.includes("COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'") ||
+      !staffPrivacyMigration.includes("public.has_business_staff_permission('customers')") ||
+      !staffPrivacyMigration.includes('admin_customer_profile_count') ||
+      staffPrivacyMigration.includes('phone') ||
+      !staffAccess.includes("db.rpc('admin_list_customer_names'") ||
+      !staffAccess.includes("if (window.adminStaffMode)") ||
+      !admin.includes('phone.hidden=window.adminStaffMode') ||
+      !admin.includes('identity.append(customerName);if(!window.adminStaffMode)') ||
+      !admin.includes("if(window.adminStaffMode){ts.textContent='Gönderi kodu'") ||
+      !admin.includes("window.adminStaffMode?db.rpc('admin_customer_profile_count')")) {
+    throw new Error('Staff customer personal information is not restricted to names');
   }
   for (const permission of ['reports', 'shipments', 'customers', 'memberships', 'catalog', 'payments', 'settings', 'branding']) {
     if (!staffAccess.includes(`['${permission}'`) || !staffPermissionsMigration.includes(`'${permission}'`)) {
