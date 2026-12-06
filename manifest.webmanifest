@@ -8,6 +8,7 @@
   "display": "standalone",
   "background_color": "#101310",
   "theme_color": "#101310",
+  "description": "Kullanılmayan kıyafetlerin gönderi, tartım ve ödeme süreci",
   "icons": [
     {
       "src": "/logo.png",

@@ -1,1 +1,42 @@
-const CACHE='cadir-pwa-v1';const ASSETS=['/','/logo.png','/manifest.webmanifest'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('cadir-pwa-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request,{cache:'no-store'}).then(async r=>{if(r.ok){const c=await caches.open(CACHE);await c.put('/',r.clone())}return r}).catch(()=>caches.match('/')));return}if(ASSETS.includes(u.pathname)){e.respondWith(fetch(e.request).then(async r=>{if(r.ok){const c=await caches.open(CACHE);await c.put(e.request,r.clone())}return r}).catch(()=>caches.match(e.request)))}});
+const CACHE='cadir-pwa-v2';
+const ASSETS=['/','/admin.html','/logo.png','/manifest.webmanifest','/sw.js'];
+
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
+});
+
+self.addEventListener('activate',event=>{
+  event.waitUntil(caches.keys()
+    .then(keys=>Promise.all(keys.filter(key=>key.startsWith('cadir-pwa-')&&key!==CACHE).map(key=>caches.delete(key))))
+    .then(()=>self.clients.claim()));
+});
+
+self.addEventListener('fetch',event=>{
+  const url=new URL(event.request.url);
+  if(event.request.method!=='GET'||url.origin!==self.location.origin)return;
+
+  if(event.request.mode==='navigate'){
+    event.respondWith(fetch(event.request,{cache:'no-store'})
+      .then(async response=>{
+        if(response.ok){
+          const cache=await caches.open(CACHE);
+          await cache.put(url.pathname==='/'?'/':event.request,response.clone());
+        }
+        return response;
+      })
+      .catch(()=>caches.match(url.pathname).then(match=>match||caches.match('/'))));
+    return;
+  }
+
+  if(ASSETS.includes(url.pathname)){
+    event.respondWith(fetch(event.request)
+      .then(async response=>{
+        if(response.ok){
+          const cache=await caches.open(CACHE);
+          await cache.put(event.request,response.clone());
+        }
+        return response;
+      })
+      .catch(()=>caches.match(event.request)));
+  }
+});
