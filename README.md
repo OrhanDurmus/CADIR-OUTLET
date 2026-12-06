@@ -6,6 +6,7 @@ Statik PWA müşteri uygulaması ve yönetim paneli. Veriler Supabase üzerinden
 
 - `index.html`: müşteri uygulaması
 - `admin.html`: MFA korumalı yönetim paneli
+- `scripts/customer-disposition.js` ve `scripts/admin-disposition.js`: Onaylanmayan gönderiler için müşteri tercihi ve yönetici kuyruğu
 - `manifest.webmanifest`: PWA manifest
 - `sw.js`: çevrimdışı önbellek
 - `logo.png`: uygulama logosu
@@ -61,3 +62,7 @@ Uygulama aşağıdaki tabloları/RPC işlevlerini bekler:
 - `admin_photo_storage_usage` RPC
 
 Tablo, RPC, Storage bucket ve RLS tanımları bu statik depo içinde bulunmuyorsa üretim ortamında ayrı migration dosyalarıyla sürümlendirilmelidir.
+
+### Onaylanmayan ürün tercihi kurulumu
+
+İade talebi/feragat özelliğinin veritabanı tarafı için `supabase/migrations/20261206090000_shipment_rejected_dispositions.sql` dosyasını Supabase SQL Editor'de çalıştırın. Bu migration, müşterinin yalnızca kendi tartımı tamamlanmış gönderisi için tek bir karar kaydetmesini sağlar; yönetici panelinde kayıtlı tercihler listelenir. İade seçeneği otomatik kargo/geri ödeme başlatmaz, işletmenin işleme alacağı bir iade talebi oluşturur.
