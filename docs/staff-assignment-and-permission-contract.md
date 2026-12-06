@@ -2,7 +2,7 @@
 
 > Tarih: 6 Aralık 2026  
 > Dal: `feature/customer-requested-updates`  
-> Durum: Birleştirilmiş hedef tasarım önerisi; uygulama, migration veya canlı yetki değişikliği değildir.
+> Durum: Atama modeli kullanıcı tarafından onaylandı; bu belge hâlâ hedef tasarımdır, uygulama/migration/canlı yetki değişikliği değildir.
 
 ## 1. Amaç
 
@@ -31,7 +31,7 @@ Kaynak belgeler:
 
 Ortak operasyon kuyruğu ve atomik claim/lease modeli ilk sürüm kapsamına alınmaz. Bu, iş hacmi gerektirirse sonraki aşamada yeniden değerlendirilebilir.
 
-**Karar durumu:** Bu bir mimari öneridir; kullanıcı/iş sahibi onayı alınmadan kesin iş kuralı veya kodlanmış davranış sayılmaz.
+**Karar durumu (6 Aralık 2026):** Kullanıcı, Yönetici ataması + personelin yalnızca kendisine atanmış gönderileri görmesi modelini açıkça onayladı. Bu onay atama modelini kapsar; tek aktif sorumlu kısıtı, personel AAL2 seviyesi ve diğer açık iş kararlarını otomatik olarak onaylamaz. Henüz kodlanmış veya canlıya uygulanmış değildir.
 
 ## 3. Tek kanonik izin sözlüğü önerisi
 
@@ -148,7 +148,7 @@ Personel oturumlarında AAL2 zorunluluğu, özellikle ödeme işlemleri için ay
 
 | Konu | Şu anki durum |
 |---|---|
-| Yönetici ataması + atanmamış işler kuyruğu | Öneri; onay bekliyor |
+| Yönetici ataması + atanmamış işler kuyruğu | **Kullanıcı onayladı (6 Aralık 2026); uygulama bekliyor** |
 | Tek aktif ana sorumlu | İlk sürüm önerisi; çoklu görevli ihtiyacı doğrulanmalı |
 | Kanonik izin anahtarları | Öneri; uygulama öncesi sabitlenmeli |
 | Personel AAL2 | Açık |
