@@ -39,7 +39,7 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v22') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v23') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
@@ -167,6 +167,8 @@ try {
     !admin.includes('if(!item.cancelled&&window.businessAdminMode)') ||
     !admin.includes("if(window.businessAdminMode){customerPhone.textContent='Telefon: '") ||
     !admin.includes("else{shipmentId.textContent='Gönderi kodu: CO-'") ||
+    !admin.includes("Gönderi durumu · Kontrol sonrası güncelle") ||
+    !admin.includes('Kontrol bittikten sonra durumu seçip Gönderiyi güncelleye basın.') ||
     !admin.includes("rows.push(...q.data.filter(x=>{if(window.businessAdminMode)return true;") ||
     !admin.includes("select('id,created_at,cancelled,'+(window.businessAdminMode?'payment_method,':'')+'shipment_operations(") ||
     !admin.includes("bank.hidden=!window.businessAdminMode") ||
