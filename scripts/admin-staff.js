@@ -139,7 +139,7 @@ async function loadBusinessStaff() {
   const username = document.createElement('input');
   username.type = 'text';
   username.required = true;
-  username.pattern = '[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}';
+  username.pattern = '[a-zA-Z0-9][a-zA-Z0-9._\\-]{2,31}';
   username.autocomplete = 'username';
   usernameLabel.append(username);
   form.append(usernameLabel);

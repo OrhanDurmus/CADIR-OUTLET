@@ -1,15 +1,38 @@
 import { readFile } from 'node:fs/promises';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 
 const baseUrl = 'http://127.0.0.1:4173';
-const server = spawn('python3', ['-m', 'http.server', '4173'], {
+
+function findPython() {
+  for (const candidate of ['python3', 'python', 'py']) {
+    const probe = spawnSync(candidate, ['--version'], { stdio: 'ignore' });
+    if (!probe.error && probe.status === 0) return candidate;
+  }
+  return 'python3';
+}
+
+const python = findPython();
+const server = spawn(python, ['-m', 'http.server', '4173'], {
   stdio: 'ignore'
 });
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+async function waitForServer() {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    try {
+      const response = await fetch(baseUrl + '/');
+      if (response.ok) return;
+    } catch {
+      // server not ready yet
+    }
+    await wait(100);
+  }
+  throw new Error('Local server did not start on ' + baseUrl);
+}
+
 try {
-  await wait(300);
+  await waitForServer();
   for (const path of ['/', '/admin.html', '/manifest.webmanifest', '/sw.js', '/logo.png', '/scripts/customer-disposition-v2.js', '/scripts/admin-disposition.js', '/scripts/admin-staff.js']) {
     const response = await fetch(baseUrl + path);
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
