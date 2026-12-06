@@ -45,7 +45,7 @@ try {
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -56,7 +56,8 @@ try {
     readFile('supabase/migrations/20261206102000_business_staff_permissions.sql', 'utf8'),
     readFile('supabase/migrations/20261206105000_staff_usernames_and_passwords.sql', 'utf8'),
     readFile('supabase/functions/admin-create-staff/index.ts', 'utf8'),
-    readFile('supabase/migrations/20261206110000_staff_customer_name_only.sql', 'utf8')
+    readFile('supabase/migrations/20261206110000_staff_customer_name_only.sql', 'utf8'),
+    readFile('supabase/migrations/20261206111000_fix_staff_permission_update_rpc.sql', 'utf8')
   ]);
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
@@ -152,6 +153,11 @@ try {
       !admin.includes("window.adminStaffMode?db.rpc('admin_customer_profile_count')")) {
     throw new Error('Staff customer personal information is not restricted to names');
   }
+      if (!staffRpcFixMigration.includes('CREATE OR REPLACE FUNCTION public.admin_update_business_staff_permissions') ||
+          !staffRpcFixMigration.includes('REVOKE ALL ON FUNCTION public.admin_update_business_staff_permissions(uuid, text[])') ||
+          !staffRpcFixMigration.includes('GRANT EXECUTE ON FUNCTION public.admin_update_business_staff_permissions(uuid, text[])')) {
+        throw new Error('Staff permission update RPC repair migration is incomplete');
+      }
   for (const permission of ['reports', 'shipments', 'customers', 'memberships', 'catalog', 'payments', 'settings', 'branding']) {
     if (!staffAccess.includes(`['${permission}'`) || !staffPermissionsMigration.includes(`'${permission}'`)) {
       throw new Error(`Staff permission "${permission}" is missing from the UI or database allowlist`);
