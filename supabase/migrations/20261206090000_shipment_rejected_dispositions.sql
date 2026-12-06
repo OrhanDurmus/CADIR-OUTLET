@@ -9,6 +9,29 @@ create table if not exists public.shipment_rejected_dispositions (
 
 alter table public.shipment_rejected_dispositions enable row level security;
 
+create or replace function public.is_business_admin_for_rejected_dispositions()
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+declare
+  v_is_admin boolean := false;
+begin
+  if to_regclass('public.business_admins') is null then
+    return false;
+  end if;
+
+  execute 'select exists (select 1 from public.business_admins where user_id = $1)'
+    into v_is_admin
+    using auth.uid();
+  return coalesce(v_is_admin, false);
+end;
+$$;
+
+revoke all on function public.is_business_admin_for_rejected_dispositions() from public, anon;
+grant execute on function public.is_business_admin_for_rejected_dispositions() to authenticated;
+
 drop policy if exists "Customers and admins can read rejected dispositions"
   on public.shipment_rejected_dispositions;
 create policy "Customers and admins can read rejected dispositions"
@@ -17,11 +40,7 @@ create policy "Customers and admins can read rejected dispositions"
   to authenticated
   using (
     user_id = (select auth.uid())
-    or exists (
-      select 1
-      from public.business_admins
-      where business_admins.user_id = (select auth.uid())
-    )
+    or (select public.is_business_admin_for_rejected_dispositions())
   );
 
 revoke all on public.shipment_rejected_dispositions from anon, authenticated;
