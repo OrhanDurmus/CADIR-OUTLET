@@ -1,5 +1,5 @@
-const CACHE='cadir-pwa-v23';
-const ASSETS=['/','/admin.html','/logo.png','/manifest.webmanifest','/sw.js','/scripts/customer-disposition-v2.js','/scripts/admin-disposition.js','/scripts/admin-staff.js'];
+const CACHE='cadir-pwa-v24';
+const ASSETS=['/','/admin.html','/logo.png','/icon-192.png','/icon-512.png','/icon-maskable-192.png','/icon-maskable-512.png','/manifest.webmanifest','/sw.js','/scripts/customer-disposition-v2.js','/scripts/admin-disposition.js','/scripts/admin-staff.js'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
