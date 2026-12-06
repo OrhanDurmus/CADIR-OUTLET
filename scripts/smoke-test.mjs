@@ -39,7 +39,7 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v16') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v17') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
@@ -87,6 +87,9 @@ try {
   if (!admin.includes("form.dataset.shipmentId=item.id") ||
       !admin.includes('payment_method,payment_label') ||
       !admin.includes('Müşterinin seçtiği ödeme yöntemi:') ||
+      !admin.includes('Kayıt kimlikleri (teknik destek)') ||
+      !admin.includes('Müşteri hesabı kimliği (veritabanı kaydı):') ||
+      !admin.includes('Müşteriyle iletişimde bu kısa gönderi kodunu kullanın') ||
       !admin.includes("i.dataset.paymentField=k") ||
       !admin.includes("i.dataset.paymentField=k;fields[k]=i") ||
       !admin.includes("İşlem referansı veya BİM kart numarası") ||
