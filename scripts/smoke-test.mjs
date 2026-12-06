@@ -149,25 +149,29 @@ try {
       !staffPrivacyMigration.includes('admin_customer_profile_count') ||
       staffPrivacyMigration.includes('phone') ||
       !staffAccess.includes("db.rpc('admin_list_customer_names'") ||
-      !staffAccess.includes("if (window.adminStaffMode)") ||
-      !admin.includes('phone.hidden=window.adminStaffMode') ||
+      !staffAccess.includes("if (!window.businessAdminMode)") ||
+      !admin.includes('phone.hidden=!window.businessAdminMode') ||
       !admin.includes("ts.textContent='Kayıt kimlikleri'") ||
       !admin.includes("customerName.textContent='Müşteri adı soyadı: '+(customer?.full_name||'Kayıtlı değil')") ||
       !admin.includes("customerPhone.textContent='Telefon: '+(customer?.phone||'Kayıtlı değil')") ||
-      !admin.includes("window.adminStaffMode?db.rpc('admin_customer_profile_count')")) {
+      !admin.includes("db.rpc('admin_customer_profile_count')")) {
     throw new Error('Staff customer personal information is not restricted to names');
   }
-  if (!admin.includes("shipmentColumns=window.adminStaffMode?") ||
-    !admin.includes("window.adminStaffMode?'Gönderi yönetimi · Yönetici görünümü':'Gönderi yönetimi · Personel görünümü'") ||
+  if (!admin.includes("shipmentColumns=window.businessAdminMode?") ||
+    !admin.includes("window.businessAdminMode?'Gönderi yönetimi · Yönetici görünümü':'Gönderi yönetimi · Personel görünümü'") ||
     !admin.includes("shipment_operations(stage,tracking_number,actual_kg,actual_items,photo_retention_hold)") ||
-    !admin.includes("if(window.adminStaffMode&&(item.cancelled||['completed','rejected'].includes(m?.stage)))continue") ||
-    !admin.includes("Object.entries(stages).filter(([k])=>['pending','in_transit','received','weighed'].includes(k))") ||
-    !admin.includes("if(window.adminStaffMode&&k==='payment_status')continue") ||
-    !admin.includes("if(!window.adminStaffMode)for(const [k,label,max]") ||
-    !admin.includes('if(!item.cancelled&&!window.adminStaffMode)') ||
-    !admin.includes("if(window.adminStaffMode){shipmentId.textContent='Gönderi kodu: CO-'") ||
-    !admin.includes("rows.push(...q.data.filter(x=>{if(!window.adminStaffMode)return true;") ||
-    !admin.includes("select('id,created_at,cancelled,'+(window.adminStaffMode?'':'payment_method,')+'shipment_operations(") ||
+    !admin.includes("if(!window.businessAdminMode&&(item.cancelled||['completed','rejected'].includes(m?.stage)))continue") ||
+    !admin.includes("visibleStages=window.businessAdminMode?stages:Object.fromEntries(Object.entries(stages).filter(([k])=>['pending','in_transit','received','weighed'].includes(k)))") ||
+    !admin.includes("if(!window.businessAdminMode&&k==='payment_status')continue") ||
+    !admin.includes("if(window.businessAdminMode)for(const [k,label,max]") ||
+    !admin.includes('if(!item.cancelled&&window.businessAdminMode)') ||
+    !admin.includes("if(window.businessAdminMode){customerPhone.textContent='Telefon: '") ||
+    !admin.includes("else{shipmentId.textContent='Gönderi kodu: CO-'") ||
+    !admin.includes("rows.push(...q.data.filter(x=>{if(window.businessAdminMode)return true;") ||
+    !admin.includes("select('id,created_at,cancelled,'+(window.businessAdminMode?'payment_method,':'')+'shipment_operations(") ||
+    !admin.includes("bank.hidden=!window.businessAdminMode") ||
+    !admin.includes("if(window.businessAdminMode){const payment") ||
+    !admin.includes("if(!window.businessAdminMode&&k==='approved_amount')") ||
     staffShipmentControlsMigration.includes("NEW.stage NOT IN ('pending', 'in_transit', 'received', 'weighed')") === false ||
     !staffShipmentControlsMigration.includes('NEW.payment_status IS DISTINCT FROM OLD.payment_status') ||
     !staffShipmentControlsMigration.includes('DROP POLICY IF EXISTS "Staff can read payment receipts"') ||
@@ -193,7 +197,7 @@ try {
           !staffNoMfaMigration.includes('admin_list_customer_names') ||
           !staffNoMfaMigration.includes('admin_customer_profile_count') ||
           !staffNoMfaMigration.includes("public.is_business_admin_for_rejected_dispositions()\n     AND COALESCE(auth.jwt() ->> 'aal', '') <> 'aal2'") ||
-          !admin.includes("if(!window.adminStaffMode){screen('dashboard');status('');await loadModules();return}") ||
+          !admin.includes("if(!window.businessAdminMode){screen('dashboard');status('');await loadModules();return}") ||
           !admin.includes('Yönetici güvenlik doğrulaması')) {
         throw new Error('Staff login bypasses MFA or administrator MFA is not enforced');
       }

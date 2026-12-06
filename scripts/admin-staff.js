@@ -1,4 +1,4 @@
-window.adminStaffMode = false;
+window.businessAdminMode = false;
 window.adminStaffPermissions = [];
 
 const staffPermissionOptions = [
@@ -43,8 +43,8 @@ window.refreshBusinessStaffNavigation = function () {
   const allowed = adminModules.filter(([id]) => {
     const permission = staffModulePermissions[id];
     return permission === 'admin'
-      ? window.adminStaffMode
-      : window.adminStaffMode || window.adminStaffPermissions.includes(permission);
+      ? window.businessAdminMode
+      : window.businessAdminMode || window.adminStaffPermissions.includes(permission);
   });
   const allowedIds = new Set(allowed.map(([id]) => id));
   for (const [id] of adminModules) {
@@ -57,12 +57,12 @@ window.refreshBusinessStaffNavigation = function () {
 };
 
 window.resolveBusinessStaffAccess = async function () {
-  const previous = JSON.stringify([window.adminStaffMode, window.adminStaffPermissions]);
+  const previous = JSON.stringify([window.businessAdminMode, window.adminStaffPermissions]);
   const admin = await db.rpc('is_business_admin_for_rejected_dispositions');
   if (admin.error) throw admin.error;
 
-  window.adminStaffMode = admin.data === true;
-  if (window.adminStaffMode) {
+  window.businessAdminMode = admin.data === true;
+  if (window.businessAdminMode) {
     window.adminStaffPermissions = [];
   } else {
     const result = await db.rpc('get_business_staff_access');
@@ -70,8 +70,8 @@ window.resolveBusinessStaffAccess = async function () {
     window.adminStaffPermissions = Array.isArray(result.data) ? result.data.slice().sort() : [];
   }
 
-  const allowed = window.adminStaffMode || window.adminStaffPermissions.length > 0;
-  const changed = previous !== JSON.stringify([window.adminStaffMode, window.adminStaffPermissions]);
+  const allowed = window.businessAdminMode || window.adminStaffPermissions.length > 0;
+  const changed = previous !== JSON.stringify([window.businessAdminMode, window.adminStaffPermissions]);
   if (allowed && changed) window.refreshBusinessStaffNavigation();
   return {
     allowed,
@@ -81,13 +81,13 @@ window.resolveBusinessStaffAccess = async function () {
 
 const clearAdminDataBeforeStaff = clearAdminData;
 clearAdminData = function () {
-  window.adminStaffMode = false;
+  window.businessAdminMode = false;
   window.adminStaffPermissions = [];
   clearAdminDataBeforeStaff();
 };
 
 window.loadAdminCustomerProfiles = async function ({ userIds, search, limit = 100 } = {}) {
-  if (window.adminStaffMode) {
+  if (!window.businessAdminMode) {
     const result = await db.rpc('admin_list_customer_names', {
       p_user_ids: userIds ?? null,
       p_search: search ?? null,
