@@ -36,7 +36,10 @@ try {
     throw new Error('Photo step does not require sales contract acceptance');
   }
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
-  if (!serviceWorker.includes('cadir-pwa-v6') || !serviceWorker.includes('/admin.html')) throw new Error('PWA cache is incomplete');
+  if (!serviceWorker.includes('cadir-pwa-v7') || !serviceWorker.includes('/admin.html')) throw new Error('PWA cache is incomplete');
+
+  if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
+  if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış')) throw new Error('Admin approval split is missing');
 
   console.log('Smoke test passed');
 } finally {
