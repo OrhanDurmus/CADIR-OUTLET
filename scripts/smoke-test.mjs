@@ -25,6 +25,15 @@ try {
   if (/Örnek demo|cadir-demo-orders-v3|<title>.*Demo/.test(index)) throw new Error('Legacy demo content remains');
   if (!index.includes('function usableText')) throw new Error('Placeholder text guard is missing');
   if (!index.includes('id="salesContract"') || !index.includes('Satış sözleşmesini okuyup kabul edin')) throw new Error('Sales contract requirement is missing');
+  const photoStepStart = index.indexOf('function garmentPreview()');
+  const renderStart = index.indexOf('function render()', photoStepStart);
+  if (photoStepStart < 0 || renderStart < 0 || !index.slice(photoStepStart, renderStart).includes('contractView()')) {
+    throw new Error('Sales contract is missing from the photo step');
+  }
+  if (!index.includes('function garmentNext(){const terms=usableText(appContent?.terms_text);') ||
+      !index.includes('if(acceptedTerms!==terms)return alert(')) {
+    throw new Error('Photo step does not require sales contract acceptance');
+  }
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
   if (!serviceWorker.includes('cadir-pwa-v2') || !serviceWorker.includes('/admin.html')) throw new Error('PWA cache is incomplete');
 
