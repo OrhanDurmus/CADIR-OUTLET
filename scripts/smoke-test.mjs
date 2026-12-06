@@ -39,13 +39,13 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v19') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v20') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -58,7 +58,8 @@ try {
     readFile('supabase/functions/admin-create-staff/index.ts', 'utf8'),
     readFile('supabase/migrations/20261206110000_staff_customer_name_only.sql', 'utf8'),
     readFile('supabase/migrations/20261206111000_fix_staff_permission_update_rpc.sql', 'utf8'),
-    readFile('supabase/migrations/20261206112000_staff_without_mfa.sql', 'utf8')
+    readFile('supabase/migrations/20261206112000_staff_without_mfa.sql', 'utf8'),
+    readFile('supabase/migrations/20261206113000_staff_shipment_controls.sql', 'utf8')
   ]);
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
@@ -90,8 +91,8 @@ try {
   if (!admin.includes("form.dataset.shipmentId=item.id") ||
       !admin.includes('payment_method,payment_label') ||
       !admin.includes('Müşterinin seçtiği ödeme yöntemi:') ||
-      !admin.includes('Kayıt kimlikleri (teknik destek)') ||
-      !admin.includes('Müşteri hesabı kimliği (veritabanı kaydı):') ||
+      !admin.includes("ts.textContent='Kayıt kimlikleri'") ||
+      !admin.includes("customerPhone.textContent='Telefon: '+(customer?.phone||'Kayıtlı değil')") ||
       !admin.includes('Müşteriyle iletişimde bu kısa gönderi kodunu kullanın') ||
       !admin.includes("i.dataset.paymentField=k") ||
       !admin.includes("i.dataset.paymentField=k;fields[k]=i") ||
@@ -149,10 +150,28 @@ try {
       !staffAccess.includes("db.rpc('admin_list_customer_names'") ||
       !staffAccess.includes("if (window.adminStaffMode)") ||
       !admin.includes('phone.hidden=window.adminStaffMode') ||
-      !admin.includes('identity.append(customerName);if(!window.adminStaffMode)') ||
-      !admin.includes("if(window.adminStaffMode){ts.textContent='Gönderi kodu'") ||
+      !admin.includes("ts.textContent='Kayıt kimlikleri'") ||
+      !admin.includes("customerName.textContent='Müşteri adı soyadı: '+(customer?.full_name||'Kayıtlı değil')") ||
+      !admin.includes("customerPhone.textContent='Telefon: '+(customer?.phone||'Kayıtlı değil')") ||
       !admin.includes("window.adminStaffMode?db.rpc('admin_customer_profile_count')")) {
     throw new Error('Staff customer personal information is not restricted to names');
+  }
+  if (!admin.includes("shipmentColumns=window.adminStaffMode?") ||
+    !admin.includes("shipment_operations(stage,tracking_number,actual_kg,actual_items,photo_retention_hold)") ||
+    !admin.includes("if(window.adminStaffMode&&(item.cancelled||['completed','rejected'].includes(m?.stage)))continue") ||
+    !admin.includes("Object.entries(stages).filter(([k])=>['pending','in_transit','received','weighed'].includes(k))") ||
+    !admin.includes("if(window.adminStaffMode&&k==='payment_status')continue") ||
+    !admin.includes("if(!window.adminStaffMode)for(const [k,label,max]") ||
+    !admin.includes('if(!item.cancelled&&!window.adminStaffMode)') ||
+    !admin.includes("if(window.adminStaffMode){shipmentId.textContent='Gönderi kodu: CO-'") ||
+    !admin.includes("rows.push(...q.data.filter(x=>{if(!window.adminStaffMode)return true;") ||
+    !admin.includes("select('id,created_at,cancelled,'+(window.adminStaffMode?'':'payment_method,')+'shipment_operations(") ||
+    staffShipmentControlsMigration.includes("NEW.stage NOT IN ('pending', 'in_transit', 'received', 'weighed')") === false ||
+    !staffShipmentControlsMigration.includes('NEW.payment_status IS DISTINCT FROM OLD.payment_status') ||
+    !staffShipmentControlsMigration.includes('DROP POLICY IF EXISTS "Staff can read payment receipts"') ||
+    !staffShipmentControlsMigration.includes('DROP POLICY IF EXISTS "Staff can upload payment receipts"') ||
+    !staffShipmentControlsMigration.includes('NEW.payment_reference')) {
+    throw new Error('Staff shipment visibility, payment controls, or stage limits are incomplete');
   }
       if (!staffRpcFixMigration.includes('CREATE OR REPLACE FUNCTION public.admin_update_business_staff_permissions') ||
           !staffRpcFixMigration.includes('REVOKE ALL ON FUNCTION public.admin_update_business_staff_permissions(uuid, text[])') ||
