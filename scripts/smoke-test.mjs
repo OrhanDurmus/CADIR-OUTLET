@@ -36,16 +36,20 @@ try {
     throw new Error('Photo step does not require sales contract acceptance');
   }
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
-  if (!serviceWorker.includes('cadir-pwa-v11') || !serviceWorker.includes('/admin.html') || !serviceWorker.includes('/scripts/customer-disposition-v2.js')) throw new Error('PWA cache is incomplete');
+  if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
+    throw new Error('Admin modules start before the disposition queue script is loaded');
+  }
+  if (!serviceWorker.includes('cadir-pwa-v12') || !serviceWorker.includes('/admin.html') || !serviceWorker.includes('/scripts/customer-disposition-v2.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, migration] = await Promise.all([
+  const [customerDisposition, adminDisposition, migration, scopeMigration] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
-    readFile('supabase/migrations/20261206090000_shipment_rejected_dispositions.sql', 'utf8')
+    readFile('supabase/migrations/20261206090000_shipment_rejected_dispositions.sql', 'utf8'),
+    readFile('supabase/migrations/20261206092500_add_return_scope.sql', 'utf8')
   ]);
-  if (!customerDisposition.includes('İade talebi oluştur') || !customerDisposition.includes('Feragat et') ||
+  if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
       !customerDisposition.includes('satış/ödeme kapsamında kalacak') ||
       !customerDisposition.includes('Yalnızca onaylanmayan')) {
@@ -55,6 +59,17 @@ try {
     throw new Error('Rejected-disposition scripts are not loaded by the pages');
   }
   if (!adminDisposition.includes('Onaylanmayan ürün tercihleri')) throw new Error('Admin rejected-disposition queue is missing');
+  if (!customerDisposition.includes('İade kapsamını seç') || !customerDisposition.includes('Tüm gönderi') ||
+      !customerDisposition.includes('Onaylanmayanlar') || !customerDisposition.includes("p_scope: returnScope") ||
+      !customerDisposition.includes("role', 'tablist'")) {
+    throw new Error('Customer return scope selection is incomplete');
+  }
+  if (!adminDisposition.includes('Tüm gönderi için iade talebi') ||
+      !adminDisposition.includes('Tercihleri yenile') || !adminDisposition.includes('root.prepend(section)') ||
+      !scopeMigration.includes('add column if not exists return_scope') ||
+      !scopeMigration.includes('submit_shipment_rejected_disposition(uuid, text, text)')) {
+    throw new Error('Return scope is not persisted and visible to admins');
+  }
   if (!migration.includes('enable row level security') || !migration.includes('auth.uid()') ||
       !migration.includes('submit_shipment_rejected_disposition') || !migration.includes('actual_items') ||
       !migration.includes("notify pgrst, 'reload schema'")) {
