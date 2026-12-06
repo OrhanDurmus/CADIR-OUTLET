@@ -36,7 +36,7 @@ try {
     throw new Error('Photo step does not require sales contract acceptance');
   }
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
-  if (!serviceWorker.includes('cadir-pwa-v9') || !serviceWorker.includes('/admin.html') || !serviceWorker.includes('/scripts/customer-disposition.js')) throw new Error('PWA cache is incomplete');
+  if (!serviceWorker.includes('cadir-pwa-v10') || !serviceWorker.includes('/admin.html') || !serviceWorker.includes('/scripts/customer-disposition.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
@@ -46,7 +46,11 @@ try {
     readFile('supabase/migrations/20261206090000_shipment_rejected_dispositions.sql', 'utf8')
   ]);
   if (!customerDisposition.includes('İade talebi oluştur') || !customerDisposition.includes('Feragat et') ||
-      !customerDisposition.includes('submit_shipment_rejected_disposition')) throw new Error('Customer rejected-disposition flow is missing');
+      !customerDisposition.includes('submit_shipment_rejected_disposition') ||
+      !customerDisposition.includes('satış/ödeme kapsamında kalacak') ||
+      !customerDisposition.includes('Yalnızca onaylanmayan')) {
+    throw new Error('Customer rejected-disposition flow or approved/rejected distinction is missing');
+  }
   if (!index.includes('/scripts/customer-disposition.js') || !admin.includes('/scripts/admin-disposition.js')) {
     throw new Error('Rejected-disposition scripts are not loaded by the pages');
   }

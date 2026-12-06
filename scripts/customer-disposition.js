@@ -63,8 +63,8 @@ async function submitRejectedDisposition(decision) {
   }
 
   const message = decision === 'return'
-    ? 'Onaylanmayan ' + split.rejectedKg.toFixed(2) + ' kg ürün için iade talebi oluşturulsun mu? Talep işletmeye iletilecek; ürünün gönderimi işletme tarafından düzenlenecek.'
-    : 'Onaylanmayan ' + split.rejectedKg.toFixed(2) + ' kg üründen feragat etmek istediğinize emin misiniz? Bu tercih sonradan değiştirilemez.';
+    ? 'Onaylanan ' + split.approvedKg.toFixed(2) + ' kg ürün satış/ödeme kapsamında kalacak. Yalnızca onaylanmayan ' + split.rejectedKg.toFixed(2) + ' kg için iade talebi oluşturulsun mu? Talep işletmeye iletilecek; ürünün gönderimini işletme düzenleyecek.'
+    : 'Onaylanan ' + split.approvedKg.toFixed(2) + ' kg ürün satış/ödeme kapsamında kalacak. Yalnızca onaylanmayan ' + split.rejectedKg.toFixed(2) + ' kg üründen feragat etmek istediğinize emin misiniz? Bu tercih sonradan değiştirilemez.';
   if (!confirm(message)) return;
 
   dispositionBusy = true;
@@ -99,6 +99,12 @@ function renderRejectedDisposition() {
   heading.textContent = 'Onaylanmayan ürünler için tercih';
   panel.append(heading);
 
+  const approvedLine = document.createElement('p');
+  approvedLine.textContent = 'Onaylanan: ' + split.approvedKg.toFixed(2) + ' kg — satış/ödeme kapsamında kalır.';
+  const rejectedLine = document.createElement('p');
+  rejectedLine.textContent = 'Onaylanmayan: ' + split.rejectedKg.toFixed(2) + ' kg — aşağıdaki tercih yalnızca bu miktar için geçerlidir.';
+  panel.append(approvedLine, rejectedLine);
+
   if (order.disposition) {
     const message = document.createElement('p');
     message.textContent = order.disposition.decision === 'return'
@@ -115,7 +121,7 @@ function renderRejectedDisposition() {
     panel.append(message);
   } else {
     const summary = document.createElement('p');
-    summary.textContent = split.rejectedKg.toFixed(2) + ' kg onaylanmayan ürün için iade talebi oluşturabilir veya üründen feragat edebilirsin.';
+    summary.textContent = 'Onaylanan ' + split.approvedKg.toFixed(2) + ' kg için satış/ödeme süreci devam eder. Onaylanmayan ' + split.rejectedKg.toFixed(2) + ' kg için iade talebi oluşturabilir veya üründen feragat edebilirsin.';
     const returnButton = document.createElement('button');
     returnButton.type = 'button';
     returnButton.textContent = 'İade talebi oluştur';
