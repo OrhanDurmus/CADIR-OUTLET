@@ -570,6 +570,21 @@ begin
     raise exception 'Personel yalnızca gönderi kabul ve tartım aşamalarını yönetebilir.';
   end if;
 
+  if tg_op = 'UPDATE'
+     and old.stage in ('weighed', 'completed')
+     and (
+       new.actual_kg is distinct from old.actual_kg
+       or new.actual_items is distinct from old.actual_items
+     ) then
+    raise exception 'Tartım tamamlandıktan sonra personel ağırlık kaydını değiştiremez.';
+  end if;
+
+  if tg_op = 'UPDATE'
+     and array_position(array['pending','in_transit','received','weighed']::text[], new.stage)
+       < array_position(array['pending','in_transit','received','weighed']::text[], old.stage) then
+    raise exception 'Personel gönderi aşamasını geriye alamaz.';
+  end if;
+
   if tg_op = 'INSERT' then
     if new.payment_status <> 'pending'
        or new.approved_amount is not null
