@@ -26,11 +26,14 @@ assert.match(migration, /perform 1 from auth\.users where id = new\.user_id for 
 assert.match(migration, /v_open_count >= 2/i);
 assert.match(migration, /after insert or update of stage, actual_kg on public\.shipment_operations/i);
 assert.match(migration, /on conflict \(current_shipment_id\) do nothing/i);
+assert.match(migration, /permissions <@ array\['shipments'\]::text\[\]/i);
+assert.match(migration, /new\.payment_status is distinct from old\.payment_status/i);
 assert.match(migration, /new\.request_type = 'suspension_appeal'[\s\S]*new\.status = 'approved'/i);
 assert.match(customerUi, /openStatuses = new Set\(\['new','queued','in_progress'\]\)/);
 assert.match(customerUi, /customer_requests/);
 assert.match(adminUi, /payment_issue/);
 assert.match(adminUi, /star_membership_min_kg/);
+assert.match(adminUi, /customer_requests/);
 
 assert.equal(weightedFirePercent([{ deliveredKg: 10, fireKg: 1 }, { deliveredKg: 30, fireKg: 0 }]), 2.5);
 assert.equal(weightedFirePercent([{ deliveredKg: 10, fireKg: 1 }, { deliveredKg: 10, fireKg: 0 }]), 5);
