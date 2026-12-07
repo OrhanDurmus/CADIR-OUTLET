@@ -68,7 +68,7 @@ try {
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, aal2SensitiveReadMigration] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -83,7 +83,8 @@ try {
     readFile('supabase/migrations/20261206111000_fix_staff_permission_update_rpc.sql', 'utf8'),
     readFile('supabase/migrations/20261206112000_staff_without_mfa.sql', 'utf8'),
     readFile('supabase/migrations/20261206113000_staff_shipment_controls.sql', 'utf8'),
-    readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8')
+    readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8'),
+    readFile('supabase/migrations/20261207100000_require_aal2_for_sensitive_admin_reads.sql', 'utf8')
   ]);
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
@@ -203,6 +204,12 @@ try {
     !staffShipmentControlsMigration.includes('DROP POLICY IF EXISTS "Staff can upload payment receipts"') ||
     !staffShipmentControlsMigration.includes('NEW.payment_reference')) {
     throw new Error('Staff shipment visibility, payment controls, or stage limits are incomplete');
+  }
+  if (!aal2SensitiveReadMigration.includes("COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'") ||
+      (aal2SensitiveReadMigration.match(/is_business_admin_for_rejected_dispositions\(\)/g) || []).length !== 2 ||
+      !aal2SensitiveReadMigration.includes('ON public.business_staff') ||
+      !aal2SensitiveReadMigration.includes('ON public.shipment_rejected_dispositions')) {
+    throw new Error('Sensitive administrator SELECT policies do not enforce AAL2');
   }
   if (!staffShipmentVisibilityMigration.includes('AS RESTRICTIVE') ||
       !staffShipmentVisibilityMigration.includes('public.staff_can_view_shipment(shipment_id)') ||
