@@ -103,7 +103,8 @@ try {
     readFile('supabase/migrations/20261206112000_staff_without_mfa.sql', 'utf8'),
     readFile('supabase/migrations/20261206113000_staff_shipment_controls.sql', 'utf8'),
     readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8'),
-    readFile('supabase/migrations/20261207100000_require_aal2_for_sensitive_admin_reads.sql', 'utf8')
+    readFile('supabase/migrations/20261207100000_require_aal2_for_sensitive_admin_reads.sql', 'utf8'),
+    readFile('supabase/migrations/20261207110000_enforce_admin_aal2_in_staff_permission_helper.sql', 'utf8')
   ]);
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
@@ -230,6 +231,15 @@ try {
       !aal2SensitiveReadMigration.includes('ON public.shipment_rejected_dispositions')) {
     throw new Error('Sensitive administrator SELECT policies do not enforce AAL2');
   }
+  if (!staffPermissionAal2Migration.includes('SELECT CASE') ||
+      !staffPermissionAal2Migration.includes('WHEN (SELECT public.is_business_admin_for_rejected_dispositions()) THEN') ||
+      !staffPermissionAal2Migration.includes("COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'") ||
+      !staffPermissionAal2Migration.includes('ELSE') ||
+      !staffPermissionAal2Migration.includes('p_permission = ANY(s.permissions)') ||
+      /\\)\\s+OR\\s+EXISTS/i.test(staffPermissionAal2Migration)) {
+    throw new Error('Administrator AAL2 can be bypassed through a staff permission row');
+  }
+
   if (!staffShipmentVisibilityMigration.includes('AS RESTRICTIVE') ||
       !staffShipmentVisibilityMigration.includes('public.staff_can_view_shipment(shipment_id)') ||
       !staffShipmentVisibilityMigration.includes("stage IN ('pending', 'in_transit', 'received', 'weighed')") ||
