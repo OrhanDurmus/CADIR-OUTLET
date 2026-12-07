@@ -17,7 +17,8 @@ WITH expected_migrations(version, filename, purpose) AS (
     ('20261206113000', '20261206113000_staff_shipment_controls.sql', 'staff shipment/payment trigger'),
     ('20261206114000', '20261206114000_hide_terminal_shipments_from_staff.sql', 'terminal shipment visibility restrictions'),
     ('20261206120000', '20261206120000_delete_own_account.sql', 'self-service account deletion RPC'),
-    ('20261207100000', '20261207100000_require_aal2_for_sensitive_admin_reads.sql', 'AAL2 sensitive SELECT policies (PR only)')
+    ('20261207100000', '20261207100000_require_aal2_for_sensitive_admin_reads.sql', 'AAL2 sensitive SELECT policies (PR only)'),
+    ('20261207110000', '20261207110000_enforce_admin_aal2_in_staff_permission_helper.sql', 'admin/staff permission helper AAL2 separation (PR only)')
 )
 SELECT
   e.version,
