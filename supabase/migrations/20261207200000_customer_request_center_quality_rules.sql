@@ -337,7 +337,12 @@ begin
   from public.shipments s
   where s.id = new.shipment_id;
 
-  v_requested_kg := coalesce(v_base_requested_kg, 0) + coalesce(v_itemized_requested_kg, 0);
+  -- capture_legacy_items mirrors standard category weights into shipment_items.
+  -- Prefer the complete item rows when present; otherwise use the legacy shipment columns.
+  v_requested_kg := case
+    when v_has_itemized then coalesce(v_itemized_requested_kg, 0)
+    else coalesce(v_base_requested_kg, 0)
+  end;
 
   if v_user_id is null or v_cancelled or v_requested_kg <= 0 then
     return new;
@@ -346,17 +351,10 @@ begin
   -- Serialize quality processing per customer and make shipment-level insertion idempotent.
   perform pg_advisory_xact_lock(hashtextextended(v_user_id::text, 0));
 
-  -- actual_kg is the itemized accepted weight when shipment_items exist;
-  -- standard categories have no per-category rejection input in the current UI.
-  if v_has_itemized then
-    v_accepted_kg := coalesce(v_base_requested_kg, 0)
-      + least(coalesce(v_itemized_requested_kg, 0), greatest(coalesce(new.actual_kg, 0), 0));
-    v_fire_kg := greatest(coalesce(v_itemized_requested_kg, 0)
-      - least(coalesce(v_itemized_requested_kg, 0), greatest(coalesce(new.actual_kg, 0), 0)), 0);
-  else
-    v_accepted_kg := least(v_requested_kg, greatest(coalesce(new.actual_kg, 0), 0));
-    v_fire_kg := greatest(v_requested_kg - v_accepted_kg, 0);
-  end if;
+  -- actual_kg is the accepted total across shipment_items; those rows already include
+  -- legacy standard categories copied by capture_legacy_items, so never add base columns again.
+  v_accepted_kg := least(v_requested_kg, greatest(coalesce(new.actual_kg, 0), 0));
+  v_fire_kg := greatest(v_requested_kg - v_accepted_kg, 0);
 
   insert into public.customer_shipment_quality (
     shipment_id, user_id, requested_kg, accepted_kg, fire_kg, fire_percent, evaluated_at
