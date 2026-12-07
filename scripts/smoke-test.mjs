@@ -33,7 +33,7 @@ async function waitForServer() {
 
 try {
   await waitForServer();
-  for (const path of ['/', '/admin.html', '/manifest.webmanifest', '/sw.js', '/logo.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-192.png', '/icon-maskable-512.png', '/.well-known/assetlinks.json', '/scripts/customer-disposition-v2.js', '/scripts/admin-disposition.js', '/scripts/admin-staff.js']) {
+  for (const path of ['/', '/admin.html', '/manifest.webmanifest', '/sw.js', '/logo.svg', '/logo.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-192.png', '/icon-maskable-512.png', '/.well-known/assetlinks.json', '/scripts/customer-disposition-v2.js', '/scripts/admin-disposition.js', '/scripts/admin-staff.js']) {
     const response = await fetch(baseUrl + path);
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
   }
@@ -62,7 +62,7 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v24') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v25') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
