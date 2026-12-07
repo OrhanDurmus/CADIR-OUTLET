@@ -36,6 +36,9 @@ assert.match(migration, /new\.payment_status is distinct from old\.payment_statu
 assert.match(migration, /new\.actual_kg is distinct from old\.actual_kg/i);
 assert.match(migration, /public\.guard_staff_shipment_operations\(\)/i);
 assert.match(migration, /new\.request_type = 'suspension_appeal'[\s\S]*new\.status = 'approved'/i);
+assert.match(customerUi, /const CUSTOMER_EXPERIENCE_ENABLED = false/);
+assert.match(customerUi, /if \(!CUSTOMER_EXPERIENCE_ENABLED\) return/);
+assert.ok(customerUi.indexOf('if (!CUSTOMER_EXPERIENCE_ENABLED) return') < customerUi.indexOf('function membershipCard'));
 assert.match(customerUi, /openStatuses = new Set\(\['new','queued','in_progress'\]\)/);
 assert.match(customerUi, /customer_requests/);
 assert.match(customerUi, /openCustomerCallRequest/);
