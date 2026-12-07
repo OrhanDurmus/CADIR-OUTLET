@@ -323,7 +323,7 @@ declare
   v_star_dropped boolean := false;
   v_account_suspended boolean := false;
 begin
-  if new.stage not in ('weighed', 'completed') or new.actual_kg is null then
+  if new.stage <> 'completed' or new.actual_kg is null then
     return new;
   end if;
 
@@ -484,7 +484,7 @@ drop trigger if exists shipment_operations_customer_quality on public.shipment_o
 create trigger shipment_operations_customer_quality
 after insert or update of stage, actual_kg on public.shipment_operations
 for each row
-when (new.stage in ('weighed', 'completed') and new.actual_kg is not null)
+when (new.stage = 'completed' and new.actual_kg is not null)
 execute function public.process_customer_shipment_quality();
 
 
