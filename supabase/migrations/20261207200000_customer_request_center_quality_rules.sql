@@ -197,9 +197,6 @@ begin
     from public.customer_account_status
     where user_id = new.user_id;
 
-    if v_account_status = 'suspended' and new.request_type <> 'suspension_appeal' then
-      raise exception 'Askıdaki hesap yalnızca askı kaldırma başvurusu oluşturabilir.';
-    end if;
     if coalesce(v_account_status, 'active') <> 'suspended'
        and new.request_type = 'suspension_appeal' then
       raise exception 'Aktif hesap için askı kaldırma başvurusu oluşturulamaz.';
