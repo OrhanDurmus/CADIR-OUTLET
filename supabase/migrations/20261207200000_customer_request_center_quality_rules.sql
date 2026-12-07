@@ -579,23 +579,27 @@ begin
     raise exception 'Personel yalnızca gönderi kabul ve tartım aşamalarını yönetebilir.';
   end if;
 
-  if tg_op = 'UPDATE'
-     and old.stage in ('weighed', 'completed')
-     and (
-       new.actual_kg is distinct from old.actual_kg
-       or new.actual_items is distinct from old.actual_items
-     ) then
-    raise exception 'Tartım tamamlandıktan sonra personel ağırlık kaydını değiştiremez.';
-  end if;
+  if tg_op = 'UPDATE' then
+    if new.shipment_id is distinct from old.shipment_id then
+      raise exception 'Personel tartım kaydını başka gönderiye taşıyamaz.';
+    end if;
 
-  if tg_op = 'UPDATE' and old.stage not in ('pending', 'in_transit', 'received', 'weighed') then
-    raise exception 'Personel terminal durumdaki gönderiyi değiştiremez.';
-  end if;
+    if old.stage in ('weighed', 'completed')
+       and (
+         new.actual_kg is distinct from old.actual_kg
+         or new.actual_items is distinct from old.actual_items
+       ) then
+      raise exception 'Tartım tamamlandıktan sonra personel ağırlık kaydını değiştiremez.';
+    end if;
 
-  if tg_op = 'UPDATE'
-     and array_position(array['pending','in_transit','received','weighed']::text[], new.stage)
+    if old.stage not in ('pending', 'in_transit', 'received', 'weighed') then
+      raise exception 'Personel terminal durumdaki gönderiyi değiştiremez.';
+    end if;
+
+    if array_position(array['pending','in_transit','received','weighed']::text[], new.stage)
        < array_position(array['pending','in_transit','received','weighed']::text[], old.stage) then
-    raise exception 'Personel gönderi aşamasını geriye alamaz.';
+      raise exception 'Personel gönderi aşamasını geriye alamaz.';
+    end if;
   end if;
 
   if tg_op = 'INSERT' then
