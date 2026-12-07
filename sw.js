@@ -1,5 +1,5 @@
 const ROOT=new URL('./',self.location.href);
-const CACHE='cadir-pwa-v26';
+const CACHE='cadir-pwa-v27';
 const ASSETS=['./','./admin.html','./logo.svg','./manifest.webmanifest','./sw.js','./scripts/customer-disposition-v2.js','./scripts/admin-disposition.js','./scripts/admin-staff.js'].map(path=>new URL(path,ROOT).href);
 
 self.addEventListener('install',event=>{
