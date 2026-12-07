@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 const migration = await readFile(new URL('../supabase/migrations/20261207200000_customer_request_center_quality_rules.sql', import.meta.url), 'utf8');
 const customerUi = await readFile(new URL('./customer-request-center.js', import.meta.url), 'utf8');
 const adminUi = await readFile(new URL('./admin-customer-requests.js', import.meta.url), 'utf8');
+const indexHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 
 function weightedFirePercent(shipments) {
   const delivered = shipments.reduce((sum, item) => sum + item.deliveredKg, 0);
@@ -28,9 +29,11 @@ assert.match(migration, /after insert or update of stage, actual_kg on public\.s
 assert.match(migration, /on conflict \(current_shipment_id\) do nothing/i);
 assert.match(migration, /permissions <@ array\['shipments'\]::text\[\]/i);
 assert.match(migration, /new\.payment_status is distinct from old\.payment_status/i);
+assert.match(migration, /public\.guard_staff_shipment_operations\(\)/i);
 assert.match(migration, /new\.request_type = 'suspension_appeal'[\s\S]*new\.status = 'approved'/i);
 assert.match(customerUi, /openStatuses = new Set\(\['new','queued','in_progress'\]\)/);
 assert.match(customerUi, /customer_requests/);
+assert.match(indexHtml, /shipment-progress-track/);
 assert.match(adminUi, /payment_issue/);
 assert.match(adminUi, /star_membership_min_kg/);
 assert.match(adminUi, /customer_requests/);
