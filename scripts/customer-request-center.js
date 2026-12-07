@@ -99,11 +99,11 @@
     if (!account) return '<h1>Destek ve taleplerim</h1><section class="panel">Talep oluşturmak için giriş yapın.</section>';
     const openCount = requestRows.filter(row => openStatuses.has(row.status)).length;
     const suspended = customerStatus?.status === 'suspended';
-    const options = suspended
+    const options = (suspended
       ? '<option value="suspension_appeal">Askı kaldırma başvurusu</option>'
-      : '<option value="call">Beni arayın</option><option value="payment_issue">Ödeme sorunu</option><option value="app_issue">Uygulama sorunu</option><option value="general">Genel talep</option>';
+      : '') + '<option value="call">Beni arayın</option><option value="payment_issue">Ödeme sorunu</option><option value="app_issue">Uygulama sorunu</option><option value="general">Genel talep</option>';
     return '<h1>Destek ve taleplerim</h1>' +
-      (suspended ? '<section class="panel" style="border-color:#b56a50"><b style="color:#ffb1a1">Hesabınız askıya alınmış</b><p>' + escHtml(customerStatus.reason || 'Gönderi işlemleriniz geçici olarak durduruldu.') + '</p><small>Yeni gönderi oluşturamazsınız. Yalnızca askı kaldırma başvurusu gönderebilirsiniz.</small></section>' : '') +
+      (suspended ? '<section class="panel" style="border-color:#b56a50"><b style="color:#ffb1a1">Hesabınız askıya alınmış</b><p>' + escHtml(customerStatus.reason || 'Gönderi işlemleriniz geçici olarak durduruldu.') + '</p><small>Yeni gönderi oluşturamazsınız. Askı kaldırma başvurusu yapabilir ve diğer destek taleplerinizi iletebilirsiniz.</small></section>' : '') +
       '<section class="panel"><div class="line"><b>Açık talepler</b><b class="gold">' + openCount + ' / 2</b></div>' +
       '<progress max="2" value="' + openCount + '" style="width:100%;accent-color:#d4af37"></progress>' +
       '<p>' + (openCount >= 2 ? 'İki açık talep sınırına ulaştınız. Yeni talep oluşturmak için mevcut taleplerinizden biri kapatılmalıdır.' : 'Aranma, ödeme, uygulama sorunu ve genel talepler aynı limite dahildir.') + '</p>' +
@@ -224,4 +224,9 @@
       requestRows = [];
     }
   });
+  db.auth.getUser().then(({data}) => {
+    if (data?.user && account?.id === data.user.id) {
+      loadCustomerMeta().then(() => { if (page === 'profile') render(); }).catch(console.warn);
+    }
+  }).catch(console.warn);
 })();
