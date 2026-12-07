@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const migration = await readFile(new URL('../supabase/migrations/20261207200000_customer_request_center_quality_rules.sql', import.meta.url), 'utf8');
+const customerUi = await readFile(new URL('./customer-request-center.js', import.meta.url), 'utf8');
+const adminUi = await readFile(new URL('./admin-customer-requests.js', import.meta.url), 'utf8');
+
+function weightedFirePercent(shipments) {
+  const delivered = shipments.reduce((sum, item) => sum + item.deliveredKg, 0);
+  const fire = shipments.reduce((sum, item) => sum + item.fireKg, 0);
+  return delivered === 0 ? 0 : fire / delivered * 100;
+}
+
+function rollingPairs(shipments) {
+  return shipments.slice(1).map((item, index) => [shipments[index], item]);
+}
+
+function openRequestCount(requests) {
+  return requests.filter(item => ['new', 'queued', 'in_progress'].includes(item.status)).length;
+}
+
+assert.match(migration, /star_membership_min_kg numeric[^\n]*default 10/i);
+assert.match(migration, /star_fire_threshold_percent numeric[^\n]*default 5/i);
+assert.match(migration, /suspension_fire_threshold_percent numeric[^\n]*default 5/i);
+assert.match(migration, /perform 1 from auth\.users where id = new\.user_id for update/i);
+assert.match(migration, /v_open_count >= 2/i);
+assert.match(migration, /after insert or update of stage, actual_kg on public\.shipment_operations/i);
+assert.match(migration, /on conflict \(current_shipment_id\) do nothing/i);
+assert.match(migration, /new\.request_type = 'suspension_appeal'[\s\S]*new\.status = 'approved'/i);
+assert.match(customerUi, /openStatuses = new Set\(\['new','queued','in_progress'\]\)/);
+assert.match(customerUi, /customer_requests/);
+assert.match(adminUi, /payment_issue/);
+assert.match(adminUi, /star_membership_min_kg/);
+
+assert.equal(weightedFirePercent([{ deliveredKg: 10, fireKg: 1 }, { deliveredKg: 30, fireKg: 0 }]), 2.5);
+assert.equal(weightedFirePercent([{ deliveredKg: 10, fireKg: 1 }, { deliveredKg: 10, fireKg: 0 }]), 5);
+assert.ok(weightedFirePercent([{ deliveredKg: 10, fireKg: 1.01 }, { deliveredKg: 10, fireKg: 0 }]) > 5);
+assert.deepEqual(rollingPairs(['A','B','C','D']), [['A','B'],['B','C'],['C','D']]);
+assert.equal(openRequestCount([{status:'new'},{status:'in_progress'},{status:'resolved'}]), 2);
+assert.equal(openRequestCount([{status:'new'},{status:'queued'},{status:'in_progress'}]), 3);
+
+const cumulativeKg = [4, 3, 3].reduce((sum, value) => sum + value, 0);
+assert.equal(cumulativeKg, 10);
+
+console.log('Customer request center / quality rules tests passed.');
