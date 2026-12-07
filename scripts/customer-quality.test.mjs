@@ -43,7 +43,7 @@ assert.ok(customerUi.indexOf('if (!CUSTOMER_EXPERIENCE_ENABLED) return') < custo
 assert.match(customerUi, /openStatuses = new Set\(\['new','queued','in_progress'\]\)/);
 assert.match(customerUi, /customer_requests/);
 assert.match(customerUi, /openCustomerCallRequest/);
-assert.match(indexHtml, /shipment-progress-track/);
+assert.match(indexHtml, /const CUSTOMER_SHIPMENT_PROGRESS_ENABLED = false/);\nassert.match(indexHtml, /if \(!CUSTOMER_SHIPMENT_PROGRESS_ENABLED\)\{/);\nassert.ok(indexHtml.indexOf('if (!CUSTOMER_SHIPMENT_PROGRESS_ENABLED){') < indexHtml.indexOf('shipmentProgressStyles'));\nassert.match(indexHtml, /shipment-progress-track/);
 assert.match(adminUi, /payment_issue/);
 assert.match(adminUi, /star_membership_min_kg/);
 assert.match(adminUi, /customer_requests/);
