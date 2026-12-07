@@ -595,6 +595,15 @@ begin
       raise exception 'Kategori ağırlıkları sayısal olmalıdır.';
     end if;
 
+    if exists (
+      select 1 from jsonb_each(new.actual_items) item
+      where (item.value #>> '{}')::numeric < 0
+         or (item.value #>> '{}')::numeric > 999999
+         or round((item.value #>> '{}')::numeric, 2) <> (item.value #>> '{}')::numeric
+    ) then
+      raise exception 'Kategori ağırlıkları 0–999999 kg aralığında ve en fazla iki ondalık olmalıdır.';
+    end if;
+
     select count(*) into v_expected_items_count
     from public.shipment_items
     where shipment_id = new.shipment_id;
