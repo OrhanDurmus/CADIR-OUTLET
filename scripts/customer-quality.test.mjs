@@ -46,6 +46,7 @@ assert.match(migration, /permissions <@ array\['shipments'\]::text\[\]/i);
 assert.match(migration, /new\.payment_status is distinct from old\.payment_status/i);
 assert.match(migration, /new\.actual_kg is distinct from old\.actual_kg/i);
 assert.match(migration, /public\.guard_staff_shipment_operations\(\)/i);
+assert.match(migration, /new\.shipment_id is distinct from old\.shipment_id/i);
 assert.match(migration, /new\.request_type = 'suspension_appeal'[\s\S]*new\.status = 'approved'/i);
 assert.match(customerUi, /const CUSTOMER_EXPERIENCE_ENABLED = false/);
 assert.match(customerUi, /if \(!CUSTOMER_EXPERIENCE_ENABLED\) return/);
