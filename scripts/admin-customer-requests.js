@@ -163,15 +163,14 @@
     qualityRoot.replaceChildren();
     const heading=document.createElement('h2');heading.textContent='Yıldız üyelik ve fire kuralları';qualityRoot.append(heading);
     const result=await db.from('business_settings')
-      .select('star_membership_min_kg,star_fire_threshold_percent,suspension_fire_threshold_percent')
+      .select('star_membership_min_kg,star_fire_threshold_percent')
       .eq('id',true).single();
     if(result.error)throw result.error;
     const form=document.createElement('form');
     form.style.cssText='border:1px solid #414b40;border-radius:14px;padding:16px;background:#1c231e';
     const fields=[
       ['star_membership_min_kg','Yıldız üyelik için birikimli firesiz kilogram','10','0.01'],
-      ['star_fire_threshold_percent','Yıldız düşürme fire sınırı (%)','5','0.01'],
-      ['suspension_fire_threshold_percent','Hesap askıya alma fire sınırı (%)','5','0.01']
+      ['star_fire_threshold_percent','Son iki gönderide yıldız düşürme fire sınırı (%)','5','0.01']
     ];
     const inputs={};
     for(const [key,label,fallback,step] of fields){
@@ -180,7 +179,7 @@
       input.style.cssText='display:block;width:100%;padding:12px;margin:7px 0 14px;border-radius:9px;background:#101511;color:#f8f4e9;border:1px solid #647263';
       l.append(input);form.append(l);inputs[key]=input;
     }
-    const note=document.createElement('p');note.textContent='Fire oranı, son iki tamamlanmış gönderinin toplam fire kilogramı / toplam gönderilen kilogramı üzerinden ağırlıklı hesaplanır. Değişiklikler yalnızca sonraki tartım değerlendirmelerine uygulanır.';
+    const note=document.createElement('p');note.textContent='Yıldız düşürme: son iki tamamlanmış gönderinin toplam fire kilogramı / toplam gönderilen kilogramı %5 sınırını aşarsa uygulanır. Hesap askıya alma: art arda iki tamamlanmış gönderide de fire varsa uygulanır. Değişiklikler yalnızca sonraki tartım değerlendirmelerine uygulanır.';
     const save=document.createElement('button');save.type='submit';save.textContent='Kuralları kaydet';
     form.append(note,save);
     form.onsubmit=async event=>{
