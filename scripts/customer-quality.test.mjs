@@ -16,13 +16,17 @@ function rollingPairs(shipments) {
   return shipments.slice(1).map((item, index) => [shipments[index], item]);
 }
 
+function suspendsForConsecutiveFire(previousFireKg, currentFireKg) {
+  return previousFireKg > 0 && currentFireKg > 0;
+}
+
 function openRequestCount(requests) {
   return requests.filter(item => ['new', 'queued', 'in_progress'].includes(item.status)).length;
 }
 
 assert.match(migration, /star_membership_min_kg numeric[^\n]*default 10/i);
 assert.match(migration, /star_fire_threshold_percent numeric[^\n]*default 5/i);
-assert.match(migration, /suspension_fire_threshold_percent numeric[^\n]*default 5/i);
+assert.match(migration, /if coalesce\(v_previous\.fire_kg, 0\) > 0 and v_fire_kg > 0 then/i);
 assert.match(migration, /perform 1 from auth\.users where id = new\.user_id for update/i);
 assert.match(migration, /v_open_count >= 2/i);
 assert.match(migration, /after insert or update of stage, actual_kg on public\.shipment_operations/i);
@@ -43,6 +47,9 @@ assert.equal(weightedFirePercent([{ deliveredKg: 10, fireKg: 1 }, { deliveredKg:
 assert.equal(weightedFirePercent([{ deliveredKg: 10, fireKg: 1 }, { deliveredKg: 10, fireKg: 0 }]), 5);
 assert.ok(weightedFirePercent([{ deliveredKg: 10, fireKg: 1.01 }, { deliveredKg: 10, fireKg: 0 }]) > 5);
 assert.deepEqual(rollingPairs(['A','B','C','D']), [['A','B'],['B','C'],['C','D']]);
+assert.equal(suspendsForConsecutiveFire(0.01, 0.02), true);
+assert.equal(suspendsForConsecutiveFire(0, 0.02), false);
+assert.equal(suspendsForConsecutiveFire(0.01, 0), false);
 assert.equal(openRequestCount([{status:'new'},{status:'in_progress'},{status:'resolved'}]), 2);
 assert.equal(openRequestCount([{status:'new'},{status:'queued'},{status:'in_progress'}]), 3);
 
