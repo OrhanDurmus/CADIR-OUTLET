@@ -166,6 +166,7 @@ create policy customer_requests_admin_update
   );
 
 -- The staff role is intentionally not allowed to administer or alter membership records.
+drop policy if exists "Staff can update business settings" on public.business_settings;
 drop policy if exists "Staff can insert star memberships" on public.star_memberships;
 drop policy if exists "Staff can update star memberships" on public.star_memberships;
 drop policy if exists "Staff can read star memberships" on public.star_memberships;
