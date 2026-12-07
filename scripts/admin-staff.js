@@ -2,14 +2,7 @@ window.businessAdminMode = false;
 window.adminStaffPermissions = [];
 
 const staffPermissionOptions = [
-  ['reports', 'Genel bakış ve finans raporları'],
-  ['shipments', 'Gönderi yönetimi ve dekontlar'],
-  ['customers', 'Müşteri görüntüleme'],
-  ['memberships', 'Yıldızlı üyelik yönetimi'],
-  ['catalog', 'Kategori ve fiyat yönetimi'],
-  ['payments', 'Ödeme yöntemleri yönetimi'],
-  ['settings', 'Kampanya ve gönderim ayarları'],
-  ['branding', 'Marka ve içerik yönetimi']
+  ['shipments', 'Gönderi kabul ve tartım']
 ];
 
 const staffModulePermissions = {
@@ -22,7 +15,7 @@ const staffModulePermissions = {
   payments: 'payments',
   campaign: 'settings',
   branding: 'branding',
-  pttIntegration: 'shipments',
+  pttIntegration: 'admin',
   staff: 'admin'
 };
 
