@@ -458,7 +458,7 @@ begin
     insert into public.customer_account_status (user_id, status, reason, suspended_at, updated_at)
     values (
       v_user_id, 'suspended',
-      'Son iki tamamlanmış gönderinin ağırlıklı fire oranı %' || v_pair_percent::text || ' ile belirlenen sınırı aştı.',
+      'Üst üste iki tamamlanmış gönderide fire tespit edildi. Son iki gönderinin ağırlıklı fire oranı: %' || v_pair_percent::text || '.',
       now(), now()
     )
     on conflict (user_id) do update
