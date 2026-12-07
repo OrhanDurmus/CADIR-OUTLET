@@ -494,7 +494,7 @@ language sql
 stable
 security definer
 set search_path = pg_catalog, public
-as $
+as $staff$
   select case
     when public.is_business_admin_for_rejected_dispositions()
       then coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
@@ -506,7 +506,7 @@ as $
           and 'shipments' = any(s.permissions)
       )
   end;
-$;
+$staff$;
 
 revoke all on function public.has_business_staff_permission(text) from public, anon;
 grant execute on function public.has_business_staff_permission(text) to authenticated;
@@ -519,7 +519,7 @@ returns void
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $staff$
 begin
   if not public.is_business_admin_for_rejected_dispositions()
      or coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
@@ -540,7 +540,7 @@ begin
     raise exception 'Personel kaydı bulunamadı.';
   end if;
 end;
-$;
+$staff$;
 
 revoke all on function public.admin_update_business_staff_permissions(uuid, text[]) from public, anon;
 grant execute on function public.admin_update_business_staff_permissions(uuid, text[]) to authenticated;
@@ -550,7 +550,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $staff$
 declare
   v_is_admin boolean := public.is_business_admin_for_rejected_dispositions();
   v_is_staff boolean := public.has_business_staff_permission('shipments');
@@ -592,7 +592,7 @@ begin
 
   return new;
 end;
-$;
+$staff$;
 
 revoke all on function public.guard_staff_shipment_operations() from public, anon, authenticated;
 
