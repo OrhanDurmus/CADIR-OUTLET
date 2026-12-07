@@ -5,9 +5,7 @@ alter table public.business_settings
   add column if not exists star_membership_min_kg numeric(8,2) not null default 10
     check (star_membership_min_kg > 0 and star_membership_min_kg <= 100000),
   add column if not exists star_fire_threshold_percent numeric(5,2) not null default 5
-    check (star_fire_threshold_percent >= 0 and star_fire_threshold_percent <= 100),
-  add column if not exists suspension_fire_threshold_percent numeric(5,2) not null default 5
-    check (suspension_fire_threshold_percent >= 0 and suspension_fire_threshold_percent <= 100);
+    check (star_fire_threshold_percent >= 0 and star_fire_threshold_percent <= 100);
 
 alter table public.star_memberships
   add column if not exists star_count smallint not null default 0
@@ -53,7 +51,6 @@ create table if not exists public.customer_quality_evaluations (
   fire_kg numeric(12,2) not null check (fire_kg >= 0),
   fire_percent numeric(7,4) not null check (fire_percent >= 0 and fire_percent <= 100),
   star_threshold_percent numeric(5,2) not null,
-  suspension_threshold_percent numeric(5,2) not null,
   star_dropped boolean not null default false,
   account_suspended boolean not null default false,
   created_at timestamptz not null default now(),
@@ -316,7 +313,6 @@ declare
   v_fire_kg numeric(12,2);
   v_minimum_kg numeric(8,2);
   v_star_threshold numeric(5,2);
-  v_suspend_threshold numeric(5,2);
   v_star_count smallint;
   v_eligible_kg numeric(12,2);
   v_previous record;
@@ -374,14 +370,13 @@ begin
     return new;
   end if;
 
-  select star_membership_min_kg, star_fire_threshold_percent, suspension_fire_threshold_percent
-    into v_minimum_kg, v_star_threshold, v_suspend_threshold
+  select star_membership_min_kg, star_fire_threshold_percent
+    into v_minimum_kg, v_star_threshold
   from public.business_settings
   where id = true;
 
   v_minimum_kg := coalesce(v_minimum_kg, 10);
   v_star_threshold := coalesce(v_star_threshold, 5);
-  v_suspend_threshold := coalesce(v_suspend_threshold, 5);
 
   -- Firesiz gönderiler, 10 kg üyelik eşiğine birikimli katkı sağlar.
   if v_fire_kg = 0 then
@@ -435,11 +430,11 @@ begin
   insert into public.customer_quality_evaluations (
     user_id, previous_shipment_id, current_shipment_id,
     requested_kg, fire_kg, fire_percent,
-    star_threshold_percent, suspension_threshold_percent
+    star_threshold_percent
   ) values (
     v_user_id, v_previous.shipment_id, new.shipment_id,
     v_pair_requested, v_pair_fire, v_pair_percent,
-    v_star_threshold, v_suspend_threshold
+    v_star_threshold
   )
   on conflict (current_shipment_id) do nothing
   returning id into v_evaluation_id;
@@ -458,7 +453,8 @@ begin
     v_star_dropped := found;
   end if;
 
-  if v_pair_percent > v_suspend_threshold then
+  -- Two consecutive shipments with any non-zero fire suspend the account, regardless of the combined percentage.
+  if coalesce(v_previous.fire_kg, 0) > 0 and v_fire_kg > 0 then
     insert into public.customer_account_status (user_id, status, reason, suspended_at, updated_at)
     values (
       v_user_id, 'suspended',
