@@ -38,6 +38,13 @@ try {
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
   }
 
+  const readmeSource = await readFile('README.md', 'utf8');
+  if (!readmeSource.includes('MIGRATION REPLAY BLOCKED') ||
+      !readmeSource.includes('readonly_migration_reconciliation.sql') ||
+      /SQL Editor'de çalıştırın|supabase db push/.test(readmeSource)) {
+    throw new Error('README contains unsafe migration replay instructions or lacks the read-only reconciliation runbook');
+  }
+
   const [index, admin, serviceWorker, manifestSource] = await Promise.all([
     readFile('index.html', 'utf8'),
     readFile('admin.html', 'utf8'),
