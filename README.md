@@ -84,7 +84,7 @@ Aşağıdaki dosyalar depodaki geçmiş geliştirme adımlarını açıklar. **C
 | `20261206113000_staff_shipment_controls.sql` | Personel gönderi/ödeme kısıtları ve trigger |
 | `20261206114000_hide_terminal_shipments_from_staff.sql` | Personelin tamamlanmış/iptal gönderileri görmesini engelleme |
 | `20261206120000_delete_own_account.sql` | Müşterinin kendi hesabını silme RPC'si |
-| `20261207100000_require_aal2_for_sensitive_admin_reads.sql` | Hassas yönetici SELECT policy'lerinde AAL2 (yalnızca bu PR dalında) |
+| `20261207100000_require_aal2_for_sensitive_admin_reads.sql` | Hassas yönetici SELECT policy'lerinde ve dekont Storage policy'lerinde AAL2 |\n| `20261207110000_enforce_admin_aal2_in_staff_permission_helper.sql` | Yönetici/personel yetki kontrolünde AAL2 ve personel MFA ayrımını kesinleştirme |
 
 #### Güvenli uzlaştırma sırası
 
