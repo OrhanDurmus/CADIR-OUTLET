@@ -29,6 +29,7 @@ assert.match(migration, /after insert or update of stage, actual_kg on public\.s
 assert.match(migration, /on conflict \(current_shipment_id\) do nothing/i);
 assert.match(migration, /permissions <@ array\['shipments'\]::text\[\]/i);
 assert.match(migration, /new\.payment_status is distinct from old\.payment_status/i);
+assert.match(migration, /new\.actual_kg is distinct from old\.actual_kg/i);
 assert.match(migration, /public\.guard_staff_shipment_operations\(\)/i);
 assert.match(migration, /new\.request_type = 'suspension_appeal'[\s\S]*new\.status = 'approved'/i);
 assert.match(customerUi, /openStatuses = new Set\(\['new','queued','in_progress'\]\)/);
