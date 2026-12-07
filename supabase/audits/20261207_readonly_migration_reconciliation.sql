@@ -80,7 +80,7 @@ WHERE (schemaname = 'public' AND tablename IN (
   'shipment_operations'
 ))
    OR (schemaname = 'storage' AND tablename = 'objects'
-       AND policyname ILIKE '%payment receipt%')
+       AND policyname ILIKE '%receipt%')
 ORDER BY schemaname, tablename, policyname;
 
 -- SECURITY DEFINER RPC signatures, grants and source definitions.
