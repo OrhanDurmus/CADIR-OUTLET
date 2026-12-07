@@ -87,6 +87,8 @@ Müşterinin kendi hesabını ve kişisel verilerini silebilmesi (harici uygulam
 
 ## Müşteri talep merkezi ve kalite kuralları
 
+**Müşteriye açılış kapalıdır:** `scripts/customer-request-center.js` içindeki `CUSTOMER_EXPERIENCE_ENABLED` bayrağı güvenli varsayılan olarak `false` ayarlanmıştır. Bu nedenle destek menüsü, müşteri talep ekranı, yıldız ilerleme kartı ve askı bildirimleri müşteri arayüzüne eklenmez. Açılış için ayrıca işletme onayı ve ayrı bir sürüm/değişiklik gerekir. PR birleştirilse bile bu bayrak kapalı kalır.
+
 Yeni müşteri talep merkezi ve üyelik/fire otomasyonu için `supabase/migrations/20261207200000_customer_request_center_quality_rules.sql` migration dosyası hazırlanmıştır.
 
 Bu migration henüz canlı CADIR-OUTLET veritabanına uygulanmamıştır. Canlı veritabanında geçmiş migration kayıtları ile mevcut nesneler arasında daha önce tespit edilmiş uyuşmazlık bulunduğundan, bu dosya da migration geçmişi ve ön koşullar uzlaştırılmadan SQL Editor'de veya `db push` ile çalıştırılmamalıdır. Önce ayrı bir test veritabanında doğrulanmalı, sonra canlıya geçiş için ayrıca açık onay alınmalıdır.
