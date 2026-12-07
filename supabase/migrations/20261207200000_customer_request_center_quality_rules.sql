@@ -563,6 +563,9 @@ as $staff$
 declare
   v_is_admin boolean := public.is_business_admin_for_rejected_dispositions();
   v_is_staff boolean := public.has_business_staff_permission('shipments');
+  v_expected_items_count integer;
+  v_actual_items_count integer;
+  v_actual_items_total numeric(12,2);
 begin
   if v_is_admin then
     if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
@@ -577,6 +580,47 @@ begin
 
   if new.stage not in ('pending', 'in_transit', 'received', 'weighed') then
     raise exception 'Personel yalnızca gönderi kabul ve tartım aşamalarını yönetebilir.';
+  end if;
+
+  if new.stage = 'weighed' then
+    if new.actual_kg is null or new.actual_kg <= 0
+       or jsonb_typeof(new.actual_items) is distinct from 'object' then
+      raise exception 'Tartım aşaması için geçerli kategori ağırlıkları zorunludur.';
+    end if;
+
+    if exists (
+      select 1 from jsonb_each(new.actual_items) item
+      where jsonb_typeof(item.value) <> 'number'
+    ) then
+      raise exception 'Kategori ağırlıkları sayısal olmalıdır.';
+    end if;
+
+    select count(*) into v_expected_items_count
+    from public.shipment_items
+    where shipment_id = new.shipment_id;
+
+    select count(*), round(coalesce(sum((item.value #>> '{}')::numeric), 0), 2)
+      into v_actual_items_count, v_actual_items_total
+    from jsonb_each(new.actual_items) item;
+
+    if v_expected_items_count = 0
+       or v_actual_items_count <> v_expected_items_count
+       or exists (
+         select 1 from public.shipment_items expected
+         where expected.shipment_id = new.shipment_id
+           and not (new.actual_items ? expected.category_code)
+       )
+       or exists (
+         select 1 from jsonb_object_keys(new.actual_items) actual(category_code)
+         where not exists (
+           select 1 from public.shipment_items expected
+           where expected.shipment_id = new.shipment_id
+             and expected.category_code = actual.category_code
+         )
+       )
+       or v_actual_items_total is distinct from new.actual_kg then
+      raise exception 'Tartım toplamı kategori ağırlıklarıyla eşleşmiyor.';
+    end if;
   end if;
 
   if tg_op = 'UPDATE' then
