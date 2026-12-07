@@ -1,5 +1,9 @@
 /* CADIR-OUTLET customer request center. Loaded after the legacy customer application script. */
 (() => {
+  // Keep the customer-facing experience disabled until the business explicitly approves launch.
+  const CUSTOMER_EXPERIENCE_ENABLED = false;
+  if (!CUSTOMER_EXPERIENCE_ENABLED) return;
+
   const escHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
