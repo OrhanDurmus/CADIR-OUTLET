@@ -23,7 +23,7 @@ SELECT
   e.version,
   e.filename,
   e.purpose,
-  (m.version IS NOT NULL) AS recorded_in_migration_history,
+  (m.version IS NOT NULL) AS recorded_in_migration_history
 FROM expected_migrations e
 LEFT JOIN supabase_migrations.schema_migrations m
   ON m.version = e.version
