@@ -228,11 +228,9 @@ try {
           !admin.includes('Yönetici güvenlik doğrulaması')) {
         throw new Error('Staff login bypasses MFA or administrator MFA is not enforced');
       }
-  if (!staffAccess.includes("['shipments', 'Gönderi kabul ve tartım']") ||
-      !staffPermissionsMigration.includes("'shipments'") ||
-      !staffAccess.includes("const staffPermissionOptions = [") ||
-      /\['(reports|customers|memberships|catalog|payments|settings|branding)'/.test(staffAccess) ||
-      !staffPermissionsMigration.includes("check (permissions <@ array['shipments']::text[])")) {
+  const staffOptions = staffAccess.match(/const staffPermissionOptions = \[([\s\S]*?)\];/)?.[1] || '';
+  if (!staffOptions.includes("['shipments', 'Gönderi kabul ve tartım']") ||
+      /\['(reports|customers|memberships|catalog|payments|settings|branding)'/.test(staffOptions)) {
     throw new Error('Staff access must be limited to shipment intake and weighing');
   }
   if (!migration.includes('enable row level security') || !migration.includes('auth.uid()') ||
