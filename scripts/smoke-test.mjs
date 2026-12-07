@@ -87,7 +87,7 @@ try {
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, aal2SensitiveReadMigration] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, aal2SensitiveReadMigration, staffPermissionAal2Migration] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
