@@ -226,7 +226,7 @@ try {
     throw new Error('Staff shipment visibility, payment controls, or stage limits are incomplete');
   }
   if (!aal2SensitiveReadMigration.includes("COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'") ||
-      (aal2SensitiveReadMigration.match(/is_business_admin_for_rejected_dispositions\(\)/g) || []).length !== 2 ||
+      (aal2SensitiveReadMigration.match(/is_business_admin_for_rejected_dispositions\(\)/g) || []).length < 4 ||
       !aal2SensitiveReadMigration.includes('ON public.business_staff') ||
       !aal2SensitiveReadMigration.includes('ON public.shipment_rejected_dispositions') ||
       !aal2SensitiveReadMigration.includes('CREATE POLICY "Admins can upload payment receipts"') ||
