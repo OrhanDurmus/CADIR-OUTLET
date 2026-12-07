@@ -44,7 +44,7 @@ assert.match(customerUi, /openStatuses = new Set\(\['new','queued','in_progress'
 assert.match(customerUi, /customer_requests/);
 assert.match(customerUi, /openCustomerCallRequest/);
 assert.match(indexHtml, /const CUSTOMER_SHIPMENT_PROGRESS_ENABLED = false/);
-assert.match(indexHtml, /if\\s*\\(!CUSTOMER_SHIPMENT_PROGRESS_ENABLED\\)\\{/);
+assert.match(indexHtml, /if\s*\(!CUSTOMER_SHIPMENT_PROGRESS_ENABLED\)\{/);
 assert.ok(indexHtml.indexOf('if (!CUSTOMER_SHIPMENT_PROGRESS_ENABLED){') < indexHtml.indexOf('shipmentProgressStyles'));
 assert.match(indexHtml, /shipment-progress-track/);
 assert.match(adminUi, /payment_issue/);
