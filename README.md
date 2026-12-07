@@ -84,3 +84,27 @@ Personel girişinde MFA'yı devre dışı bırakıp yönetici MFA'sını korumak
 Gönderi yetkili personelin tamamlanan/reddedilen gönderileri ve ödeme/doküman araçlarını görmemesi, yalnızca "Tartıldı" aşamasına kadar ilerleyebilmesi için `supabase/migrations/20261206113000_staff_shipment_controls.sql` ve ardından `supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql` dosyalarını uygulayın. Son migration, tamamlanan/reddedilen ve iptal gönderilerini RLS ile personel API sorgularından da gizler. Yönetici ekranında gönderi kartlarının kayıt kimlikleri altında müşteri adı ve telefon görünür; personel ekranında yalnızca ad-soyad gösterilir.
 
 Müşterinin kendi hesabını ve kişisel verilerini silebilmesi (harici uygulama mağaza gereksinimi) için `supabase/migrations/20261206120000_delete_own_account.sql` dosyasını çalıştırın. Müşteri profil sayfasındaki "Hesabımı sil" düğmesi bu RPC'yi çağırır; yönetici ve personel hesapları bu yöntemle silinemez. Yasal metin taslakları `yasal-metinler.md` dosyasındadır; işletme bilgileri doldurulup yönetim paneline yapıştırılmalıdır.
+
+## Müşteri talep merkezi ve kalite kuralları
+
+Yeni müşteri talep merkezi ve üyelik/fire otomasyonu için `supabase/migrations/20261207200000_customer_request_center_quality_rules.sql` migration dosyası hazırlanmıştır.
+
+Bu migration henüz canlı CADIR-OUTLET veritabanına uygulanmamıştır. Canlı veritabanında geçmiş migration kayıtları ile mevcut nesneler arasında daha önce tespit edilmiş uyuşmazlık bulunduğundan, bu dosya da migration geçmişi ve ön koşullar uzlaştırılmadan SQL Editor'de veya `db push` ile çalıştırılmamalıdır. Önce ayrı bir test veritabanında doğrulanmalı, sonra canlıya geçiş için ayrıca açık onay alınmalıdır.
+
+Migration'ın kapsamı:
+- Müşteri taleplerinin tüm türlerinde kullanıcı başına en fazla iki açık talep; sınır veritabanında kilitli/atomik kontrol edilir.
+- Aranma, ödeme sorunu, uygulama sorunu, askı kaldırma ve genel talep aynı havuzda sayılır.
+- Askıdaki müşteri yeni gönderi oluşturamaz; ancak askı kaldırma başvurusu yanında ödeme/uygulama gibi destek talepleri de gönderebilir.
+- Askı kaldırma yalnızca AAL2 doğrulamalı yöneticinin onayıyla hesabı yeniden aktif eder.
+- Firesiz gönderi kilogramları 10 kg eşiğine birikimli katkı sağlar.
+- Her yeni tartımda son iki tamamlanmış gönderinin ağırlıklı fire oranı değerlendirilir.
+- Yıldız düşürme ve askı eşikleri yönetici panelinden değiştirilebilir; varsayılanları %5'tir.
+- Mevcut tek yıldız üyelik rozeti kullanılır; bir yıldız düşürme rozeti pasife alır.
+- Personelin yıldız üyelik ve kalite eşiği yönetim politikaları kaldırılır.
+
+Uygulama dosyaları:
+- `scripts/customer-request-center.js`: müşteri destek merkezi, açık talep sayacı, üyelik ilerleme çubuğu ve askı durumu
+- `scripts/admin-customer-requests.js`: yönetici talep kuyruğu, ödeme sorunu banner'ı ve dinamik kalite ayarları
+- `scripts/customer-quality.test.mjs`: ağırlıklı fire, rolling pencere, 10 kg birikim ve talep limiti kontrolleri
+
+**Geçmiş gönderiler:** Migration, kurulduğu andan sonra tartımı tamamlanan gönderileri kalite değerlendirmesine alır. Eski gönderiler için otomatik geriye dönük ceza veya üyelik kazanımı yapılmaz.
