@@ -43,6 +43,9 @@ Mevcut ödeme akışı gerçek para transferi yapmaz. Ödeme onayı, dekont ve r
 
 ## Supabase
 
+> **Yayın engeli (7 Aralık 2026):** Canlı CADIR-OUTLET Supabase projesinin migration geçmişi, depodaki migration dosyalarıyla uyuşmuyor; ayrıca bazı migration nesneleri veritabanında zaten mevcut. Bu nedenle aşağıdaki eski SQL Editor talimatlarını sırayla çalıştırmayın; `supabase db push`, migration tekrar çalıştırma veya `migration repair` işlemi yapmayın. Önce canlı şema, policy/RPC tanımları ve `supabase_migrations.schema_migrations` kayıtları salt okunur olarak karşılaştırılmalı; her migration için uygulanmış/uygulanmamış durumu kanıtlanmalı. Güvenli test ortamı ve açık onay olmadan canlı veritabanına DDL uygulanmayacak. AAL2 hassas SELECT düzeltmesi `20261207100000_require_aal2_for_sensitive_admin_reads.sql` şu an yalnızca PR dalındadır.
+
+
 Uygulama aşağıdaki tabloları/RPC işlevlerini bekler:
 
 - `business_settings`
