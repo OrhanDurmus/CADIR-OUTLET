@@ -19,6 +19,7 @@
   let requestLoading = false;
   let requestError = '';
   let requestBusy = false;
+  let preferredRequestType = null;
 
   async function loadCustomerMeta() {
     if (!account?.id) { customerStatus = null; membership = null; return; }
@@ -100,8 +101,8 @@
     const openCount = requestRows.filter(row => openStatuses.has(row.status)).length;
     const suspended = customerStatus?.status === 'suspended';
     const options = (suspended
-      ? '<option value="suspension_appeal">Askı kaldırma başvurusu</option>'
-      : '') + '<option value="call">Beni arayın</option><option value="payment_issue">Ödeme sorunu</option><option value="app_issue">Uygulama sorunu</option><option value="general">Genel talep</option>';
+      ? '<option value="suspension_appeal" ' + (preferredRequestType === 'suspension_appeal' ? 'selected' : '') + '>Askı kaldırma başvurusu</option>'
+      : '') + '<option value="call" ' + (preferredRequestType === 'call' ? 'selected' : '') + '>Beni arayın</option><option value="payment_issue">Ödeme sorunu</option><option value="app_issue">Uygulama sorunu</option><option value="general">Genel talep</option>';
     return '<h1>Destek ve taleplerim</h1>' +
       (suspended ? '<section class="panel" id="customerSuspensionNotice" style="border-color:#b56a50"><b style="color:#ffb1a1">Hesabınız askıya alınmış</b><p>' + escHtml(customerStatus.reason || 'Gönderi işlemleriniz geçici olarak durduruldu.') + '</p><small>Yeni gönderi oluşturamazsınız. Askı kaldırma başvurusu yapabilir ve diğer destek taleplerinizi iletebilirsiniz.</small></section>' : '') +
       '<section class="panel"><div class="line"><b>Açık talepler</b><b class="gold">' + openCount + ' / 2</b></div>' +
@@ -156,7 +157,7 @@
       (customerStatus?.status === 'suspended'
         ? '<section class="panel" style="border-color:#b56a50"><b style="color:#ffb1a1">Hesabınız askıya alınmış</b><p>' + escHtml(customerStatus.reason || '') + '</p><button onclick="openCustomerRequestCenter()">Askı kaldırma başvurusu</button></section>'
         : '') +
-      '<section class="panel"><h3>Destek merkezi</h3><p>Aranma, ödeme, uygulama ve diğer taleplerinizi buradan takip edin.</p><button onclick="openCustomerRequestCenter()">Taleplerim / Destek →</button></section>' +
+      '<section class="panel"><h3>Destek merkezi</h3><p>Aranma, ödeme, uygulama ve diğer taleplerinizi buradan takip edin.</p><button onclick="openCustomerCallRequest()">Beni arayın</button><button onclick="openCustomerRequestCenter()">Taleplerim / Destek →</button></section>' +
       originalProfileView();
   };
 
@@ -205,6 +206,7 @@
   };
 
   window.openCustomerRequestCenter = () => go('requests');
+  window.openCustomerCallRequest = () => { preferredRequestType = 'call'; go('requests'); };
 
   const originalLoadAccountData = loadAccountData;
   loadAccountData = async function (options) {
