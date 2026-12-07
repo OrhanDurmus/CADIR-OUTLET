@@ -38,12 +38,23 @@ try {
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
   }
 
-  const [index, admin, serviceWorker] = await Promise.all([
+  const [index, admin, serviceWorker, manifestSource] = await Promise.all([
     readFile('index.html', 'utf8'),
     readFile('admin.html', 'utf8'),
-    readFile('sw.js', 'utf8')
+    readFile('sw.js', 'utf8'),
+    readFile('manifest.webmanifest', 'utf8')
   ]);
 
+  const manifest = JSON.parse(manifestSource);
+  const iconPaths = new Set((manifest.icons || []).map(icon => icon.src));
+  for (const icon of ['./icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png']) {
+    if (!iconPaths.has(icon) || !serviceWorker.includes(icon)) {
+      throw new Error(`PWA install icon is missing from manifest or offline cache: ${icon}`);
+    }
+  }
+  if (!index.includes('rel="apple-touch-icon"') || !index.includes('href="./icon-192.png"')) {
+    throw new Error('iOS home-screen icon must use a PNG asset');
+  }
   if (!/<title>Çadır Outlet<\/title>/.test(index)) throw new Error('Customer page title is missing');
   if (/Örnek demo|cadir-demo-orders-v3|<title>.*Demo/.test(index)) throw new Error('Legacy demo content remains');
   if (!index.includes('function usableText')) throw new Error('Placeholder text guard is missing');
