@@ -12,6 +12,13 @@ function weightedFirePercent(shipments) {
   return requested === 0 ? 0 : fire / requested * 100;
 }
 
+
+function requestedShipmentKg(legacyColumnsKg, itemRowsKg) {
+  return itemRowsKg.length
+    ? itemRowsKg.reduce((sum, value) => sum + value, 0)
+    : legacyColumnsKg;
+}
+
 function rollingPairs(shipments) {
   return shipments.slice(1).map((item, index) => [shipments[index], item]);
 }
@@ -33,6 +40,8 @@ assert.match(migration, /if new\.stage <> 'completed' or new\.actual_kg is null 
 assert.match(migration, /after insert or update of stage, actual_kg on public\.shipment_operations[\s\S]*?when \(new\.stage = 'completed' and new\.actual_kg is not null\)/i);
 assert.match(migration, /on conflict \(current_shipment_id\) do nothing/i);
 assert.match(migration, /round\(\(v_pair_fire \/ nullif\(v_pair_requested, 0\)\) \* 100, 4\)/i);
+assert.match(migration, /v_requested_kg := case[\s\S]*when v_has_itemized then coalesce\(v_itemized_requested_kg, 0\)[\s\S]*else coalesce\(v_base_requested_kg, 0\)/i);
+assert.doesNotMatch(migration, /coalesce\(v_base_requested_kg, 0\) \+ coalesce\(v_itemized_requested_kg, 0\)/i);
 assert.match(migration, /permissions <@ array\['shipments'\]::text\[\]/i);
 assert.match(migration, /new\.payment_status is distinct from old\.payment_status/i);
 assert.match(migration, /new\.actual_kg is distinct from old\.actual_kg/i);
@@ -53,6 +62,9 @@ assert.match(adminUi, /star_membership_min_kg/);
 assert.match(adminUi, /customer_requests/);
 
 assert.equal(weightedFirePercent([{ requestedKg: 10, fireKg: 1 }, { requestedKg: 30, fireKg: 0 }]), 2.5);
+assert.equal(requestedShipmentKg(5, [5]), 5);
+assert.equal(requestedShipmentKg(0, [2]), 2);
+assert.equal(requestedShipmentKg(3, []), 3);
 assert.equal(weightedFirePercent([{ requestedKg: 10, fireKg: 1 }, { requestedKg: 10, fireKg: 0 }]), 5);
 assert.ok(weightedFirePercent([{ requestedKg: 10, fireKg: 1.01 }, { requestedKg: 10, fireKg: 0 }]) > 5);
 assert.deepEqual(rollingPairs(['A','B','C','D']), [['A','B'],['B','C'],['C','D']]);
