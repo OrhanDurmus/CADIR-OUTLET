@@ -179,7 +179,7 @@
       input.style.cssText='display:block;width:100%;padding:12px;margin:7px 0 14px;border-radius:9px;background:#101511;color:#f8f4e9;border:1px solid #647263';
       l.append(input);form.append(l);inputs[key]=input;
     }
-    const note=document.createElement('p');note.textContent='Yıldız düşürme: son iki tamamlanmış gönderinin toplam fire kilogramı / toplam gönderilen kilogramı %5 sınırını aşarsa uygulanır. Hesap askıya alma: art arda iki tamamlanmış gönderide de fire varsa uygulanır. Değişiklikler yalnızca sonraki tartım değerlendirmelerine uygulanır.';
+    const note=document.createElement('p');note.textContent='Yıldız düşürme: son iki tamamlanmış gönderinin toplam fire kilogramı / toplam gönderilen kilogramı, yukarıdaki yönetici eşiğini aşarsa uygulanır. Hesap askıya alma: art arda iki tamamlanmış gönderide de fire varsa uygulanır. Değişiklikler yalnızca sonraki tartım değerlendirmelerine uygulanır.';
     const save=document.createElement('button');save.type='submit';save.textContent='Kuralları kaydet';
     form.append(note,save);
     form.onsubmit=async event=>{
