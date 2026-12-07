@@ -1,5 +1,6 @@
-const CACHE='cadir-pwa-v25';
-const ASSETS=['/','/admin.html','/logo.svg','/manifest.webmanifest','/sw.js','/scripts/customer-disposition-v2.js','/scripts/admin-disposition.js','/scripts/admin-staff.js'];
+const ROOT=new URL('./',self.location.href);
+const CACHE='cadir-pwa-v26';
+const ASSETS=['./','./admin.html','./logo.svg','./manifest.webmanifest','./sw.js','./scripts/customer-disposition-v2.js','./scripts/admin-disposition.js','./scripts/admin-staff.js'].map(path=>new URL(path,ROOT).href);
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
@@ -20,15 +21,15 @@ self.addEventListener('fetch',event=>{
       .then(async response=>{
         if(response.ok){
           const cache=await caches.open(CACHE);
-          await cache.put(url.pathname==='/'?'/':event.request,response.clone());
+          await cache.put(event.request,response.clone());
         }
         return response;
       })
-      .catch(()=>caches.match(url.pathname).then(match=>match||caches.match('/'))));
+      .catch(()=>caches.match(event.request).then(match=>match||caches.match(ROOT.href))));
     return;
   }
 
-  if(ASSETS.includes(url.pathname)){
+  if(ASSETS.includes(event.request.url)){
     event.respondWith(fetch(event.request)
       .then(async response=>{
         if(response.ok){
