@@ -216,4 +216,7 @@
     }
   });
   if(!el('dashboard').hidden && window.businessAdminMode) refreshPaymentBanner().catch(()=>{});
+  setInterval(() => {
+    if (!el('dashboard').hidden && window.businessAdminMode) refreshPaymentBanner().catch(()=>{});
+  }, 30000);
 })();
