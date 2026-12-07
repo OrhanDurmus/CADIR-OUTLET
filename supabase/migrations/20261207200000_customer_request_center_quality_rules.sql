@@ -579,6 +579,10 @@ begin
     raise exception 'Tartım tamamlandıktan sonra personel ağırlık kaydını değiştiremez.';
   end if;
 
+  if tg_op = 'UPDATE' and old.stage not in ('pending', 'in_transit', 'received', 'weighed') then
+    raise exception 'Personel terminal durumdaki gönderiyi değiştiremez.';
+  end if;
+
   if tg_op = 'UPDATE'
      and array_position(array['pending','in_transit','received','weighed']::text[], new.stage)
        < array_position(array['pending','in_transit','received','weighed']::text[], old.stage) then
