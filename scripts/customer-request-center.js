@@ -63,7 +63,7 @@
     const earned = Math.max(0, Number(membership?.eligible_kg || 0));
     const pct = active ? 100 : Math.min(100, earned / Math.max(0.01, minimumMembershipKg) * 100);
     const label = active ? '★ Yıldızlı Üye' : earned.toFixed(2).replace('.', ',') + ' / ' + minimumMembershipKg + ' kg firesiz gönderim';
-    return '<section class="panel" style="border-color:#8c7341">' +
+    return '<section class="panel" id="customerMembershipCard" style="border-color:#8c7341">' +
       '<h3 style="margin:0 0 8px;color:#e5bd65">Yıldız üyelik</h3>' +
       '<p style="margin:0 0 8px">' + escHtml(label) + '</p>' +
       '<progress max="100" value="' + pct.toFixed(1) + '" style="width:100%;accent-color:#d4af37"></progress>' +
@@ -103,7 +103,7 @@
       ? '<option value="suspension_appeal">Askı kaldırma başvurusu</option>'
       : '') + '<option value="call">Beni arayın</option><option value="payment_issue">Ödeme sorunu</option><option value="app_issue">Uygulama sorunu</option><option value="general">Genel talep</option>';
     return '<h1>Destek ve taleplerim</h1>' +
-      (suspended ? '<section class="panel" style="border-color:#b56a50"><b style="color:#ffb1a1">Hesabınız askıya alınmış</b><p>' + escHtml(customerStatus.reason || 'Gönderi işlemleriniz geçici olarak durduruldu.') + '</p><small>Yeni gönderi oluşturamazsınız. Askı kaldırma başvurusu yapabilir ve diğer destek taleplerinizi iletebilirsiniz.</small></section>' : '') +
+      (suspended ? '<section class="panel" id="customerSuspensionNotice" style="border-color:#b56a50"><b style="color:#ffb1a1">Hesabınız askıya alınmış</b><p>' + escHtml(customerStatus.reason || 'Gönderi işlemleriniz geçici olarak durduruldu.') + '</p><small>Yeni gönderi oluşturamazsınız. Askı kaldırma başvurusu yapabilir ve diğer destek taleplerinizi iletebilirsiniz.</small></section>' : '') +
       '<section class="panel"><div class="line"><b>Açık talepler</b><b class="gold">' + openCount + ' / 2</b></div>' +
       '<progress max="2" value="' + openCount + '" style="width:100%;accent-color:#d4af37"></progress>' +
       '<p>' + (openCount >= 2 ? 'İki açık talep sınırına ulaştınız. Yeni talep oluşturmak için mevcut taleplerinizden biri kapatılmalıdır.' : 'Aranma, ödeme, uygulama sorunu ve genel talepler aynı limite dahildir.') + '</p>' +
@@ -229,4 +229,43 @@
       loadCustomerMeta().then(() => { if (page === 'profile') render(); }).catch(console.warn);
     }
   }).catch(console.warn);
+  setInterval(async () => {
+    if (!account?.id) return;
+    try {
+      if (page === 'requests') {
+        await refreshRequestCenter();
+        return;
+      }
+      if (page !== 'profile') return;
+      await loadCustomerMeta();
+      const card = document.getElementById('customerMembershipCard');
+      if (card) card.outerHTML = membershipCard();
+      let notice = document.getElementById('customerSuspensionNotice');
+      if (customerStatus?.status === 'suspended') {
+        if (!notice) {
+          notice = document.createElement('section');
+          notice.id = 'customerSuspensionNotice';
+          notice.className = 'panel';
+          notice.style.borderColor = '#b56a50';
+          const title = document.createElement('b');
+          title.style.color = '#ffb1a1';
+          title.textContent = 'Hesabınız askıya alınmış';
+          const message = document.createElement('p');
+          message.textContent = customerStatus.reason || 'Gönderi işlemleriniz geçici olarak durduruldu.';
+          const appeal = document.createElement('button');
+          appeal.textContent = 'Askı kaldırma başvurusu';
+          appeal.onclick = () => openCustomerRequestCenter();
+          notice.append(title, message, appeal);
+          document.getElementById('customerMembershipCard')?.after(notice);
+        } else {
+          const message = notice.querySelector('p');
+          if (message) message.textContent = customerStatus.reason || 'Gönderi işlemleriniz geçici olarak durduruldu.';
+        }
+      } else if (notice) {
+        notice.remove();
+      }
+    } catch (error) {
+      console.warn('Müşteri talep/üyelik durumu yenilenemedi:', error);
+    }
+  }, 30000);
 })();
