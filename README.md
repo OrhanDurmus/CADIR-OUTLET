@@ -100,6 +100,8 @@ Migration'ın kapsamı:
 - Her yeni tartımda son iki tamamlanmış gönderinin ağırlıklı fire oranı değerlendirilir.
 - Yıldız düşürme ve askı eşikleri yönetici panelinden değiştirilebilir; varsayılanları %5'tir.
 - Mevcut tek yıldız üyelik rozeti kullanılır; bir yıldız düşürme rozeti pasife alır.
+- Personel izinleri yalnızca gönderi kabul ve tartım (`shipments`) ile sınırlandırılır; mevcut personel kayıtları bu izne normalize edilir.
+- Personel ödeme alanlarını, yıldız üyeliği, fiyat/kategori ve yönetim ayarlarını değiştiremez; personel menüsü yalnızca gönderi modülünü gösterir.
 - Personelin yıldız üyelik ve kalite eşiği yönetim politikaları kaldırılır.
 
 Uygulama dosyaları:
