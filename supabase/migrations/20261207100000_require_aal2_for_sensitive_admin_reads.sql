@@ -33,3 +33,8 @@ CREATE POLICY "Customers and admins can read rejected dispositions"
   );
 
 NOTIFY pgrst, 'reload schema';
+
+-- Remove older permissive receipt policies. More restrictive AAL2 policies
+-- (receipt_admin_read / receipt_admin_upload) already govern this bucket.
+DROP POLICY IF EXISTS "Admins can upload payment receipts" ON storage.objects;
+DROP POLICY IF EXISTS "Admins can read payment receipts" ON storage.objects;
