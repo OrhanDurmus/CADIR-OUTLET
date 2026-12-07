@@ -38,12 +38,31 @@ try {
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
   }
 
-  const [index, admin, serviceWorker] = await Promise.all([
+  const readmeSource = await readFile('README.md', 'utf8');
+  if (!readmeSource.includes('MIGRATION REPLAY BLOCKED') ||
+      !readmeSource.includes('readonly_migration_reconciliation.sql') ||
+      !readmeSource.includes("SQL Editor'de sırayla çalıştırmayın") ||
+      /dosyasını Supabase SQL Editor'de çalıştırın|dosyalarını aynı Supabase projesinde çalıştırın/.test(readmeSource)) {
+    throw new Error('README contains stale imperative migration instructions or lacks the read-only reconciliation runbook');
+  }
+
+  const [index, admin, serviceWorker, manifestSource] = await Promise.all([
     readFile('index.html', 'utf8'),
     readFile('admin.html', 'utf8'),
-    readFile('sw.js', 'utf8')
+    readFile('sw.js', 'utf8'),
+    readFile('manifest.webmanifest', 'utf8')
   ]);
 
+  const manifest = JSON.parse(manifestSource);
+  const iconPaths = new Set((manifest.icons || []).map(icon => icon.src));
+  for (const icon of ['./icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png']) {
+    if (!iconPaths.has(icon) || !serviceWorker.includes(icon)) {
+      throw new Error(`PWA install icon is missing from manifest or offline cache: ${icon}`);
+    }
+  }
+  if (!index.includes('rel="apple-touch-icon"') || !index.includes('href="./icon-192.png"')) {
+    throw new Error('iOS home-screen icon must use a PNG asset');
+  }
   if (!/<title>Çadır Outlet<\/title>/.test(index)) throw new Error('Customer page title is missing');
   if (/Örnek demo|cadir-demo-orders-v3|<title>.*Demo/.test(index)) throw new Error('Legacy demo content remains');
   if (!index.includes('function usableText')) throw new Error('Placeholder text guard is missing');
@@ -62,13 +81,13 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v25') || !serviceWorker.includes('/admin.html') ||
+  if (!/const CACHE=['\"]cadir-pwa-v\d+['\"]/.test(serviceWorker) || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, aal2SensitiveReadMigration, staffPermissionAal2Migration] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -83,7 +102,9 @@ try {
     readFile('supabase/migrations/20261206111000_fix_staff_permission_update_rpc.sql', 'utf8'),
     readFile('supabase/migrations/20261206112000_staff_without_mfa.sql', 'utf8'),
     readFile('supabase/migrations/20261206113000_staff_shipment_controls.sql', 'utf8'),
-    readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8')
+    readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8'),
+    readFile('supabase/migrations/20261207100000_require_aal2_for_sensitive_admin_reads.sql', 'utf8'),
+    readFile('supabase/migrations/20261207110000_enforce_admin_aal2_in_staff_permission_helper.sql', 'utf8')
   ]);
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
@@ -204,6 +225,23 @@ try {
     !staffShipmentControlsMigration.includes('NEW.payment_reference')) {
     throw new Error('Staff shipment visibility, payment controls, or stage limits are incomplete');
   }
+  if (!aal2SensitiveReadMigration.includes("COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'") ||
+      (aal2SensitiveReadMigration.match(/is_business_admin_for_rejected_dispositions\(\)/g) || []).length < 4 ||
+      !aal2SensitiveReadMigration.includes('ON public.business_staff') ||
+      !aal2SensitiveReadMigration.includes('ON public.shipment_rejected_dispositions') ||
+      !aal2SensitiveReadMigration.includes('CREATE POLICY "Admins can upload payment receipts"') ||
+      !aal2SensitiveReadMigration.includes('CREATE POLICY "Admins can read payment receipts"') ||
+      (aal2SensitiveReadMigration.split("COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'").length - 1) < 4) {
+    throw new Error('Sensitive administrator SELECT policies do not enforce AAL2');
+  }
+  if (!staffPermissionAal2Migration.includes('SELECT CASE') ||
+      !staffPermissionAal2Migration.includes('WHEN (SELECT public.is_business_admin_for_rejected_dispositions()) THEN') ||
+      !staffPermissionAal2Migration.includes("COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'") ||
+      !staffPermissionAal2Migration.includes('ELSE') ||
+      !staffPermissionAal2Migration.includes('p_permission = ANY(s.permissions)')) {
+    throw new Error('Administrator AAL2 can be bypassed through a staff permission row');
+  }
+
   if (!staffShipmentVisibilityMigration.includes('AS RESTRICTIVE') ||
       !staffShipmentVisibilityMigration.includes('public.staff_can_view_shipment(shipment_id)') ||
       !staffShipmentVisibilityMigration.includes("stage IN ('pending', 'in_transit', 'received', 'weighed')") ||

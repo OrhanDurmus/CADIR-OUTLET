@@ -43,6 +43,9 @@ Mevcut ödeme akışı gerçek para transferi yapmaz. Ödeme onayı, dekont ve r
 
 ## Supabase
 
+> **Yayın engeli (7 Aralık 2026):** Canlı CADIR-OUTLET Supabase projesinin migration geçmişi, depodaki migration dosyalarıyla uyuşmuyor; ayrıca bazı migration nesneleri veritabanında zaten mevcut. Bu nedenle aşağıdaki eski SQL Editor talimatlarını sırayla çalıştırmayın; `supabase db push`, migration tekrar çalıştırma veya `migration repair` işlemi yapmayın. Önce canlı şema, policy/RPC tanımları ve `supabase_migrations.schema_migrations` kayıtları salt okunur olarak karşılaştırılmalı; her migration için uygulanmış/uygulanmamış durumu kanıtlanmalı. Güvenli test ortamı ve açık onay olmadan canlı veritabanına DDL uygulanmayacak. AAL2 hassas SELECT düzeltmesi `20261207100000_require_aal2_for_sensitive_admin_reads.sql` şu an yalnızca PR dalındadır.
+
+
 Uygulama aşağıdaki tabloları/RPC işlevlerini bekler:
 
 - `business_settings`
@@ -63,24 +66,39 @@ Uygulama aşağıdaki tabloları/RPC işlevlerini bekler:
 
 Tablo, RPC, Storage bucket ve RLS tanımları bu statik depo içinde bulunmuyorsa üretim ortamında ayrı migration dosyalarıyla sürümlendirilmelidir.
 
-### Onaylanmayan ürün tercihi kurulumu
+### MIGRATION REPLAY BLOCKED — migration envanteri (çalıştırma talimatı değildir)
 
-İade talebi/feragat özelliğinin veritabanı tarafı için `supabase/migrations/20261206090000_shipment_rejected_dispositions.sql` dosyasını Supabase SQL Editor'de çalıştırın. Bu migration, müşterinin yalnızca kendi tartımı tamamlanmış gönderisi için tek bir karar kaydetmesini sağlar; yönetici panelinde kayıtlı tercihler listelenir. İade seçeneği otomatik kargo/geri ödeme başlatmaz, işletmenin işleme alacağı bir iade talebi oluşturur. Migration daha önce çalıştırıldıysa ve REST API tabloyu bulamıyorsa SQL Editor'de `NOTIFY pgrst, 'reload schema';` komutunu çalıştırarak API şemasını yenileyin.
+Aşağıdaki dosyalar depodaki geçmiş geliştirme adımlarını açıklar. **Canlı CADIR-OUTLET projesinde bu dosyaları SQL Editor'de sırayla çalıştırmayın.** Canlı şema ile migration geçmişi arasında drift tespit edilmiştir; dosya adının migration geçmişinde görünmemesi, SQL'in canlıda uygulanmadığı anlamına gelmez.
 
-İade kapsamını (yalnızca onaylanmayanlar / tüm gönderi) kaydetmek için ilk migration'dan sonra `supabase/migrations/20261206092500_add_return_scope.sql` dosyasını da aynı Supabase projesinde çalıştırın.
+| Migration | Kaynakta amaçlanan değişiklik |
+| --- | --- |
+| `20261206090000_shipment_rejected_dispositions.sql` | Onaylanmayan ürün tercih tablosu, müşteri tercih RPC'si ve RLS |
+| `20261206092500_add_return_scope.sql` | İade kapsamı ve üç parametreli RPC |
+| `20261206094000_require_payment_proof_for_paid_shipments.sql` | Ödeme kanıtı zorunluluğu trigger'ı |
+| `20261206100000_allow_admin_payment_receipts.sql` | Yönetici dekont Storage policy'leri |
+| `20261206102000_business_staff_permissions.sql` | Personel tablosu, yetki listesi, RLS ve RPC'ler |
+| `20261206105000_staff_usernames_and_passwords.sql` | Personel kullanıcı adı ve yetki RPC güncellemesi |
+| `20261206110000_staff_customer_name_only.sql` | Müşteri profili erişimini sınırlama ve ad-soyad RPC'si |
+| `20261206111000_fix_staff_permission_update_rpc.sql` | Personel yetki güncelleme RPC düzeltmesi |
+| `20261206112000_staff_without_mfa.sql` | Personel oturum modelini ve yönetici AAL2 ayrımını düzenleme |
+| `20261206113000_staff_shipment_controls.sql` | Personel gönderi/ödeme kısıtları ve trigger |
+| `20261206114000_hide_terminal_shipments_from_staff.sql` | Personelin tamamlanmış/iptal gönderileri görmesini engelleme |
+| `20261206120000_delete_own_account.sql` | Müşterinin kendi hesabını silme RPC'si |
+| `20261207100000_require_aal2_for_sensitive_admin_reads.sql` | Hassas yönetici SELECT policy'lerinde ve dekont Storage policy'lerinde AAL2 |
+| `20261207110000_enforce_admin_aal2_in_staff_permission_helper.sql` | Yönetici/personel yetki kontrolünde AAL2 ve personel MFA ayrımını kesinleştirme |
 
-### Personel ve yetkiler
+#### Güvenli uzlaştırma sırası
 
-Personel yetkilerini etkinleştirmek için, `20261206090000_shipment_rejected_dispositions.sql` migration'ından sonra sırasıyla `supabase/migrations/20261206102000_business_staff_permissions.sql` ve `supabase/migrations/20261206105000_staff_usernames_and_passwords.sql` dosyalarını Supabase SQL Editor'de çalıştırın. Ardından Supabase CLI ile projeyi bağlayıp `supabase functions deploy admin-create-staff` komutuyla `supabase/functions/admin-create-staff/index.ts` Edge Function'ını dağıtın. Function, Supabase'in `SUPABASE_URL`, `SUPABASE_ANON_KEY` ve `SUPABASE_SERVICE_ROLE_KEY` sunucu ortam değişkenlerini kullanır; service-role anahtarını tarayıcıya eklemeyin.
+1. `supabase/audits/20261207_readonly_migration_reconciliation.sql` dosyasındaki salt okunur sorgularla migration geçmişini ve canlı nesneleri envanterleyin.
+2. Her migration için tablo, kolon, constraint, index, trigger, policy, RPC tanımı ve yetki/grant durumunu kaynak SQL ile karşılaştırın.
+3. Sonuçları `uygulandı ve eşdeğer`, `kısmen uygulandı`, `uygulanmadı` veya `kanıt yetersiz` olarak sınıflandırın.
+4. Eksik migration geçmişi kaydını, yalnızca canlı nesnelerin migration sonucuyla birebir eşdeğer olduğu kanıtlandıktan sonra ayrı bir onayla ele alın. DDL'yi tekrar oynatmayın.
+5. Eksik veya farklı nesneler için mevcut migration'ı yeniden çalıştırmak yerine, test edilmiş ileri yönlü düzeltme migration'ı hazırlayın.
 
-Tam yetkili yönetici, **Personel ve yetkiler** bölümünden kullanıcı adı, ilk şifre ve bölüm yetkilerini belirleyerek personel hesabı oluşturabilir; personelin ayrıca Supabase panelinde hesap açması gerekmez. Personel yönetim paneline kullanıcı adı ve şifresiyle giriş yapar. Mevcut personel e-posta girişini kullanmaya devam edebilir. Yetkili yönetici listeden yetki düzenleyebilir, isteğe bağlı olarak şifre yenileyebilir veya hesabı kaldırabilir. Personel girişi MFA gerektirmez; tam yetkili yönetici işlemleri MFA/AAL2 ile korunur. Şifreler veritabanında tutulmaz; Supabase Auth tarafından yönetilir.
+Bu envanter dosyası yalnızca SELECT sorguları içerir; hiçbir şema/veri değişikliği, migration repair veya deploy yapmaz. Canlı DDL, migration repair, PR merge ve yayın için ayrıca açık onay gerekir. Supabase development branch oluşturulmayacaktır.
 
-Yetkiler raporlar, gönderiler/dekontlar, müşteri görüntüleme, yıldızlı üyelikler, kategori/fiyat, ödeme yöntemleri, kampanya/gönderim ayarları ve marka/içerik bölümlerini kapsar. Yetkiler hem paneldeki modülleri hem de veritabanı RLS erişimini sınırlar. Personel yönetimi yalnızca tam yetkili yöneticilere açıktır.
+#### Auth parola güvenliği
 
-Personelin müşteri profillerindeki telefon ve diğer kişisel alanları görmesini engelleyip yalnızca ad-soyad bilgisini açmak için `supabase/migrations/20261206110000_staff_customer_name_only.sql` dosyasını önceki personel migration'larından sonra çalıştırın. Bu migration, profil tablosunu personel erişimine kapatır ve yetkili personele yalnızca ad-soyad döndüren kısıtlı bir RPC sağlar. Tam yetkili yöneticiler mevcut müşteri bilgilerini görmeye devam eder.
+Supabase güvenlik denetimi 7 Aralık 2026 tarihinde **Leaked Password Protection** ayarını kapalı bildirdi. Supabase dokümantasyonuna göre bu özellik Authentication > Providers > Email / Auth settings bölümündeki parola güvenliği ayarlarından yönetilir ve Pro plan veya üzerini gerektirir. Ayar şu an değiştirilmemiştir; proje planı ve oturum açma/kayıt etkisi doğrulanarak proje sahibi tarafından etkinleştirilmelidir. [Supabase parola güvenliği dokümantasyonu](https://supabase.com/docs/guides/auth/password-security).
 
-Personel girişinde MFA'yı devre dışı bırakıp yönetici MFA'sını korumak için `supabase/migrations/20261206112000_staff_without_mfa.sql` dosyasını çalıştırın. Bu ayar personel bölüm yetkilerini değiştirmez; tam yetkili yönetici işlemleri MFA/AAL2 gerektirmeye devam eder.
-
-Gönderi yetkili personelin tamamlanan/reddedilen gönderileri ve ödeme/doküman araçlarını görmemesi, yalnızca "Tartıldı" aşamasına kadar ilerleyebilmesi için `supabase/migrations/20261206113000_staff_shipment_controls.sql` ve ardından `supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql` dosyalarını uygulayın. Son migration, tamamlanan/reddedilen ve iptal gönderilerini RLS ile personel API sorgularından da gizler. Yönetici ekranında gönderi kartlarının kayıt kimlikleri altında müşteri adı ve telefon görünür; personel ekranında yalnızca ad-soyad gösterilir.
-
-Müşterinin kendi hesabını ve kişisel verilerini silebilmesi (harici uygulama mağaza gereksinimi) için `supabase/migrations/20261206120000_delete_own_account.sql` dosyasını çalıştırın. Müşteri profil sayfasındaki "Hesabımı sil" düğmesi bu RPC'yi çağırır; yönetici ve personel hesapları bu yöntemle silinemez. Yasal metin taslakları `yasal-metinler.md` dosyasındadır; işletme bilgileri doldurulup yönetim paneline yapıştırılmalıdır.
+Yasal metin taslakları `yasal-metinler.md` dosyasındadır; işletme bilgileri tamamlanıp yönetim paneline aktarılmalıdır.
