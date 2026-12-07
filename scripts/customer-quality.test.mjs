@@ -38,6 +38,7 @@ assert.match(migration, /public\.guard_staff_shipment_operations\(\)/i);
 assert.match(migration, /new\.request_type = 'suspension_appeal'[\s\S]*new\.status = 'approved'/i);
 assert.match(customerUi, /openStatuses = new Set\(\['new','queued','in_progress'\]\)/);
 assert.match(customerUi, /customer_requests/);
+assert.match(customerUi, /openCustomerCallRequest/);
 assert.match(indexHtml, /shipment-progress-track/);
 assert.match(adminUi, /payment_issue/);
 assert.match(adminUi, /star_membership_min_kg/);
