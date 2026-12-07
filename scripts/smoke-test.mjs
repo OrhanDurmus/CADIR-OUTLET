@@ -62,9 +62,11 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v25') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v27') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
-      !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
+      !serviceWorker.includes('/scripts/admin-staff.js') ||
+      !serviceWorker.includes('/scripts/customer-request-center.js') ||
+      !serviceWorker.includes('/scripts/admin-customer-requests.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
@@ -226,10 +228,10 @@ try {
           !admin.includes('Yönetici güvenlik doğrulaması')) {
         throw new Error('Staff login bypasses MFA or administrator MFA is not enforced');
       }
-  for (const permission of ['reports', 'shipments', 'customers', 'memberships', 'catalog', 'payments', 'settings', 'branding']) {
-    if (!staffAccess.includes(`['${permission}'`) || !staffPermissionsMigration.includes(`'${permission}'`)) {
-      throw new Error(`Staff permission "${permission}" is missing from the UI or database allowlist`);
-    }
+  const staffOptions = staffAccess.match(/const staffPermissionOptions = \[([\s\S]*?)\];/)?.[1] || '';
+  if (!staffOptions.includes("['shipments', 'Gönderi kabul ve tartım']") ||
+      /\['(reports|customers|memberships|catalog|payments|settings|branding)'/.test(staffOptions)) {
+    throw new Error('Staff access must be limited to shipment intake and weighing');
   }
   if (!migration.includes('enable row level security') || !migration.includes('auth.uid()') ||
       !migration.includes('submit_shipment_rejected_disposition') || !migration.includes('actual_items') ||
