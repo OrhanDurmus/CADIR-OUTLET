@@ -87,7 +87,7 @@ Müşterinin kendi hesabını ve kişisel verilerini silebilmesi (harici uygulam
 
 ## Müşteri talep merkezi ve kalite kuralları
 
-**Müşteriye açılış kapalıdır:** `scripts/customer-request-center.js` içindeki `CUSTOMER_EXPERIENCE_ENABLED` bayrağı güvenli varsayılan olarak `false` ayarlanmıştır. Bu nedenle destek menüsü, müşteri talep ekranı, yıldız ilerleme kartı ve askı bildirimleri müşteri arayüzüne eklenmez. Açılış için ayrıca işletme onayı ve ayrı bir sürüm/değişiklik gerekir. PR birleştirilse bile bu bayrak kapalı kalır.
+**Müşteriye açılış kapalıdır:** `scripts/customer-request-center.js` içindeki `CUSTOMER_EXPERIENCE_ENABLED` ve `index.html` içindeki `CUSTOMER_SHIPMENT_PROGRESS_ENABLED` bayrakları güvenli varsayılan olarak `false` ayarlanmıştır. Böylece destek menüsü, müşteri talep ekranı, yıldız ilerleme kartı, askı bildirimleri ve yeni gönderi ilerleme çubuğu müşteri arayüzünde etkinleşmez; mevcut gönderi durum listesi korunur. Açılış için ayrıca işletme onayı ve ayrı bir sürüm/değişiklik gerekir. PR birleştirilse bile bu bayraklar kapalı kalır.
 
 Yeni müşteri talep merkezi ve üyelik/fire otomasyonu için `supabase/migrations/20261207200000_customer_request_center_quality_rules.sql` migration dosyası hazırlanmıştır.
 
