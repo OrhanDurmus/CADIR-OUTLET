@@ -476,4 +476,129 @@ for each row
 when (new.stage in ('weighed', 'completed') and new.actual_kg is not null)
 execute function public.process_customer_shipment_quality();
 
+
+-- Staff accounts are limited to shipment intake and weighing.
+alter table public.business_staff
+  drop constraint if exists business_staff_permissions_check;
+
+update public.business_staff
+set permissions = array['shipments']::text[];
+
+alter table public.business_staff
+  add constraint business_staff_permissions_check
+  check (permissions <@ array['shipments']::text[]);
+
+create or replace function public.has_business_staff_permission(p_permission text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $
+  select case
+    when public.is_business_admin_for_rejected_dispositions()
+      then coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+    else
+      p_permission = 'shipments'
+      and exists (
+        select 1 from public.business_staff s
+        where s.user_id = auth.uid()
+          and 'shipments' = any(s.permissions)
+      )
+  end;
+$;
+
+revoke all on function public.has_business_staff_permission(text) from public, anon;
+grant execute on function public.has_business_staff_permission(text) to authenticated;
+
+create or replace function public.admin_update_business_staff_permissions(
+  p_user_id uuid,
+  p_permissions text[]
+)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+begin
+  if not public.is_business_admin_for_rejected_dispositions()
+     or coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
+    raise exception 'Personel yetkisini yalnızca AAL2 doğrulamalı yönetici değiştirebilir.';
+  end if;
+
+  if p_permissions is null
+     or cardinality(p_permissions) <> 1
+     or p_permissions[1] <> 'shipments' then
+    raise exception 'Personel yalnızca gönderi kabul ve tartım yetkisine sahip olabilir.';
+  end if;
+
+  update public.business_staff
+  set permissions = array['shipments']::text[]
+  where user_id = p_user_id;
+
+  if not found then
+    raise exception 'Personel kaydı bulunamadı.';
+  end if;
+end;
+$;
+
+revoke all on function public.admin_update_business_staff_permissions(uuid, text[]) from public, anon;
+grant execute on function public.admin_update_business_staff_permissions(uuid, text[]) to authenticated;
+
+create or replace function public.guard_staff_shipment_operations()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+declare
+  v_is_admin boolean := public.is_business_admin_for_rejected_dispositions();
+  v_is_staff boolean := public.has_business_staff_permission('shipments');
+begin
+  if v_is_admin then
+    if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
+      raise exception 'Yönetici gönderi işlemleri için AAL2 doğrulaması gerekli.';
+    end if;
+    return new;
+  end if;
+
+  if not v_is_staff then
+    return new;
+  end if;
+
+  if new.stage not in ('pending', 'in_transit', 'received', 'weighed') then
+    raise exception 'Personel yalnızca gönderi kabul ve tartım aşamalarını yönetebilir.';
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.payment_status <> 'pending'
+       or new.approved_amount is not null
+       or new.paid_at is not null
+       or new.payment_reference is not null
+       or new.payment_note is not null
+       or new.photo_retention_hold then
+      raise exception 'Personel ödeme veya yöneticiye özel alanları değiştiremez.';
+    end if;
+  else
+    if new.payment_status is distinct from old.payment_status
+       or new.approved_amount is distinct from old.approved_amount
+       or new.paid_at is distinct from old.paid_at
+       or new.payment_reference is distinct from old.payment_reference
+       or new.payment_note is distinct from old.payment_note
+       or new.photo_retention_hold is distinct from old.photo_retention_hold then
+      raise exception 'Personel ödeme veya yöneticiye özel alanları değiştiremez.';
+    end if;
+  end if;
+
+  return new;
+end;
+$;
+
+revoke all on function public.guard_staff_shipment_operations() from public, anon, authenticated;
+
+drop trigger if exists staff_shipment_operations_guard on public.shipment_operations;
+create trigger staff_shipment_operations_guard
+before insert or update on public.shipment_operations
+for each row execute function public.guard_staff_shipment_operations();
+
 notify pgrst, 'reload schema';
