@@ -308,7 +308,9 @@ as $$
 declare
   v_user_id uuid;
   v_cancelled boolean;
-  v_created_at timestamptz;
+  v_base_requested_kg numeric(12,2);
+  v_itemized_requested_kg numeric(12,2);
+  v_has_itemized boolean;
   v_requested_kg numeric(12,2);
   v_accepted_kg numeric(12,2);
   v_fire_kg numeric(12,2);
@@ -329,13 +331,17 @@ begin
     return new;
   end if;
 
-  select s.user_id, s.cancelled, s.created_at,
+  select s.user_id, s.cancelled,
          round(coalesce(s.women_kg, 0) + coalesce(s.men_kg, 0)
-           + coalesce(s.children_kg, 0) + coalesce(s.mixed_kg, 0)
-           + coalesce(s.extra_items_kg, 0), 2)
-    into v_user_id, v_cancelled, v_created_at, v_requested_kg
+           + coalesce(s.children_kg, 0) + coalesce(s.mixed_kg, 0), 2),
+         round(coalesce((select sum(i.weight_kg) from public.shipment_items i
+                         where i.shipment_id = s.id), 0), 2),
+         exists (select 1 from public.shipment_items i where i.shipment_id = s.id)
+    into v_user_id, v_cancelled, v_base_requested_kg, v_itemized_requested_kg, v_has_itemized
   from public.shipments s
   where s.id = new.shipment_id;
+
+  v_requested_kg := coalesce(v_base_requested_kg, 0) + coalesce(v_itemized_requested_kg, 0);
 
   if v_user_id is null or v_cancelled or v_requested_kg <= 0 then
     return new;
@@ -344,8 +350,17 @@ begin
   -- Serialize quality processing per customer and make shipment-level insertion idempotent.
   perform pg_advisory_xact_lock(hashtextextended(v_user_id::text, 0));
 
-  v_accepted_kg := least(v_requested_kg, greatest(coalesce(new.actual_kg, 0), 0));
-  v_fire_kg := greatest(v_requested_kg - v_accepted_kg, 0);
+  -- actual_kg is the itemized accepted weight when shipment_items exist;
+  -- standard categories have no per-category rejection input in the current UI.
+  if v_has_itemized then
+    v_accepted_kg := coalesce(v_base_requested_kg, 0)
+      + least(coalesce(v_itemized_requested_kg, 0), greatest(coalesce(new.actual_kg, 0), 0));
+    v_fire_kg := greatest(coalesce(v_itemized_requested_kg, 0)
+      - least(coalesce(v_itemized_requested_kg, 0), greatest(coalesce(new.actual_kg, 0), 0)), 0);
+  else
+    v_accepted_kg := least(v_requested_kg, greatest(coalesce(new.actual_kg, 0), 0));
+    v_fire_kg := greatest(v_requested_kg - v_accepted_kg, 0);
+  end if;
 
   insert into public.customer_shipment_quality (
     shipment_id, user_id, requested_kg, accepted_kg, fire_kg, fire_percent, evaluated_at
@@ -619,5 +634,82 @@ drop trigger if exists staff_shipment_operations_guard on public.shipment_operat
 create trigger staff_shipment_operations_guard
 before insert or update on public.shipment_operations
 for each row execute function public.guard_staff_shipment_operations();
+
+
+-- Staff may use the weighing RPC without MFA; managers still require AAL2.
+create or replace function public.calculate_shipment_weighing(
+  p_shipment uuid,
+  p_items jsonb
+)
+returns jsonb
+language plpgsql
+set search_path = ''
+as $weighing$
+declare
+  s public.shipments%rowtype;
+  r record;
+  w numeric;
+  total_kg numeric := 0;
+  amount numeric := 0;
+  bonus numeric := 0;
+  n integer := 0;
+  v_is_admin boolean;
+begin
+  if auth.uid() is null then
+    raise exception 'Giriş gerekli';
+  end if;
+
+  v_is_admin := public.is_business_admin_for_rejected_dispositions();
+  if v_is_admin then
+    if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
+      raise exception 'Yönetici tartım işlemi için AAL2 doğrulaması gerekli.';
+    end if;
+  elsif not public.has_business_staff_permission('shipments') then
+    raise exception 'Gönderi tartım yetkisi gerekli.';
+  end if;
+
+  select * into strict s
+  from public.shipments
+  where id = p_shipment and not cancelled;
+
+  if s.bonus_min_kg_snapshot is null then
+    raise exception 'Eski gönderi: kampanya koşulu doğrulanmalı';
+  end if;
+  if p_items is null or jsonb_typeof(p_items) <> 'object' then
+    raise exception 'Geçersiz tartım';
+  end if;
+
+  for r in select * from public.shipment_items where shipment_id = p_shipment loop
+    if jsonb_typeof(p_items -> r.category_code) is distinct from 'number' then
+      raise exception 'Kategori ağırlığı gerekli';
+    end if;
+    w := (p_items ->> r.category_code)::numeric;
+    if w < 0 or w > 999999 or w <> round(w, 2) then
+      raise exception 'Geçersiz ağırlık';
+    end if;
+    total_kg := total_kg + w;
+    amount := amount + w * r.unit_price;
+    n := n + 1;
+  end loop;
+
+  if n = 0 or n <> (select count(*) from jsonb_object_keys(p_items)) or total_kg <= 0 then
+    raise exception 'Geçersiz kategori veya toplam';
+  end if;
+
+  if total_kg >= s.bonus_min_kg_snapshot then
+    bonus := s.bonus_amount;
+  end if;
+
+  if v_is_admin then
+    return jsonb_build_object(
+      'actual_kg', total_kg,
+      'approved_amount', round(amount + bonus, 2),
+      'bonus', bonus
+    );
+  end if;
+
+  return jsonb_build_object('actual_kg', total_kg);
+end;
+$weighing$;
 
 notify pgrst, 'reload schema';
