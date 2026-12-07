@@ -66,7 +66,7 @@ Uygulama aşağıdaki tabloları/RPC işlevlerini bekler:
 
 Tablo, RPC, Storage bucket ve RLS tanımları bu statik depo içinde bulunmuyorsa üretim ortamında ayrı migration dosyalarıyla sürümlendirilmelidir.
 
-### Migration envanteri — çalıştırma talimatı değildir
+### MIGRATION REPLAY BLOCKED — migration envanteri (çalıştırma talimatı değildir)
 
 Aşağıdaki dosyalar depodaki geçmiş geliştirme adımlarını açıklar. **Canlı CADIR-OUTLET projesinde bu dosyaları SQL Editor'de sırayla çalıştırmayın.** Canlı şema ile migration geçmişi arasında drift tespit edilmiştir; dosya adının migration geçmişinde görünmemesi, SQL'in canlıda uygulanmadığı anlamına gelmez.
 
