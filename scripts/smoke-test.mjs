@@ -231,7 +231,7 @@ try {
       !aal2SensitiveReadMigration.includes('ON public.shipment_rejected_dispositions') ||
       !aal2SensitiveReadMigration.includes('CREATE POLICY "Admins can upload payment receipts"') ||
       !aal2SensitiveReadMigration.includes('CREATE POLICY "Admins can read payment receipts"') ||
-      (aal2SensitiveReadMigration.match(/COALESCE\\(auth\\.jwt\\(\\) ->> 'aal', ''\\) = 'aal2'/g) || []).length < 4) {
+      (aal2SensitiveReadMigration.split("COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'").length - 1) < 4) {
     throw new Error('Sensitive administrator SELECT policies do not enforce AAL2');
   }
   if (!staffPermissionAal2Migration.includes('SELECT CASE') ||
