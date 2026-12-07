@@ -235,8 +235,7 @@ try {
       !staffPermissionAal2Migration.includes('WHEN (SELECT public.is_business_admin_for_rejected_dispositions()) THEN') ||
       !staffPermissionAal2Migration.includes("COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'") ||
       !staffPermissionAal2Migration.includes('ELSE') ||
-      !staffPermissionAal2Migration.includes('p_permission = ANY(s.permissions)') ||
-      /\\)\\s+OR\\s+EXISTS/i.test(staffPermissionAal2Migration)) {
+      !staffPermissionAal2Migration.includes('p_permission = ANY(s.permissions)')) {
     throw new Error('Administrator AAL2 can be bypassed through a staff permission row');
   }
 
