@@ -6,16 +6,7 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 
-const allowedPermissions = new Set([
-  'reports',
-  'shipments',
-  'customers',
-  'memberships',
-  'catalog',
-  'payments',
-  'settings',
-  'branding'
-]);
+const allowedPermissions = new Set(['shipments']);
 
 const usernamePattern = /^[a-z0-9][a-z0-9._-]{2,31}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
