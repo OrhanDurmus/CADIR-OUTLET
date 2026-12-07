@@ -228,10 +228,12 @@ try {
           !admin.includes('Yönetici güvenlik doğrulaması')) {
         throw new Error('Staff login bypasses MFA or administrator MFA is not enforced');
       }
-  for (const permission of ['reports', 'shipments', 'customers', 'memberships', 'catalog', 'payments', 'settings', 'branding']) {
-    if (!staffAccess.includes(`['${permission}'`) || !staffPermissionsMigration.includes(`'${permission}'`)) {
-      throw new Error(`Staff permission "${permission}" is missing from the UI or database allowlist`);
-    }
+  if (!staffAccess.includes("['shipments', 'Gönderi kabul ve tartım']") ||
+      !staffPermissionsMigration.includes("'shipments'") ||
+      !staffAccess.includes("const staffPermissionOptions = [") ||
+      /\['(reports|customers|memberships|catalog|payments|settings|branding)'/.test(staffAccess) ||
+      !staffPermissionsMigration.includes("check (permissions <@ array['shipments']::text[])")) {
+    throw new Error('Staff access must be limited to shipment intake and weighing');
   }
   if (!migration.includes('enable row level security') || !migration.includes('auth.uid()') ||
       !migration.includes('submit_shipment_rejected_disposition') || !migration.includes('actual_items') ||
