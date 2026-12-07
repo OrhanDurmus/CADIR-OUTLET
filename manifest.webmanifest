@@ -1,17 +1,17 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "Çadır Outlet",
   "short_name": "Çadır Outlet",
   "lang": "tr",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#101310",
   "theme_color": "#101310",
   "description": "Kullanılmayan kıyafetlerin gönderi, tartım ve ödeme süreci",
   "icons": [
     {
-      "src": "/logo.svg",
+      "src": "./logo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
