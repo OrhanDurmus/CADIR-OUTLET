@@ -99,7 +99,7 @@ Migration'ın kapsamı:
 - Askıdaki müşteri yeni gönderi oluşturamaz; ancak askı kaldırma başvurusu yanında ödeme/uygulama gibi destek talepleri de gönderebilir.
 - Askı kaldırma yalnızca AAL2 doğrulamalı yöneticinin onayıyla hesabı yeniden aktif eder.
 - Firesiz gönderi kilogramları 10 kg eşiğine birikimli katkı sağlar.
-- Her yeni tartımda son iki tamamlanmış gönderinin ağırlıklı fire oranı değerlendirilir.
+- Gönderi yalnızca `completed` durumuna geçtiğinde son iki tamamlanmış gönderinin ağırlıklı fire oranı değerlendirilir; `weighed` aşamasında erken değerlendirme yapılmaz.
 - Yıldız düşürme eşiği yönetici panelinden değiştirilebilir; varsayılanı %5'tir. Üst üste iki tamamlanmış gönderide de herhangi bir miktarda fire oluşursa hesap askıya alınır.
 - Mevcut tek yıldız üyelik rozeti kullanılır; bir yıldız düşürme rozeti pasife alır.
 - Personel izinleri yalnızca gönderi kabul ve tartım (`shipments`) ile sınırlandırılır; mevcut personel kayıtları bu izne normalize edilir.
