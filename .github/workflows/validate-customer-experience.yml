@@ -1,0 +1,27 @@
+name: Validate customer experience changes
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check JavaScript syntax
+        run: |
+          node --check scripts/customer-request-center.js
+          node --check scripts/admin-customer-requests.js
+          node --check scripts/admin-staff.js
+          node --check scripts/customer-quality.test.mjs
+      - name: Run smoke and customer quality tests
+        run: npm test
