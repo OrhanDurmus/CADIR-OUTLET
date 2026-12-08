@@ -85,15 +85,8 @@ Gönderi yetkili personelin tamamlanan/reddedilen gönderileri ve ödeme/doküma
 
 Müşterinin kendi hesabını ve kişisel verilerini silebilmesi (harici uygulama mağaza gereksinimi) için `supabase/migrations/20261206120000_delete_own_account.sql` dosyasını çalıştırın. Müşteri profil sayfasındaki "Hesabımı sil" düğmesi bu RPC'yi çağırır; yönetici ve personel hesapları bu yöntemle silinemez. Yasal metin taslakları `yasal-metinler.md` dosyasındadır; işletme bilgileri doldurulup yönetim paneline yapıştırılmalıdır.
 
-## Planlanan özellik: Barkod ve QR ile gönderi/müşteri bulma
+## Yönetim paneli: Barkod ve QR tarama
 
-Yönetim panelindeki mevcut gönderi arama alanına barkod/QR tarama desteği eklenecek. Bu özellik CADIR-OUTLET kapsamındadır; ROTAPARK'a uygulanmayacaktır.
+Gönderi yönetimi ekranında kamera ile QR/1D barkod tarama ve USB/Bluetooth klavye tipi okuyucu desteği aktiftir. Okutulan gönderi kodu, takip numarası, müşteri telefonu veya kayıt metni mevcut gönderilerde aranır; eşleşen gönderi açılır. Manuel arama korunur ve kısa aralıkta aynı kodun tekrar okutulması engellenir.
 
-- Kamera ile tarama ve uyumlu Bluetooth/USB barkod okuyucu desteği.
-- QR kod, kargo/gönderi etiketi barkodları ve EAN/UPC ürün barkodlarını destekleme; mümkün olan kod türlerini otomatik tanıma.
-- Okutulan değeri mevcut gönderi, sipariş ve ürün kayıtlarıyla eşleştirme.
-- Eşleşen kayda göre müşteri ve gönderi/ürün bilgilerinin otomatik olarak ekranda açılması.
-- Kayıt bulunamadığında anlaşılır uyarı verme; tekrarlı okutmalarda yanlış/çift işlem oluşmasını önleme.
-- Mevcut kod/ad/telefon ile manuel aramayı koruma.
-
-Uygulama öncesinde mevcut veri modeli ve gönderi arama akışı incelenecek; yeni ve mükerrer müşteri veritabanı oluşturulmayacak. Özellik henüz uygulanmış değildir; bu bölüm geliştirme notudur.
+EAN/UPC ürün barkodları kod türü olarak tanınır. Ancak mevcut veri modelinde ürün stok/SKU/barkod eşleştirme tablosu bulunmadığı için ürün barkodundan ürün kartı getirme henüz desteklenmez; bunun için ürün barkodu alanı ve ürün kayıt ekranı gerekir. Kamera kullanımı HTTPS ve tarayıcı kamera izni gerektirir.
