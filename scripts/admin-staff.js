@@ -130,7 +130,7 @@ async function loadBusinessStaff() {
   root.append(heading);
 
   const notice = document.createElement('p');
-  notice.textContent = 'Yönetici burada personel kullanıcı adı ve şifresi oluşturur; personelin ayrı bir Supabase Auth hesabı açması gerekmez. Şifreler yalnızca güvenli Auth servisine gönderilir. Personel ilk girişte doğrulama uygulamasıyla MFA kurar.';
+  notice.textContent = 'Personel için ayrı bir kayıt işlemine gerek yoktur. Oluşturacağınız kullanıcı adı ve şifre ile personel doğrudan giriş yapabilir. İlk girişte ek güvenlik doğrulaması ayarlanır.';
   root.append(notice);
 
   const form = document.createElement('form');
