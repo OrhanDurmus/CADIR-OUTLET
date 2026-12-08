@@ -1,0 +1,9 @@
+{
+  "appId": "com.cadiroutlet.app",
+  "appName": "Çadır Outlet",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
