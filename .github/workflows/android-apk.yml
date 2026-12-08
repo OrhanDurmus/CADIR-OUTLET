@@ -41,6 +41,8 @@ jobs:
         run: npm run android:prepare
       - name: Generate Android project
         run: npx cap add android
+      - name: Configure Android auth deep link
+        run: node scripts/configure-android-deeplinks.mjs
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Build debug APK
