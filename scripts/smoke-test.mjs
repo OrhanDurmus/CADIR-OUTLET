@@ -62,7 +62,7 @@ async function waitForServer() {
 
 try {
   await waitForServer();
-  for (const path of ['/', '/admin.html', '/manifest.webmanifest', '/sw.js', '/logo.svg', '/logo.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-192.png', '/icon-maskable-512.png', '/.well-known/assetlinks.json', '/scripts/customer-disposition-v2.js', '/scripts/admin-disposition.js', '/scripts/admin-staff.js']) {
+  for (const path of ['/', '/admin.html', '/manifest.webmanifest', '/sw.js', '/logo.svg', '/logo.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-192.png', '/icon-maskable-512.png', '/.well-known/assetlinks.json', '/scripts/customer-disposition-v2.js', '/scripts/admin-disposition.js', '/scripts/admin-staff.js', '/scripts/admin-finance.js', '/scripts/admin-ui.js', '/scripts/admin-barcode.js']) {
     const response = await fetch(baseUrl + path);
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
   }
@@ -87,18 +87,22 @@ try {
       !index.includes('if(acceptedTerms!==terms)return alert(')) {
     throw new Error('Photo step does not require sales contract acceptance');
   }
+  if (!admin.includes('Müşteri adı veya telefon') || !admin.includes('Seçili müşteri:') || admin.includes('Müşteri hesap kimliği (UUID)')) throw new Error('Star membership customer search is missing');
+  if (!admin.includes('Bugün') || !admin.includes('Son 7 gün') || !admin.includes('Bu ay') || !admin.includes('Tüm yöntemler')) throw new Error('Finance quick date filters or concise payment method label are missing');
+  if (!adminFinance.includes('Bekleyen ödemeler') || !adminFinance.includes('finance-pending-count')) throw new Error('Finance pending payment badge is missing');
+  if (!adminBarcode.includes("camera.textContent='Kamerayı kapat'") || !adminBarcode.includes("camera.textContent='Kamerayı aç'") || adminBarcode.includes('mevcut veritabanında ürün barkodu/SKU alanı bulunmuyor')) throw new Error('Single camera toggle or customer-facing barcode copy is missing');
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
   if (/src=["']\/scripts\//.test(admin) || !admin.includes('src="./scripts/admin-disposition.js"') || !admin.includes('href="./">Müşteri uygulamasına dön')) throw new Error('Admin assets or customer-home link are not compatible with a GitHub Pages subpath');
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v26') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v27') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, adminFinance, adminBarcode] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -113,7 +117,9 @@ try {
     readFile('supabase/migrations/20261206111000_fix_staff_permission_update_rpc.sql', 'utf8'),
     readFile('supabase/migrations/20261206112000_staff_without_mfa.sql', 'utf8'),
     readFile('supabase/migrations/20261206113000_staff_shipment_controls.sql', 'utf8'),
-    readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8')
+    readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8'),
+    readFile('scripts/admin-finance.js', 'utf8'),
+    readFile('scripts/admin-barcode.js', 'utf8')
   ]);
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
