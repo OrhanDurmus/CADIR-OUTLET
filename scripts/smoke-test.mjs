@@ -279,12 +279,40 @@ try {
     }
   }
 
+  const nativeAuth = await readFile('scripts/native-auth.js', 'utf8');
+  const androidDeepLinks = await readFile('scripts/configure-android-deeplinks.mjs', 'utf8');
+  if (!index.includes("cadiroutlet://auth/callback") ||
+      !index.includes("window.cadirSupabase=db") ||
+      !index.includes("cadir-password-recovery") ||
+      !index.includes("resetPasswordForEmail(email,{redirectTo:authRedirectUrl()})")) {
+    throw new Error('Customer page is missing native Supabase auth redirect/recovery integration');
+  }
+  if (!nativeAuth.includes("App.addListener('appUrlOpen'") ||
+      !nativeAuth.includes('App.getLaunchUrl()') ||
+      !nativeAuth.includes('exchangeCodeForSession') ||
+      !nativeAuth.includes('verifyOtp') ||
+      !nativeAuth.includes('setSession') ||
+      !nativeAuth.includes("type === 'recovery'") ||
+      !nativeAuth.includes("url.protocol !== CALLBACK_SCHEME") ||
+      !nativeAuth.includes("url.hostname !== CALLBACK_HOST")) {
+    throw new Error('Native auth handler is missing deep-link/session handling or callback validation');
+  }
+  if (!androidDeepLinks.includes('android.intent.action.VIEW') ||
+      !androidDeepLinks.includes('android.intent.category.BROWSABLE') ||
+      !androidDeepLinks.includes('android:scheme="cadiroutlet"') ||
+      !androidDeepLinks.includes('android:host="auth"') ||
+      !androidDeepLinks.includes('android:path="/callback"')) {
+    throw new Error('Android deep-link manifest configuration is incomplete');
+  }
+
   const packageJson = JSON.parse(await readFile('package.json', 'utf8'));
   const capacitorConfig = JSON.parse(await readFile('capacitor.config.json', 'utf8'));
   if (packageJson.dependencies?.['@capacitor/core'] !== '8.6.3' ||
       packageJson.dependencies?.['@capacitor/android'] !== '8.6.3' ||
       packageJson.devDependencies?.['@capacitor/cli'] !== '8.6.3' ||
-      packageJson.scripts?.['android:prepare'] !== 'node scripts/prepare-android.mjs' ||
+      packageJson.devDependencies?.['esbuild'] !== '0.28.2' ||
+      packageJson.dependencies?.['@capacitor/app'] !== '8.1.2' ||
+      packageJson.scripts?.['android:prepare'] !== 'node scripts/prepare-android.mjs && node scripts/build-native-auth.mjs' ||
       capacitorConfig.appId !== 'com.cadiroutlet.app' ||
       capacitorConfig.webDir !== 'www') {
     throw new Error('Capacitor Android build configuration is incomplete or inconsistent');
