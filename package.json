@@ -3,6 +3,14 @@
   "private": true,
   "scripts": {
     "start": "python3 -m http.server 4173 || python -m http.server 4173",
-    "test": "node scripts/smoke-test.mjs"
+    "test": "node scripts/smoke-test.mjs",
+    "android:prepare": "node scripts/prepare-android.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3"
   }
 }
