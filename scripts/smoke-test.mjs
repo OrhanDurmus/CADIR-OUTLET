@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { spawn, spawnSync } from 'node:child_process';
 
-const baseUrl = 'http://127.0.0.1:4173';
+// Give each concurrent CI process its own local port to avoid cross-test interference.
+const testPort = 40000 + (process.pid % 20000);
+const baseUrl = `http://127.0.0.1:${testPort}`;
 
 function findPython() {
   for (const candidate of ['python3', 'python', 'py']) {
@@ -12,7 +14,7 @@ function findPython() {
 }
 
 const python = findPython();
-const server = spawn(python, ['-m', 'http.server', '4173'], {
+const server = spawn(python, ['-m', 'http.server', String(testPort)], {
   stdio: 'ignore'
 });
 
