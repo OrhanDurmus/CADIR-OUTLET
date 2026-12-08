@@ -286,6 +286,13 @@ try {
     throw new Error('Star membership approved-shipment progress bar is missing');
   }
 
+  const adminFinance = await readFile('scripts/admin-finance.js', 'utf8');
+  if (!adminFinance.includes('financeSectionsObserver') ||
+      !adminFinance.includes('finance-pending-count') ||
+      !adminFinance.includes('bekleyen ödeme')) {
+    throw new Error('Collapsible finance sections or pending-payment indicator is missing');
+  }
+
   const nativeAuth = await readFile('scripts/native-auth.js', 'utf8');
   const androidDeepLinks = await readFile('scripts/configure-android-deeplinks.mjs', 'utf8');
   if (!index.includes("cadiroutlet://auth/callback") ||
