@@ -1,0 +1,26 @@
+name: CADIR-OUTLET smoke tests
+
+on:
+  push:
+    branches:
+      - main
+      - feature/apk-readiness-hardening
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run smoke tests
+        run: npm test
