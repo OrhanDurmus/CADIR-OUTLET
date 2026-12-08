@@ -1,24 +1,53 @@
-import { readFile } from 'node:fs/promises';
-import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
 
-const baseUrl = 'http://127.0.0.1:4173';
+// Keep the smoke-test server inside this Node process; this avoids subprocess
+// lifecycle and HTTP parser issues across supported Node versions.
+const testPort = 40000 + (process.pid % 20000);
+const baseUrl = `http://127.0.0.1:${testPort}`;
+const projectRoot = process.cwd();
 
-function findPython() {
-  for (const candidate of ['python3', 'python', 'py']) {
-    const probe = spawnSync(candidate, ['--version'], { stdio: 'ignore' });
-    if (!probe.error && probe.status === 0) return candidate;
+const contentTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png'
+};
+
+const server = createServer(async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url, baseUrl).pathname);
+    let filePath = resolve(projectRoot, `.${pathname}`);
+    if (filePath !== projectRoot && !filePath.startsWith(projectRoot + sep)) {
+      response.writeHead(403).end('Forbidden');
+      return;
+    }
+    try {
+      if ((await stat(filePath)).isDirectory()) filePath = resolve(filePath, 'index.html');
+    } catch {
+      // The read below returns the normal 404 response.
+    }
+    const body = await readFile(filePath);
+    response.writeHead(200, {
+      'content-type': contentTypes[extname(filePath)] || 'application/octet-stream',
+      'content-length': body.length
+    });
+    response.end(body);
+  } catch {
+    response.writeHead(404).end('Not found');
   }
-  return 'python3';
-}
-
-const python = findPython();
-const server = spawn(python, ['-m', 'http.server', '4173'], {
-  stdio: 'ignore'
 });
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function waitForServer() {
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(testPort, '127.0.0.1', resolve);
+  });
   for (let attempt = 0; attempt < 50; attempt++) {
     try {
       const response = await fetch(baseUrl + '/');
@@ -59,10 +88,11 @@ try {
     throw new Error('Photo step does not require sales contract acceptance');
   }
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
+  if (/src=["']\/scripts\//.test(admin) || !admin.includes('src="./scripts/admin-disposition.js"') || !admin.includes('href="./">Müşteri uygulamasına dön')) throw new Error('Admin assets or customer-home link are not compatible with a GitHub Pages subpath');
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v25') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v26') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
@@ -249,7 +279,53 @@ try {
     }
   }
 
+  if (!index.includes('approvedShipmentCount()') ||
+      !index.includes('star-member-track-fill') ||
+      !index.includes('onaylı gönderi') ||
+      !index.includes('aria-valuenow')) {
+    throw new Error('Star membership approved-shipment progress bar is missing');
+  }
+
+  const nativeAuth = await readFile('scripts/native-auth.js', 'utf8');
+  const androidDeepLinks = await readFile('scripts/configure-android-deeplinks.mjs', 'utf8');
+  if (!index.includes("cadiroutlet://auth/callback") ||
+      !index.includes("window.cadirSupabase=db") ||
+      !index.includes("cadir-password-recovery") ||
+      !index.includes("resetPasswordForEmail(email,{redirectTo:authRedirectUrl()})")) {
+    throw new Error('Customer page is missing native Supabase auth redirect/recovery integration');
+  }
+  if (!nativeAuth.includes("App.addListener('appUrlOpen'") ||
+      !nativeAuth.includes('App.getLaunchUrl()') ||
+      !nativeAuth.includes('exchangeCodeForSession') ||
+      !nativeAuth.includes('verifyOtp') ||
+      !nativeAuth.includes('setSession') ||
+      !nativeAuth.includes("type === 'recovery'") ||
+      !nativeAuth.includes("url.protocol !== CALLBACK_SCHEME") ||
+      !nativeAuth.includes("url.hostname !== CALLBACK_HOST")) {
+    throw new Error('Native auth handler is missing deep-link/session handling or callback validation');
+  }
+  if (!androidDeepLinks.includes('android.intent.action.VIEW') ||
+      !androidDeepLinks.includes('android.intent.category.BROWSABLE') ||
+      !androidDeepLinks.includes('android:scheme="cadiroutlet"') ||
+      !androidDeepLinks.includes('android:host="auth"') ||
+      !androidDeepLinks.includes('android:path="/callback"')) {
+    throw new Error('Android deep-link manifest configuration is incomplete');
+  }
+
+  const packageJson = JSON.parse(await readFile('package.json', 'utf8'));
+  const capacitorConfig = JSON.parse(await readFile('capacitor.config.json', 'utf8'));
+  if (packageJson.dependencies?.['@capacitor/core'] !== '8.6.3' ||
+      packageJson.dependencies?.['@capacitor/android'] !== '8.6.3' ||
+      packageJson.devDependencies?.['@capacitor/cli'] !== '8.6.3' ||
+      packageJson.devDependencies?.['esbuild'] !== '0.28.2' ||
+      packageJson.dependencies?.['@capacitor/app'] !== '8.1.2' ||
+      packageJson.scripts?.['android:prepare'] !== 'node scripts/prepare-android.mjs && node scripts/build-native-auth.mjs' ||
+      capacitorConfig.appId !== 'com.cadiroutlet.app' ||
+      capacitorConfig.webDir !== 'www') {
+    throw new Error('Capacitor Android build configuration is incomplete or inconsistent');
+  }
+
   console.log('Smoke test passed');
 } finally {
-  server.kill('SIGTERM');
+  await new Promise(resolve => server.close(resolve));
 }
