@@ -58,5 +58,5 @@
   const refreshButton=make('button','Finans kayıtlarını yenile');refreshButton.type='button';refreshButton.onclick=()=>refresh().catch(e=>status('Finans verisi alınamadı: '+e.message));panel.append(refreshButton);
   root.append(panel);
   refresh().catch(e=>{const p=make('p','Finans kayıtları yüklenemedi. Yetki veya veritabanı kontrolü gerekli: '+(e.message||''));panel.append(p)});
-  try{channel=db.channel('business-finance-live').on('postgres_changes',{event:'*',schema:'public',table:'business_finance_entries'},()=>refresh()).subscribe();}catch{}
+  try{channel=db.channel('business-finance-live').on('postgres_changes',{event:'*',schema:'public',table:'business_finance_entries'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'shipment_operations'},()=>refresh()).subscribe();}catch{}
 })();
