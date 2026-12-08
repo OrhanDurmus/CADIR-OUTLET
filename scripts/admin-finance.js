@@ -54,7 +54,7 @@
   }
   async function refresh(){const [e,o]=await Promise.all([db.from('business_finance_entries').select('*').order('entry_date',{ascending:false}),db.from('shipment_operations').select('approved_amount,payment_status,stage').eq('payment_status','paid').neq('stage','rejected')]);if(e.error)throw e.error;if(o.error)throw o.error;entries=e.data||[];revenue=(o.data||[]).reduce((n,x)=>n+Number(x.approved_amount||0),0);render();}
   const original=typeof loadStatistics==='function'?loadStatistics:null;
-  if(original){window.loadStatistics=async function(...args){const result=await original.apply(this,args);await refresh();return result;};}
+  if(original){window.loadStatistics=async function(...args){const result=await original.apply(this,args);if(!panel.isConnected)root.append(panel);await refresh();return result;};}
   const refreshButton=make('button','Finans kayıtlarını yenile');refreshButton.type='button';refreshButton.onclick=()=>refresh().catch(e=>status('Finans verisi alınamadı: '+e.message));panel.append(refreshButton);
   root.append(panel);
   refresh().catch(e=>{const p=make('p','Finans kayıtları yüklenemedi. Yetki veya veritabanı kontrolü gerekli: '+(e.message||''));panel.append(p)});
