@@ -250,6 +250,17 @@ try {
     }
   }
 
+  const packageJson = JSON.parse(await readFile('package.json', 'utf8'));
+  const capacitorConfig = JSON.parse(await readFile('capacitor.config.json', 'utf8'));
+  if (packageJson.dependencies?.['@capacitor/core'] !== '8.6.3' ||
+      packageJson.dependencies?.['@capacitor/android'] !== '8.6.3' ||
+      packageJson.devDependencies?.['@capacitor/cli'] !== '8.6.3' ||
+      packageJson.scripts?.['android:prepare'] !== 'node scripts/prepare-android.mjs' ||
+      capacitorConfig.appId !== 'com.cadiroutlet.app' ||
+      capacitorConfig.webDir !== 'www') {
+    throw new Error('Capacitor Android build configuration is incomplete or inconsistent');
+  }
+
   console.log('Smoke test passed');
 } finally {
   server.kill('SIGTERM');
