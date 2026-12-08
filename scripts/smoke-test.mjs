@@ -279,6 +279,13 @@ try {
     }
   }
 
+  if (!index.includes('approvedShipmentCount()') ||
+      !index.includes('star-member-track-fill') ||
+      !index.includes('onaylı gönderi') ||
+      !index.includes('aria-valuenow')) {
+    throw new Error('Star membership approved-shipment progress bar is missing');
+  }
+
   const nativeAuth = await readFile('scripts/native-auth.js', 'utf8');
   const androidDeepLinks = await readFile('scripts/configure-android-deeplinks.mjs', 'utf8');
   if (!index.includes("cadiroutlet://auth/callback") ||
