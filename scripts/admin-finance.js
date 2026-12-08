@@ -53,6 +53,54 @@
     report.replaceChildren();const from=input(report,'Başlangıç tarihi','date',today.slice(0,7)+'-01'),to=input(report,'Bitiş tarihi','date',today);const out=make('div');report.append(out);const renderPeriod=()=>{out.replaceChildren();const rows=entries.filter(x=>x.entry_date>=from.value&&x.entry_date<=to.value);const paid=rows.reduce((n,x)=>n+Number(x.paid_amount),0),sum=rows.reduce((n,x)=>n+Number(x.total_amount),0);out.append(make('p',rows.length+' kayıt · Toplam '+money(sum)+' · Ödenen '+money(paid)));};from.onchange=to.onchange=renderPeriod;renderPeriod();const csv=make('button','Finans kayıtlarını CSV indir');csv.type='button';csv.onclick=()=>{const rows=[['Tür','Açıklama','Tedarikçi','Miktar','Birim','Birim maliyet','Toplam','Ödenen','Tarih','Ödeme yöntemi','Not'],...entries.map(x=>[x.entry_type,x.description,x.supplier||'',x.quantity,x.unit,x.unit_cost,x.total_amount,x.paid_amount,x.entry_date,x.payment_method||'',x.notes||''])];const data='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');const a=make('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download='cadir-finans-'+today+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};report.append(csv);
   }
   async function refresh(){const [e,o]=await Promise.all([db.from('business_finance_entries').select('*').order('entry_date',{ascending:false}),db.from('shipment_operations').select('approved_amount,payment_status,stage').eq('payment_status','paid').neq('stage','rejected')]);if(e.error)throw e.error;if(o.error)throw o.error;entries=e.data||[];revenue=(o.data||[]).reduce((n,x)=>n+Number(x.approved_amount||0),0);render();}
+  const financeSectionsObserver = new MutationObserver(() => {
+    const targets = [...root.querySelectorAll(':scope > section')].filter(node => !node.dataset.collapsible);
+    for (const section of targets) {
+      const heading = section.querySelector('h3');
+      if (!heading) continue;
+      const title = heading.textContent.trim();
+      const isPending = /Bekleyen ödenecek tutarlar/i.test(title);
+      const isPayments = /Ödeme kayıtları/i.test(title);
+      const isReport = /Finans raporu/i.test(title);
+      if (!isPending && !isPayments && !isReport) continue;
+      const details = document.createElement('details');
+      details.dataset.financeFold = isPending ? 'pending' : isPayments ? 'payments' : 'report';
+      details.open = false;
+      details.style.cssText = 'margin:12px 0;padding:14px;border:1px solid '+(isPending?'#c99b37':'#49634e')+';border-radius:14px;background:'+(isPending?'linear-gradient(135deg,#3a3018,#20291f)':'linear-gradient(145deg,#1e3327,#17271e)');
+      const summaryNode = document.createElement('summary');
+      summaryNode.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;color:'+(isPending?'#ffd56e':'#f0d17b')+';font-weight:850;font-size:16px;cursor:pointer;list-style:none';
+      const label = document.createElement('span');
+      const count = document.createElement('span');
+      count.className = 'finance-pending-count';
+      if (isPending) count.style.cssText='flex:none;padding:6px 11px;border-radius:999px;background:#f0c34f;color:#201a08;font-size:13px;font-weight:900;box-shadow:0 0 0 2px #f0c34f33,0 4px 14px #d9a52c44';
+      summaryNode.append(label,count);
+      const body=document.createElement('div');
+      body.style.marginTop='12px';
+      section.dataset.collapsible='true';
+      section.parentNode.insertBefore(details,section);
+      details.append(summaryNode,body);
+      body.append(section);
+      const update=()=>{
+        const text=section.innerText||'';
+        if(isPending){
+          const match=text.match(/(\\d+)\\s+bekleyen ödeme/i);
+          const n=match?Number(match[1]):0;
+          label.textContent='Bekleyen ödemeler';
+          count.textContent=n>0?n+' bekleyen':'Bekleyen yok';
+          count.hidden=n===0;
+          details.style.borderColor=n>0?'#f0c34f':'#49634e';
+          details.style.background=n>0?'linear-gradient(135deg,#493817,#202a20)':'linear-gradient(145deg,#1e3327,#17271e)';
+          summaryNode.style.color=n>0?'#ffdf83':'#f0d17b';
+        } else {
+          label.textContent=title;
+          count.hidden=true;
+        }
+      };
+      update();
+      new MutationObserver(update).observe(section,{childList:true,subtree:true,characterData:true});
+    }
+  });
+  financeSectionsObserver.observe(root,{childList:true,subtree:true});
   const original=typeof loadStatistics==='function'?loadStatistics:null;
   if(original){window.loadStatistics=async function(...args){const result=await original.apply(this,args);if(!panel.isConnected)root.append(panel);await refresh();return result;};}
   const refreshButton=make('button','Finans kayıtlarını yenile');refreshButton.type='button';refreshButton.onclick=()=>refresh().catch(e=>status('Finans verisi alınamadı: '+e.message));panel.append(refreshButton);
