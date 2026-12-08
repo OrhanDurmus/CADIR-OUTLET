@@ -1,6 +1,6 @@
 import { App } from '@capacitor/app';
 
-const CALLBACK_SCHEME = 'cadiroutlet:';
+window.cadirNativeApp = true;\n\nconst CALLBACK_SCHEME = 'cadiroutlet:';
 const CALLBACK_HOST = 'auth';
 const processed = new Set();
 
