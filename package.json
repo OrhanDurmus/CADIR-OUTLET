@@ -4,13 +4,15 @@
   "scripts": {
     "start": "python3 -m http.server 4173 || python -m http.server 4173",
     "test": "node scripts/smoke-test.mjs",
-    "android:prepare": "node scripts/prepare-android.mjs"
+    "android:prepare": "node scripts/prepare-android.mjs && node scripts/build-native-auth.mjs"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.3"
+    "@capacitor/cli": "8.6.3",
+    "esbuild": "0.28.2"
   },
   "dependencies": {
     "@capacitor/android": "8.6.3",
-    "@capacitor/core": "8.6.3"
+    "@capacitor/core": "8.6.3",
+    "@capacitor/app": "8.1.2"
   }
 }
