@@ -84,3 +84,16 @@ Personel girişinde MFA'yı devre dışı bırakıp yönetici MFA'sını korumak
 Gönderi yetkili personelin tamamlanan/reddedilen gönderileri ve ödeme/doküman araçlarını görmemesi, yalnızca "Tartıldı" aşamasına kadar ilerleyebilmesi için `supabase/migrations/20261206113000_staff_shipment_controls.sql` ve ardından `supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql` dosyalarını uygulayın. Son migration, tamamlanan/reddedilen ve iptal gönderilerini RLS ile personel API sorgularından da gizler. Yönetici ekranında gönderi kartlarının kayıt kimlikleri altında müşteri adı ve telefon görünür; personel ekranında yalnızca ad-soyad gösterilir.
 
 Müşterinin kendi hesabını ve kişisel verilerini silebilmesi (harici uygulama mağaza gereksinimi) için `supabase/migrations/20261206120000_delete_own_account.sql` dosyasını çalıştırın. Müşteri profil sayfasındaki "Hesabımı sil" düğmesi bu RPC'yi çağırır; yönetici ve personel hesapları bu yöntemle silinemez. Yasal metin taslakları `yasal-metinler.md` dosyasındadır; işletme bilgileri doldurulup yönetim paneline yapıştırılmalıdır.
+
+## Planlanan özellik: Barkod ve QR ile gönderi/müşteri bulma
+
+Yönetim panelindeki mevcut gönderi arama alanına barkod/QR tarama desteği eklenecek. Bu özellik CADIR-OUTLET kapsamındadır; ROTAPARK'a uygulanmayacaktır.
+
+- Kamera ile tarama ve uyumlu Bluetooth/USB barkod okuyucu desteği.
+- QR kod, kargo/gönderi etiketi barkodları ve EAN/UPC ürün barkodlarını destekleme; mümkün olan kod türlerini otomatik tanıma.
+- Okutulan değeri mevcut gönderi, sipariş ve ürün kayıtlarıyla eşleştirme.
+- Eşleşen kayda göre müşteri ve gönderi/ürün bilgilerinin otomatik olarak ekranda açılması.
+- Kayıt bulunamadığında anlaşılır uyarı verme; tekrarlı okutmalarda yanlış/çift işlem oluşmasını önleme.
+- Mevcut kod/ad/telefon ile manuel aramayı koruma.
+
+Uygulama öncesinde mevcut veri modeli ve gönderi arama akışı incelenecek; yeni ve mükerrer müşteri veritabanı oluşturulmayacak. Özellik henüz uygulanmış değildir; bu bölüm geliştirme notudur.
