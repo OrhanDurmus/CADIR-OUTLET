@@ -1,26 +1,53 @@
-import { readFile } from 'node:fs/promises';
-import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
 
-// Give each concurrent CI process its own local port to avoid cross-test interference.
+// Keep the smoke-test server inside this Node process; this avoids subprocess
+// lifecycle and HTTP parser issues across supported Node versions.
 const testPort = 40000 + (process.pid % 20000);
 const baseUrl = `http://127.0.0.1:${testPort}`;
+const projectRoot = process.cwd();
 
-function findPython() {
-  for (const candidate of ['python3', 'python', 'py']) {
-    const probe = spawnSync(candidate, ['--version'], { stdio: 'ignore' });
-    if (!probe.error && probe.status === 0) return candidate;
+const contentTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png'
+};
+
+const server = createServer(async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url, baseUrl).pathname);
+    let filePath = resolve(projectRoot, `.${pathname}`);
+    if (filePath !== projectRoot && !filePath.startsWith(projectRoot + sep)) {
+      response.writeHead(403).end('Forbidden');
+      return;
+    }
+    try {
+      if ((await stat(filePath)).isDirectory()) filePath = resolve(filePath, 'index.html');
+    } catch {
+      // The read below returns the normal 404 response.
+    }
+    const body = await readFile(filePath);
+    response.writeHead(200, {
+      'content-type': contentTypes[extname(filePath)] || 'application/octet-stream',
+      'content-length': body.length
+    });
+    response.end(body);
+  } catch {
+    response.writeHead(404).end('Not found');
   }
-  return 'python3';
-}
-
-const python = findPython();
-const server = spawn(python, ['-m', 'http.server', String(testPort)], {
-  stdio: 'ignore'
 });
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function waitForServer() {
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(testPort, '127.0.0.1', resolve);
+  });
   for (let attempt = 0; attempt < 50; attempt++) {
     try {
       const response = await fetch(baseUrl + '/');
@@ -265,5 +292,5 @@ try {
 
   console.log('Smoke test passed');
 } finally {
-  server.kill('SIGTERM');
+  await new Promise(resolve => server.close(resolve));
 }
