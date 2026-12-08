@@ -59,6 +59,7 @@ try {
     throw new Error('Photo step does not require sales contract acceptance');
   }
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
+  if (/src=["']\/scripts\//.test(admin) || !admin.includes('src="./scripts/admin-disposition.js"') || !admin.includes('href="./">Müşteri uygulamasına dön')) throw new Error('Admin assets or customer-home link are not compatible with a GitHub Pages subpath');
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
