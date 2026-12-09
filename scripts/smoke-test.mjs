@@ -91,6 +91,7 @@ try {
   if (admin.includes('Fotoğraf depolama') || admin.includes('admin_photo_storage_usage')) throw new Error('Passive photo storage panel should not be displayed');
   if (!admin.includes('İstatistikleri görüntüle') || !admin.includes('metricsDialog.showModal()')) throw new Error('Statistics must be opened in a modal');
   if (!adminUi.includes('Hızlı işlem merkezini aç') || !adminUi.includes('quickDialog.showModal()')) throw new Error('Quick actions must be opened in a modal');
+  if (!index.includes('class="profile-logout customer-danger" onclick="deleteAccount()">Hesabımı sil</button>')) throw new Error('Account deletion button must use destructive styling');
   if (!admin.includes('Müşteri adı veya telefon') || !admin.includes('Seçili müşteri:') || admin.includes('Müşteri hesap kimliği (UUID)')) throw new Error('Star membership customer search is missing');
   if (!admin.includes('Bugün') || !admin.includes('Son 7 gün') || !admin.includes('Bu ay') || !admin.includes('Tüm yöntemler')) throw new Error('Finance quick date filters or concise payment method label are missing');
   if (!adminBarcode.includes("camera.textContent='Kamerayı kapat'") || !adminBarcode.includes("camera.textContent='Kamerayı aç'") || adminBarcode.includes('mevcut veritabanında ürün barkodu/SKU alanı bulunmuyor')) throw new Error('Single camera toggle or customer-facing barcode copy is missing');
