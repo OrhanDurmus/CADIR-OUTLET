@@ -75,6 +75,12 @@
   document.head.append(style);
   const dashboard=document.getElementById('dashboard'),layout=document.getElementById('adminLayout'),nav=document.getElementById('adminNav'),stats=document.getElementById('statistics');
   if(!dashboard||!layout||!nav||!stats)return;
+  const hero=document.createElement('header');hero.className='co-admin-hero';
+  const masthead=document.createElement('img');masthead.className='co-admin-masthead';masthead.src='./logo.svg';masthead.alt='Çadır Outlet';hero.parentElement.insertBefore(masthead,hero);
+  const brand=document.createElement('div');brand.className='co-admin-brand';
+  const logo=document.createElement('img');logo.src='./logo.svg';logo.alt='Çadır Outlet';
+  const copy=document.createElement('div');const title=document.createElement('h1');title.textContent='İşletme kontrol merkezi';const subtitle=document.createElement('p');subtitle.textContent='Operasyon, müşteri ve finans yönetimi';copy.append(title,subtitle);brand.append(logo,copy);
+  const live=document.createElement('span');live.className='co-admin-live';live.textContent='● YÖNETİM OTURUMU';hero.append(brand,live);layout.parentElement.insertBefore(hero,layout);
   const groups=[
     ['GENEL',['statistics','finance']],
     ['OPERASYON',['suspensionRequests','callbackRequests','appIssueReports','shipments']],
