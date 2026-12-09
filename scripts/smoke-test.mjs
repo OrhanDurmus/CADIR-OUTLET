@@ -91,6 +91,7 @@ try {
   if (!admin.includes('Bugün') || !admin.includes('Son 7 gün') || !admin.includes('Bu ay') || !admin.includes('Tüm yöntemler')) throw new Error('Finance quick date filters or concise payment method label are missing');
   if (!adminFinanceSource.includes('Bekleyen ödemeler') || !adminFinanceSource.includes('finance-pending-count')) throw new Error('Finance pending payment badge is missing');
   if (!adminBarcode.includes("camera.textContent='Kamerayı kapat'") || !adminBarcode.includes("camera.textContent='Kamerayı aç'") || adminBarcode.includes('mevcut veritabanında ürün barkodu/SKU alanı bulunmuyor')) throw new Error('Single camera toggle or customer-facing barcode copy is missing');
+  if (!adminBarcode.includes("camera.setAttribute('aria-pressed','true');camera.disabled=false") || !adminBarcode.includes("camera.setAttribute('aria-pressed','false');camera.disabled=false")) throw new Error('Barcode camera toggle must be re-enabled after start and stop');
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
   if (/src=["']\/scripts\//.test(admin) || !admin.includes('src="./scripts/admin-disposition.js"') || !admin.includes('href="./">Müşteri uygulamasına dön')) throw new Error('Admin assets or customer-home link are not compatible with a GitHub Pages subpath');
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
