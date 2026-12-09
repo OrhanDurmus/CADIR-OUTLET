@@ -108,7 +108,7 @@
     const refresh=[...stats.querySelectorAll('button')].find(b=>b.textContent.toLocaleLowerCase('tr').includes('istatistikleri yenile'));
     if(view){view.classList.add('co-stat-view');if(view.textContent!=='▥  İstatistikleri görüntüle')view.textContent='▥  İstatistikleri görüntüle'}
     if(refresh){refresh.classList.add('co-stat-refresh');if(refresh.textContent!=='↻  İstatistikleri yenile')refresh.textContent='↻  İstatistikleri yenile'}
-    quickTitle.textContent='⚡  Hızlı işlem merkezini aç';
+    if(quickTitle.textContent!=='⚡  Hızlı işlem merkezini aç')quickTitle.textContent='⚡  Hızlı işlem merkezini aç';
   };
   new MutationObserver(mountQuick).observe(stats,{childList:true,subtree:true});
   mountQuick();
