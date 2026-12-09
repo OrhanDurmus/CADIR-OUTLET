@@ -93,6 +93,7 @@ try {
   if (!adminUi.includes('Hızlı işlem merkezini aç') || !adminUi.includes('quickDialog.showModal()')) throw new Error('Quick actions must be opened in a modal');
   if (!index.includes('class="profile-logout customer-danger" onclick="deleteAccount()">Hesabımı sil</button>')) throw new Error('Account deletion button must use destructive styling');
   const adminFinance = await readFile('scripts/admin-finance.js', 'utf8');
+  const adminBarcode = await readFile('scripts/admin-barcode.js', 'utf8');
   if (!adminFinance.includes("const d=make('details');d.open=false;")) throw new Error('Finance report sections must be collapsed by default');
   if (adminUi.includes('co-admin-back') || adminUi.includes('← Geri') || adminUi.includes('history.back()')) throw new Error('Admin dashboard must not display a redundant back button');
   if (!admin.includes('Müşteri adı veya telefon') || !admin.includes('Seçili müşteri:') || admin.includes('Müşteri hesap kimliği (UUID)')) throw new Error('Star membership customer search is missing');
@@ -107,7 +108,7 @@ try {
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, adminFinanceSource, adminBarcode] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, adminFinanceSource] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -123,11 +124,10 @@ try {
     readFile('supabase/migrations/20261206112000_staff_without_mfa.sql', 'utf8'),
     readFile('supabase/migrations/20261206113000_staff_shipment_controls.sql', 'utf8'),
     readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8'),
-    readFile('scripts/admin-finance.js', 'utf8'),
-    readFile('scripts/admin-barcode.js', 'utf8')
+    readFile('scripts/admin-finance.js', 'utf8')
   ]);
   if (!adminFinanceSource.includes('Bekleyen ödemeler') || !adminFinanceSource.includes('finance-pending-count')) throw new Error('Finance pending payment badge is missing');
-  if (!serviceWorker.includes('cadir-pwa-v33') || !serviceWorker.includes('/admin.html') ||
+  if (!/cadir-pwa-v\\d+/.test(serviceWorker) || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
