@@ -26,6 +26,13 @@
     #statistics>div>div:after{content:'';position:absolute;right:-24px;top:-30px;width:85px;height:85px;border:1px solid #e5bd6526;border-radius:50%}
     #statistics>div>div small{color:#b9c9ba}
     #statistics>div>div h3{color:#f1d27e!important;font-size:clamp(18px,2vw,24px)!important}
+    .co-modal-trigger{display:block;width:100%;margin:18px 0;padding:15px 18px;border:1px solid #b99a50!important;border-radius:14px!important;background:linear-gradient(110deg,#d8b64e,#c99c34)!important;color:#172018!important;font-weight:800;font-size:16px}
+    .co-admin-dialog{width:min(92vw,620px);max-height:82dvh;overflow:auto;padding:20px;border:1px solid #8e7848;border-radius:20px;background:linear-gradient(155deg,#1d3024,#142119);color:#f5f0df;box-shadow:0 24px 80px #000b}
+    .co-admin-dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}
+    .co-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .co-dialog-head h3{margin:0;color:#f2d27e;font-size:20px}
+    .co-dialog-head button{width:auto;margin:0;padding:9px 13px;border:1px solid #607563;border-radius:10px;background:#26372b;color:#f3e8c8}
+    .co-admin-dialog .co-quick-grid{margin:0}
     .co-quick-title{margin:24px 0 10px;color:#f2d27e;font-size:18px;font-weight:800}
     .co-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0 20px}
     .co-quick-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:15px!important;min-height:105px;border:1px solid #4b624e!important;border-radius:14px!important;background:linear-gradient(145deg,#24392b,#1a2b21)!important;color:#f5e9c9!important}
@@ -61,7 +68,7 @@
   ];
   const buttons=new Map([...nav.querySelectorAll('button')].map(b=>[b.id.replace('nav-',''),b]));
   for(const [label,ids] of groups){const visible=ids.some(id=>buttons.has(id));if(!visible)continue;const marker=document.createElement('div');marker.className='co-nav-group';marker.textContent=label;const first=ids.map(id=>buttons.get(id)).find(Boolean);if(first)nav.insertBefore(marker,first)}
-  const quickTitle=document.createElement('div');quickTitle.className='co-quick-title';quickTitle.textContent='Hızlı işlem merkezi';
+  const quickTitle=document.createElement('button');quickTitle.type='button';quickTitle.className='co-modal-trigger co-quick-trigger';quickTitle.textContent='Hızlı işlem merkezini aç';
   const quick=document.createElement('div');quick.className='co-quick-grid';
   const shortcuts=[
     ['finance','₺','Finans ve raporlar','Alış, ödeme ve kârlılık'],
@@ -71,8 +78,10 @@
     ['appIssueReports','⚑','Sorun bildirimleri','Müşteri bildirimlerini incele'],
     ['staff','⚙','Personel yönetimi','Yetki ve erişim kontrolü']
   ];
-  for(const [id,icon,label,desc] of shortcuts){const b=document.createElement('button');b.type='button';b.className='co-quick-card';const strong=document.createElement('b');strong.textContent=icon+'  '+label;const small=document.createElement('small');small.textContent=desc;b.append(strong,small);b.onclick=()=>{const target=buttons.get(id);if(target&&!target.hidden)target.click();else if(typeof status==='function')status('Bu bölüm için hesabınızda yetki bulunmuyor.')};quick.append(b)}
-  const mountQuick=()=>{if(!quick.isConnected){stats.append(quickTitle,quick)}};
+  const quickDialog=document.createElement('dialog');quickDialog.className='co-admin-dialog';const quickHead=document.createElement('div');quickHead.className='co-dialog-head';const quickHeading=document.createElement('h3');quickHeading.textContent='Hızlı işlem merkezi';const quickClose=document.createElement('button');quickClose.type='button';quickClose.textContent='Kapat';quickClose.onclick=()=>quickDialog.close();quickHead.append(quickHeading,quickClose);quickDialog.append(quickHead,quick);
+  for(const [id,icon,label,desc] of shortcuts){const b=document.createElement('button');b.type='button';b.className='co-quick-card';const strong=document.createElement('b');strong.textContent=icon+'  '+label;const small=document.createElement('small');small.textContent=desc;b.append(strong,small);b.onclick=()=>{quickDialog.close();const target=buttons.get(id);if(target&&!target.hidden)target.click();else if(typeof status==='function')status('Bu bölüm için hesabınızda yetki bulunmuyor.')};quick.append(b)}
+  quickTitle.onclick=()=>quickDialog.showModal();document.body.append(quickDialog);
+  const mountQuick=()=>{if(!quickTitle.isConnected)stats.append(quickTitle)};
   new MutationObserver(mountQuick).observe(stats,{childList:true});
   mountQuick();
 })();
