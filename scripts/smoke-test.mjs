@@ -87,6 +87,10 @@ try {
       !index.includes('if(acceptedTerms!==terms)return alert(')) {
     throw new Error('Photo step does not require sales contract acceptance');
   }
+  const adminUi = await readFile('scripts/admin-ui.js', 'utf8');
+  if (admin.includes('Fotoğraf depolama') || admin.includes('admin_photo_storage_usage')) throw new Error('Passive photo storage panel should not be displayed');
+  if (!admin.includes('İstatistikleri görüntüle') || !admin.includes('metricsDialog.showModal()')) throw new Error('Statistics must be opened in a modal');
+  if (!adminUi.includes('Hızlı işlem merkezini aç') || !adminUi.includes('quickDialog.showModal()')) throw new Error('Quick actions must be opened in a modal');
   if (!admin.includes('Müşteri adı veya telefon') || !admin.includes('Seçili müşteri:') || admin.includes('Müşteri hesap kimliği (UUID)')) throw new Error('Star membership customer search is missing');
   if (!admin.includes('Bugün') || !admin.includes('Son 7 gün') || !admin.includes('Bu ay') || !admin.includes('Tüm yöntemler')) throw new Error('Finance quick date filters or concise payment method label are missing');
   if (!adminBarcode.includes("camera.textContent='Kamerayı kapat'") || !adminBarcode.includes("camera.textContent='Kamerayı aç'") || adminBarcode.includes('mevcut veritabanında ürün barkodu/SKU alanı bulunmuyor')) throw new Error('Single camera toggle or customer-facing barcode copy is missing');
@@ -119,7 +123,7 @@ try {
     readFile('scripts/admin-barcode.js', 'utf8')
   ]);
   if (!adminFinanceSource.includes('Bekleyen ödemeler') || !adminFinanceSource.includes('finance-pending-count')) throw new Error('Finance pending payment badge is missing');
-  if (!serviceWorker.includes('cadir-pwa-v30') || !serviceWorker.includes('/admin.html') ||
+  if (!serviceWorker.includes('cadir-pwa-v33') || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
