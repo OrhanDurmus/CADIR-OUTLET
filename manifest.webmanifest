@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101310",
-  "theme_color": "#101310",
+  "background_color": "#07131B",
+  "theme_color": "#07131B",
   "description": "Kullanılmayan kıyafetlerin gönderi, tartım ve ödeme süreci",
   "icons": [
     {
