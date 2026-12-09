@@ -2,7 +2,7 @@ window.businessAdminMode = false;
 window.adminStaffPermissions = [];
 
 const staffPermissionOptions = [
-  ['reports', 'Genel bakış ve finans raporları'],
+  ['reports', 'Genel bakış raporları'],
   ['shipments', 'Gönderi yönetimi ve dekontlar'],
   ['customers', 'Müşteri görüntüleme'],
   ['memberships', 'Yıldızlı üyelik yönetimi'],
@@ -14,7 +14,6 @@ const staffPermissionOptions = [
 
 const staffModulePermissions = {
   statistics: 'reports',
-  finance: 'reports',
   shipments: 'shipments',
   customers: 'customers',
   stars: 'memberships',
@@ -130,7 +129,7 @@ async function loadBusinessStaff() {
   root.append(heading);
 
   const notice = document.createElement('p');
-  notice.textContent = 'Personel için ayrı bir kayıt işlemine gerek yoktur. Oluşturacağınız kullanıcı adı ve şifre ile personel doğrudan giriş yapabilir. İlk girişte ek güvenlik doğrulaması ayarlanır.';
+  notice.textContent = 'Personel, size verdiğiniz kullanıcı adı ve şifreyle giriş yapar. Personel hesabında Authenticator doğrulaması gerekmez; yalnızca seçtiğiniz modüllere erişebilir.';
   root.append(notice);
 
   const form = document.createElement('form');
