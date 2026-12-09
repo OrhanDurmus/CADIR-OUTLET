@@ -76,7 +76,6 @@
   const dashboard=document.getElementById('dashboard'),layout=document.getElementById('adminLayout'),nav=document.getElementById('adminNav'),stats=document.getElementById('statistics');
   if(!dashboard||!layout||!nav||!stats)return;
   const hero=document.createElement('header');hero.className='co-admin-hero';
-  const masthead=document.createElement('img');masthead.className='co-admin-masthead';masthead.src='./logo.svg';masthead.alt='Çadır Outlet';hero.parentElement.insertBefore(masthead,hero);
   const brand=document.createElement('div');brand.className='co-admin-brand';
   const logo=document.createElement('img');logo.src='./logo.svg';logo.alt='Çadır Outlet';
   const copy=document.createElement('div');const title=document.createElement('h1');title.textContent='İşletme kontrol merkezi';const subtitle=document.createElement('p');subtitle.textContent='Operasyon, müşteri ve finans yönetimi';copy.append(title,subtitle);brand.append(logo,copy);
