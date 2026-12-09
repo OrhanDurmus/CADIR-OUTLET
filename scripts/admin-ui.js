@@ -11,7 +11,7 @@
     .co-admin-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:28px 30px;margin:8px 0 24px;border:1px solid #087BFF;border-radius:24px;background:linear-gradient(110deg,#082B4A 0%,#073D37 68%,#263000 100%);box-shadow:0 0 22px #087BFF28,0 0 28px #00E88A17,inset 0 0 24px #00E88A0b}
     .co-admin-hero:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#00E88A12 65%,#FFE60012)}
     .co-admin-brand{display:flex;align-items:center;gap:22px;min-width:0;position:relative;z-index:1}
-    .co-admin-brand img{width:116px;height:116px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 14px #087BFF88) drop-shadow(0 0 12px #00E88A55)}
+    .co-admin-brand img{width:116px;height:116px;object-fit:contain;border-radius:22px;filter:drop-shadow(0 0 14px #087BFF88) drop-shadow(0 0 12px #00E88A55)}
     .co-admin-brand>div{border-left:2px solid #00E88A;padding-left:24px}
     .co-admin-brand h1{font-size:clamp(26px,3.4vw,42px);line-height:1.12;margin:0 0 10px;background:linear-gradient(90deg,#FFE600,#00E88A);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-1px}
     .co-admin-brand p{margin:0;color:#B8D9EA;font-size:17px}
