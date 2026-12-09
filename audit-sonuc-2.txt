@@ -1,0 +1,120 @@
+BLOK 2b (chat'ten gelen ikinci kolon sonucu — schema=public)
+
+| public | callback_requests | id | uuid | NO | gen_random_uuid() |
+| public | callback_requests | user_id | uuid | NO | null |
+| public | callback_requests | phone | text | NO | null |
+| public | callback_requests | note | text | YES | null |
+| public | callback_requests | status | text | NO | 'pending'::text |
+| public | callback_requests | admin_note | text | YES | null |
+| public | callback_requests | created_at | timestamp with time zone | NO | now() |
+| public | callback_requests | due_at | timestamp with time zone | NO | (now() + '48:00:00'::interval) |
+| public | callback_requests | completed_at | timestamp with time zone | YES | null |
+| public | callback_requests | handled_by | uuid | YES | null |
+| public | clothing_categories | code | text | NO | null |
+| public | clothing_categories | label | text | NO | null |
+| public | clothing_categories | enabled | boolean | NO | true |
+| public | clothing_categories | sort_order | integer | NO | null |
+| public | clothing_categories | unit_price | numeric | NO | null |
+| public | payment_issue_reports | id | uuid | NO | gen_random_uuid() |
+| public | payment_issue_reports | user_id | uuid | NO | null |
+| public | payment_issue_reports | shipment_id | uuid | NO | null |
+| public | payment_issue_reports | message | text | NO | null |
+| public | payment_issue_reports | status | text | NO | 'open'::text |
+| public | payment_issue_reports | created_at | timestamp with time zone | NO | now() |
+| public | payment_issue_reports | resolved_at | timestamp with time zone | YES | null |
+| public | payment_issue_reports | photo_path | text | YES | null |
+| public | payment_methods | code | text | NO | null |
+| public | payment_methods | label | text | NO | null |
+| public | payment_methods | enabled | boolean | NO | true |
+| public | payment_methods | sort_order | integer | NO | 0 |
+| public | profiles | user_id | uuid | NO | null |
+| public | profiles | full_name | text | NO | null |
+| public | profiles | phone | text | YES | null |
+| public | settings_audit | id | bigint | NO | null |
+| public | settings_audit | actor | uuid | YES | null |
+| public | settings_audit | changed_at | timestamp with time zone | NO | now() |
+| public | settings_audit | old_values | jsonb | NO | null |
+| public | settings_audit | new_values | jsonb | NO | null |
+| public | shipment_archive | shipment_id | uuid | NO | null |
+| public | shipment_archive | archived_at | timestamp with time zone | NO | now() |
+| public | shipment_bank_recipients | shipment_id | uuid | NO | null |
+| public | shipment_bank_recipients | account_holder | text | NO | null |
+| public | shipment_bank_recipients | iban | text | NO | null |
+| public | shipment_bank_recipients | created_at | timestamp with time zone | NO | now() |
+| public | shipment_items | id | uuid | NO | gen_random_uuid() |
+| public | shipment_items | shipment_id | uuid | NO | null |
+| public | shipment_items | category_code | text | NO | null |
+| public | shipment_items | category_label | text | NO | null |
+| public | shipment_items | weight_kg | numeric | NO | null |
+| public | shipment_items | unit_price | numeric | NO | null |
+| public | shipment_items | line_total | numeric | YES | null |
+| public | shipment_operations | shipment_id | uuid | NO | null |
+| public | shipment_operations | stage | text | NO | 'pending'::text |
+| public | shipment_operations | tracking_number | text | YES | null |
+| public | shipment_operations | actual_kg | numeric | YES | null |
+| public | shipment_operations | approved_amount | numeric | YES | null |
+| public | shipment_operations | payment_status | text | NO | 'pending'::text |
+| public | shipment_operations | updated_at | timestamp with time zone | NO | now() |
+| public | shipment_operations | actual_items | jsonb | YES | null |
+| public | shipment_operations | paid_at | timestamp with time zone | YES | null |
+| public | shipment_operations | photo_retention_hold | boolean | NO | false |
+| public | shipment_operations | payment_reference | text | YES | null |
+| public | shipment_operations | payment_note | text | YES | null |
+| public | shipment_operations | gross_kg | numeric | YES | null |
+| public | shipment_operations | fire_kg | numeric | YES | null |
+| public | shipment_operations | fire_percentage | numeric | YES | null |
+| public | shipment_operations | weighed_items | jsonb | YES | null |
+| public | shipment_photos | id | uuid | NO | gen_random_uuid() |
+| public | shipment_photos | shipment_id | uuid | NO | null |
+| public | shipment_photos | category_code | text | NO | null |
+| public | shipment_photos | object_path | text | NO | null |
+| public | shipment_photos | created_at | timestamp with time zone | NO | now() |
+| public | shipment_photos | deleted_at | timestamp with time zone | YES | null |
+| public | shipment_rejected_dispositions | shipment_id | uuid | NO | null |
+| public | shipment_rejected_dispositions | user_id | uuid | NO | null |
+| public | shipment_rejected_dispositions | decision | text | NO | null |
+| public | shipment_rejected_dispositions | approved_kg | numeric | NO | null |
+| public | shipment_rejected_dispositions | rejected_kg | numeric | NO | null |
+| public | shipment_rejected_dispositions | created_at | timestamp with time zone | NO | now() |
+| public | shipment_rejected_dispositions | return_scope | text | NO | 'rejected'::text |
+| public | shipment_requests | user_id | uuid | NO | null |
+| public | shipment_requests | request_id | uuid | NO | null |
+| public | shipment_requests | payload | jsonb | NO | null |
+| public | shipment_requests | shipment_id | uuid | YES | null |
+| public | shipments | id | uuid | NO | gen_random_uuid() |
+| public | shipments | user_id | uuid | NO | auth.uid() |
+| public | shipments | address_id | uuid | YES | null |
+| public | shipments | created_at | timestamp with time zone | NO | now() |
+| public | shipments | women_kg | numeric | NO | 0 |
+| public | shipments | men_kg | numeric | NO | 0 |
+| public | shipments | children_kg | numeric | NO | 0 |
+| public | shipments | mixed_kg | numeric | NO | 0 |
+| public | shipments | payment_method | text | NO | null |
+| public | shipments | cancelled | boolean | NO | false |
+| public | shipments | women_price | numeric | NO | 125 |
+| public | shipments | men_price | numeric | NO | 125 |
+| public | shipments | children_price | numeric | NO | 120 |
+| public | shipments | mixed_price | numeric | NO | 150 |
+| public | shipments | bonus_amount | numeric | NO | 0 |
+| public | shipments | payment_label | text | NO | null |
+| public | shipments | category_labels | jsonb | NO | '{"men": "Erkek giyim", "mixed": "Karışık tekstil", "women": "Kadın giyim", "children": "Çocuk giyim"}'::jsonb |
+| public | shipments | extra_items_total | numeric | NO | 0 |
+| public | shipments | extra_items_kg | numeric | NO | 0 |
+| public | star_memberships | user_id | uuid | NO | null |
+| public | star_memberships | enabled | boolean | NO | true |
+| public | star_memberships | expires_at | timestamp with time zone | YES | null |
+| public | star_memberships | updated_at | timestamp with time zone | NO | now() |
+| public | star_reward_balances | user_id | uuid | NO | null |
+| public | star_reward_balances | stars | integer | NO | 0 |
+| public | star_reward_balances | consecutive_high_fire | integer | NO | 0 |
+| public | star_reward_balances | updated_at | timestamp with time zone | NO | now() |
+| public | star_reward_events | id | bigint | NO | null |
+| public | star_reward_events | shipment_id | uuid | NO | null |
+| public | star_reward_events | user_id | uuid | NO | null |
+| public | star_reward_events | gross_kg | numeric | NO | null |
+| public | star_reward_events | fire_kg | numeric | NO | null |
+| public | star_reward_events | fire_percentage | numeric | NO | null |
+| public | star_reward_events | stars_delta | integer | NO | null |
+| public | star_reward_events | reason | text | NO | null |
+| public | star_reward_events | created_at | timestamp with time zone | NO | now() |
+| public | business_staff | username | text | YES | null |
