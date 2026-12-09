@@ -271,13 +271,13 @@ try {
       !migration.includes("notify pgrst, 'reload schema'")) {
     throw new Error('Rejected-disposition migration security or weighing validation is incomplete');
   }
-  for (const [index, match] of [...index.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].entries()) {
+  for (const [scriptIndex, match] of [...index.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].entries()) {
     const attrs = match[0].slice(0, match[0].indexOf('>'));
     if (/type=["']application\\/json["']/.test(attrs) || !match[1].trim()) continue;
     try {
       new Function(match[1]);
     } catch (error) {
-      throw new Error(`customer inline script ${index + 1} syntax error: ${error.message}`);
+      throw new Error(`customer inline script ${scriptIndex + 1} syntax error: ${error.message}`);
     }
   }
 
