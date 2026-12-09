@@ -11,7 +11,7 @@
     .co-admin-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:28px 30px;margin:8px 0 24px;border:1px solid #087BFF;border-radius:24px;background:linear-gradient(110deg,#082B4A 0%,#073D37 68%,#263000 100%);box-shadow:0 0 22px #087BFF28,0 0 28px #00E88A17,inset 0 0 24px #00E88A0b}
     .co-admin-hero:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#00E88A12 65%,#FFE60012)}
     .co-admin-brand{display:flex;align-items:center;gap:22px;min-width:0;position:relative;z-index:1}
-    .co-admin-brand img{width:116px;height:116px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 14px #087BFF88) drop-shadow(0 0 12px #00E88A55)}
+    .co-admin-brand img{width:116px;height:116px;object-fit:contain;border-radius:22px;image-rendering:auto;filter:drop-shadow(0 3px 14px #e5bd6555)}
     .co-admin-brand>div{border-left:2px solid #00E88A;padding-left:24px}
     .co-admin-brand h1{font-size:clamp(26px,3.4vw,42px);line-height:1.12;margin:0 0 10px;background:linear-gradient(90deg,#FFE600,#00E88A);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-1px}
     .co-admin-brand p{margin:0;color:#B8D9EA;font-size:17px}
@@ -58,7 +58,7 @@
       main>h1{max-width:calc(100% - 72px);font-size:27px!important}
       .co-admin-masthead{width:64px;height:64px;top:24px;right:14px}
       .co-admin-hero{padding:16px;align-items:flex-start;gap:8px;border-radius:18px}
-      .co-admin-brand{gap:12px}.co-admin-brand img{width:62px;height:62px}
+      .co-admin-brand{gap:12px}.co-admin-brand img{width:82px;height:82px;border-radius:16px}
       .co-admin-brand>div{padding-left:12px}.co-admin-brand h1{font-size:23px}.co-admin-brand p{font-size:12px}
       .co-admin-live{font-size:9px;padding:7px 8px;max-width:120px;white-space:normal;text-align:center}
       #adminLayout{grid-template-columns:1fr!important;gap:12px!important}
