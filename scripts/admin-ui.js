@@ -26,7 +26,7 @@
     #adminContent{min-width:0;background:linear-gradient(155deg,#0D2634,#0A1B25)!important;border:1px solid #087BFF!important;border-radius:24px!important;padding:clamp(16px,2.3vw,30px)!important;box-shadow:0 0 20px #087BFF20,0 18px 50px #0005}
     #adminContent>section,#adminContent>div>section{border-color:#18516A!important;background:linear-gradient(145deg,#102B38,#0A1D28)!important}
     #adminContent h2{font-size:clamp(21px,2.3vw,29px);background:linear-gradient(90deg,#B6FFE0,#FFE600);-webkit-background-clip:text;background-clip:text;color:transparent}
-    #statistics{position:relative}
+    #statistics{position:relative;display:flex;flex-direction:column}#statistics>h2{order:0}#statistics>button.co-quick-trigger{order:1}#statistics>button.co-stat-view{order:2}#statistics>button.co-stat-refresh{order:3}
     #statistics>h2{font-size:clamp(23px,2.5vw,30px)!important;margin:0 0 20px!important}
     #statistics>button{display:block;width:100%;min-height:76px;margin:12px 0!important;padding:18px 22px!important;border-radius:19px!important;font-size:clamp(16px,2vw,21px)!important;font-weight:800!important;text-align:center!important;box-shadow:0 0 18px #087BFF33!important}
     #statistics>button.co-quick-trigger{background:linear-gradient(100deg,#087BFF,#0754B8)!important;color:#fff!important;border:2px solid #27B8FF!important;box-shadow:0 0 18px #087BFF88,inset 0 0 18px #55B9FF22!important}
