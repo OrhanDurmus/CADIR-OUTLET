@@ -10,7 +10,7 @@
   const note=make('p','Alış ve gider kayıtları buradan girilir. Tahsilat, mevcut onaylı gönderi ödeme kayıtlarından hesaplanır.'); panel.append(note);
   const summary=make('div'); summary.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px'; panel.append(summary);
   const sections=make('div'); panel.append(sections);
-  const section=(title)=>{const d=make('details');d.open=true;d.style.cssText='margin:12px 0;padding:14px;background:#14241b;border:1px solid #405344;border-radius:12px';d.append(make('summary',title));const body=make('div');body.style.marginTop='12px';d.append(body);sections.append(d);return body};
+  const section=(title)=>{const d=make('details');d.open=false;d.style.cssText='margin:12px 0;padding:14px;background:#14241b;border:1px solid #405344;border-radius:12px';d.append(make('summary',title));const body=make('div');body.style.marginTop='12px';d.append(body);sections.append(d);return body};
   const purchases=section('01 · Ürün alımları');
   const payments=section('02 · Yapılan ödemeler');
   const expenses=section('03 · İşletme giderleri');
