@@ -108,7 +108,7 @@ try {
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, adminFinanceSource] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffAal2Migration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, adminFinanceSource] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -122,6 +122,7 @@ try {
     readFile('supabase/migrations/20261206110000_staff_customer_name_only.sql', 'utf8'),
     readFile('supabase/migrations/20261206111000_fix_staff_permission_update_rpc.sql', 'utf8'),
     readFile('supabase/migrations/20261206112000_staff_without_mfa.sql', 'utf8'),
+    readFile('supabase/migrations/20261209222000_enforce_aal2_for_all_staff_permissions.sql', 'utf8'),
     readFile('supabase/migrations/20261206113000_staff_shipment_controls.sql', 'utf8'),
     readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8'),
     readFile('scripts/admin-finance.js', 'utf8')
@@ -261,15 +262,19 @@ try {
           !staffRpcFixMigration.includes('GRANT EXECUTE ON FUNCTION public.admin_update_business_staff_permissions(uuid, text[])')) {
         throw new Error('Staff permission update RPC repair migration is incomplete');
       }
-      if (!staffNoMfaMigration.includes('CREATE OR REPLACE FUNCTION public.has_business_staff_permission') ||
-          !staffNoMfaMigration.includes("public.is_business_admin_for_rejected_dispositions()\n    AND auth.jwt() ->> 'aal' = 'aal2'") ||
-          !staffNoMfaMigration.includes('WHERE s.user_id = auth.uid()\n        AND p_permission = ANY(s.permissions)') ||
-          !staffNoMfaMigration.includes('admin_list_customer_names') ||
-          !staffNoMfaMigration.includes('admin_customer_profile_count') ||
-          !staffNoMfaMigration.includes("public.is_business_admin_for_rejected_dispositions()\n     AND COALESCE(auth.jwt() ->> 'aal', '') <> 'aal2'") ||
-          !admin.includes("if(!window.businessAdminMode){screen('dashboard');status('');await loadModules();return}") ||
-          !admin.includes('Yönetici güvenlik doğrulaması')) {
-        throw new Error('Staff login bypasses MFA or administrator MFA is not enforced');
+      if (!staffAal2Migration.includes('CREATE OR REPLACE FUNCTION public.has_business_staff_permission') ||
+          !staffAal2Migration.includes("(auth.jwt() ->> 'aal' = 'aal2')") ||
+          !staffAal2Migration.includes('public.is_business_admin_for_rejected_dispositions()') ||
+          !staffAal2Migration.includes('WHERE s.user_id = auth.uid()') ||
+          !staffAal2Migration.includes('p_permission = ANY(s.permissions)')) {
+        throw new Error('Final staff permission migration does not enforce AAL2 for both staff and administrators');
+      }
+      if (!admin.includes('db.auth.mfa.getAuthenticatorAssuranceLevel()') ||
+          !admin.includes("currentLevel==='aal2'") ||
+          !admin.includes('db.auth.mfa.challengeAndVerify') ||
+          !admin.includes('db.auth.mfa.enroll') ||
+          admin.includes("if(!window.businessAdminMode){screen('dashboard');status('');await loadModules();return}")) {
+        throw new Error('Admin panel does not require verified AAL2 for staff and administrators');
       }
   for (const permission of ['reports', 'shipments', 'customers', 'memberships', 'catalog', 'payments', 'settings', 'branding']) {
     if (!staffAccess.includes(`['${permission}'`) || !staffPermissionsMigration.includes(`'${permission}'`)) {
