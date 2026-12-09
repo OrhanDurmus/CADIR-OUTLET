@@ -89,7 +89,6 @@ try {
   }
   if (!admin.includes('Müşteri adı veya telefon') || !admin.includes('Seçili müşteri:') || admin.includes('Müşteri hesap kimliği (UUID)')) throw new Error('Star membership customer search is missing');
   if (!admin.includes('Bugün') || !admin.includes('Son 7 gün') || !admin.includes('Bu ay') || !admin.includes('Tüm yöntemler')) throw new Error('Finance quick date filters or concise payment method label are missing');
-  if (!adminFinanceSource.includes('Bekleyen ödemeler') || !adminFinanceSource.includes('finance-pending-count')) throw new Error('Finance pending payment badge is missing');
   if (!adminBarcode.includes("camera.textContent='Kamerayı kapat'") || !adminBarcode.includes("camera.textContent='Kamerayı aç'") || adminBarcode.includes('mevcut veritabanında ürün barkodu/SKU alanı bulunmuyor')) throw new Error('Single camera toggle or customer-facing barcode copy is missing');
   if (!adminBarcode.includes("camera.setAttribute('aria-pressed','true');camera.disabled=false") || !adminBarcode.includes("camera.setAttribute('aria-pressed','false');camera.disabled=false")) throw new Error('Barcode camera toggle must be re-enabled after start and stop');
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
@@ -97,9 +96,6 @@ try {
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
     throw new Error('Admin modules start before the disposition queue script is loaded');
   }
-  if (!serviceWorker.includes('cadir-pwa-v27') || !serviceWorker.includes('/admin.html') ||
-      !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
-      !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
@@ -122,6 +118,10 @@ try {
     readFile('scripts/admin-finance.js', 'utf8'),
     readFile('scripts/admin-barcode.js', 'utf8')
   ]);
+  if (!adminFinanceSource.includes('Bekleyen ödemeler') || !adminFinanceSource.includes('finance-pending-count')) throw new Error('Finance pending payment badge is missing');
+  if (!serviceWorker.includes('cadir-pwa-v30') || !serviceWorker.includes('/admin.html') ||
+      !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
+      !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
       !customerDisposition.includes('satış/ödeme kapsamında kalacak') ||
