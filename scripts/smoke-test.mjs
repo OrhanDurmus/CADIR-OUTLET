@@ -77,10 +77,10 @@ try {
   if (/Örnek demo|cadir-demo-orders-v3|<title>.*Demo/.test(index)) throw new Error('Legacy demo content remains');
   if (!index.includes('function usableText')) throw new Error('Placeholder text guard is missing');
   if (!index.includes('id="salesContract"') || !index.includes('Satış sözleşmesini okuyup kabul edin')) throw new Error('Sales contract requirement is missing');
-  if (!index.includes('<details><summary><span>Satış sözleşmesi</span>')) throw new Error('Sales contract collapsible panel is missing');
+  if (!index.includes('Satış sözleşmesini oku') || !index.includes('Satış sözleşmesini okudum ve onaylıyorum')) throw new Error('Photo-step sales contract acceptance is missing');
   const photoStepStart = index.indexOf('function garmentPreview()');
   const renderStart = index.indexOf('function render()', photoStepStart);
-  if (photoStepStart < 0 || renderStart < 0 || !index.slice(photoStepStart, renderStart).includes('contractView()')) {
+  if (photoStepStart < 0 || renderStart < 0 || !index.slice(photoStepStart, renderStart).includes('contract-accept')) {
     throw new Error('Sales contract is missing from the photo step');
   }
   if (!index.includes('function garmentNext(){const terms=usableText(appContent?.terms_text);') ||
