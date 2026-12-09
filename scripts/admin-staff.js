@@ -13,7 +13,6 @@ const staffPermissionOptions = [
 ];
 
 const staffModulePermissions = {
-  statistics: 'reports',
   shipments: 'shipments',
   customers: 'customers',
   stars: 'memberships',
