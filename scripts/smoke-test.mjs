@@ -293,7 +293,6 @@ try {
     throw new Error('Star membership approved-shipment progress bar is missing');
   }
 
-  const adminFinanceSource = await readFile('scripts/admin-finance.js', 'utf8');
   if (!adminFinanceSource.includes('financeSectionsObserver') ||
       !adminFinanceSource.includes('finance-pending-count') ||
       !adminFinanceSource.includes('bekleyen ödeme')) {
