@@ -1,6 +1,6 @@
 const ROOT=new URL('./',self.location.href);
-const CACHE='cadir-pwa-v42';
-const ASSETS=['./','./admin.html','./logo.svg','./manifest.webmanifest','./sw.js','./scripts/customer-disposition-v2.js','./scripts/admin-disposition.js','./scripts/admin-staff.js','./scripts/admin-finance.js','./scripts/admin-ui.js','./scripts/admin-barcode.js'].map(path=>new URL(path,ROOT).href);
+const CACHE='cadir-pwa-v43';
+const ASSETS=['./','./admin.html','./logo.svg','./logo.png','./icon-192.png','./icon-512.png','./manifest.webmanifest','./sw.js','./scripts/customer-disposition-v2.js','./scripts/admin-disposition.js','./scripts/admin-staff.js','./scripts/admin-finance.js','./scripts/admin-ui.js','./scripts/admin-barcode.js'].map(path=>new URL(path,ROOT).href);
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
