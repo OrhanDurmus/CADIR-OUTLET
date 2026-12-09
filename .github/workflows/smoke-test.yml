@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/apk-readiness-hardening
+      - feature/customer-ux-polish
   pull_request:
     branches:
       - main
