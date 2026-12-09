@@ -271,6 +271,16 @@ try {
       !migration.includes("notify pgrst, 'reload schema'")) {
     throw new Error('Rejected-disposition migration security or weighing validation is incomplete');
   }
+  for (const [index, match] of [...index.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].entries()) {
+    const attrs = match[0].slice(0, match[0].indexOf('>'));
+    if (/type=["']application\\/json["']/.test(attrs) || !match[1].trim()) continue;
+    try {
+      new Function(match[1]);
+    } catch (error) {
+      throw new Error(`customer inline script ${index + 1} syntax error: ${error.message}`);
+    }
+  }
+
   for (const [label, source] of [
     ['customer disposition', customerDisposition],
     ['admin disposition', adminDisposition],
@@ -284,6 +294,30 @@ try {
     }
   }
 
+  if (!index.includes('btn-ghost') || !index.includes('btn-danger') ||
+      !index.includes('button.btn-ghost') || !index.includes('button.btn-danger')) {
+    throw new Error('Customer primary/secondary/destructive button hierarchy is missing');
+  }
+  if (!index.includes("['weighed','completed'].includes(o.operation?.stage)") ||
+      !index.includes("o.operation?.payment_status==='paid'") ||
+      !index.includes('loadCustomerPaymentIssueNotice')) {
+    throw new Error('Payment issue notice is not restricted to weighing/payment-complete stages');
+  }
+  if (!index.includes('contract-accept') ||
+      !index.includes('+sections+contractView()') ||
+      index.includes("${account?addressPicker():'<p>Gönderi için giriş yapın.</p>'}${contractView()}")) {
+    throw new Error('Sales contract acceptance is duplicated or missing from the photo step');
+  }
+  if (!index.includes('openQuickAddress()') ||
+      !index.includes('quickAddressDialog') ||
+      !index.includes('Yeni adres ekle') ||
+      !index.includes("select('id').single()")) {
+    throw new Error('Quick add-address dialog or automatic address selection is missing');
+  }
+  if (!index.includes("const palette=['#2457FF','#00D9FF','#00E6A8','#FFE600','#FFB000']") ||
+      index.includes('#FF3B4D')) {
+    throw new Error('Shipment progress palette still contains red or differs from the requested neon palette');
+  }
   if (!index.includes('approvedShipmentCount()') ||
       !index.includes('star-member-track-fill') ||
       !index.includes('onaylı gönderi') ||
