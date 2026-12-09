@@ -298,6 +298,11 @@ try {
     throw new Error('Collapsible finance sections or pending-payment indicator is missing');
   }
 
+  if (!index.includes("customer-ghost") || !index.includes("customer-danger") || !index.includes("customer-primary")) throw new Error('Customer primary/secondary action styles are missing');
+  if (!index.includes("Satış sözleşmesini okudum ve onaylıyorum") || index.slice(index.indexOf("if(page==='pay')b="), index.indexOf("if(page==='orders')")).includes("contractView()")) throw new Error('Sales contract acceptance must be on photo step only');
+  if (!index.includes("openQuickAddress") || !index.includes("Yeni adres ekle")) throw new Error('Quick address creation is missing');
+  if (!index.includes("F4C84A") || index.slice(index.indexOf("function shipmentTimeline"),index.indexOf("async function refreshShipmentStatus")).includes("#FF3B4D")) throw new Error('Shipment progress palette must not use red');
+  if (!index.includes("payment-issue-accordion") || !index.includes("weighed") || !index.includes("payment_status==='paid'")) throw new Error('Payment issue notice stage gating is missing');
   const nativeAuth = await readFile('scripts/native-auth.js', 'utf8');
   const androidDeepLinks = await readFile('scripts/configure-android-deeplinks.mjs', 'utf8');
   if (!index.includes("cadiroutlet://auth/callback") ||
