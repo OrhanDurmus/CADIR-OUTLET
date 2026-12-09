@@ -90,7 +90,7 @@
   ];
   const buttons=new Map([...nav.querySelectorAll('button')].map(b=>[b.id.replace('nav-',''),b]));
   for(const [label,ids] of groups){const visible=ids.some(id=>buttons.has(id));if(!visible)continue;const marker=document.createElement('div');marker.className='co-nav-group';marker.textContent=label;const first=ids.map(id=>buttons.get(id)).find(Boolean);if(first)nav.insertBefore(marker,first)}
-  const quickTitle=document.createElement('button');quickTitle.type='button';quickTitle.className='co-modal-trigger co-quick-trigger';quickTitle.textContent='⚡  Hızlı işlem merkezini aç';
+  const quickTitle=document.createElement('button');quickTitle.type='button';quickTitle.className='co-modal-trigger co-quick-trigger';if(quickTitle.textContent!=='⚡  Hızlı işlem merkezini aç')quickTitle.textContent='⚡  Hızlı işlem merkezini aç';
   const quick=document.createElement('div');quick.className='co-quick-grid';
   const shortcuts=[
     ['finance','₺','Finans ve raporlar','Alış, ödeme ve kârlılık'],
@@ -107,8 +107,8 @@
     if(!quickTitle.isConnected)stats.append(quickTitle);
     const view=[...stats.querySelectorAll('button')].find(b=>b.textContent.trim()==='İstatistikleri görüntüle');
     const refresh=[...stats.querySelectorAll('button')].find(b=>b.textContent.toLocaleLowerCase('tr').includes('istatistikleri yenile'));
-    if(view){view.classList.add('co-stat-view');view.textContent='▥  İstatistikleri görüntüle'}
-    if(refresh){refresh.classList.add('co-stat-refresh');refresh.textContent='↻  İstatistikleri yenile'}
+    if(view){view.classList.add('co-stat-view');if(view.textContent!=='▥  İstatistikleri görüntüle')view.textContent='▥  İstatistikleri görüntüle'}
+    if(refresh){refresh.classList.add('co-stat-refresh');if(refresh.textContent!=='↻  İstatistikleri yenile')refresh.textContent='↻  İstatistikleri yenile'}
     quickTitle.textContent='⚡  Hızlı işlem merkezini aç';
   };
   new MutationObserver(mountQuick).observe(stats,{childList:true,subtree:true});
