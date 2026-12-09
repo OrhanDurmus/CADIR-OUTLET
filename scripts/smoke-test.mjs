@@ -108,7 +108,7 @@ try {
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, adminFinanceSource] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, adminFinanceSource, staffPasswordOnlyMigration] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -124,8 +124,10 @@ try {
     readFile('supabase/migrations/20261206112000_staff_without_mfa.sql', 'utf8'),
     readFile('supabase/migrations/20261206113000_staff_shipment_controls.sql', 'utf8'),
     readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8'),
-    readFile('scripts/admin-finance.js', 'utf8')
+    readFile('scripts/admin-finance.js', 'utf8'),
+    readFile('supabase/migrations/20261210200000_staff_password_only_admin_aal2.sql', 'utf8')
   ]);
+  if (!staffPasswordOnlyMigration.includes('public.has_business_staff_permission') || !staffPasswordOnlyMigration.includes("COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'") || !staffPasswordOnlyMigration.includes('p_permission = ANY(s.permissions)') || !admin.includes("if(!window.businessAdminMode){screen('dashboard');status('');await loadModules();return}") || !admin.includes('if(window.businessAdminMode)await loadStatistics();') || staffAccess.includes("finance: 'reports'") || staffAccess.includes("statistics: 'reports'")) throw new Error('Staff password-only access or admin-only finance isolation is incomplete');
   if (!adminFinanceSource.includes('Bekleyen ödemeler') || !adminFinanceSource.includes('finance-pending-count')) throw new Error('Finance pending payment badge is missing');
   if (!/cadir-pwa-v\d+/.test(serviceWorker) || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('scripts/customer-disposition-v2.js') ||
