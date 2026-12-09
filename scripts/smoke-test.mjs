@@ -94,7 +94,7 @@ try {
   if (!index.includes('class="profile-logout customer-danger" onclick="deleteAccount()">Hesabımı sil</button>')) throw new Error('Account deletion button must use destructive styling');
   const adminFinance = await readFile('scripts/admin-finance.js', 'utf8');
   if (!adminFinance.includes("const d=make('details');d.open=false;")) throw new Error('Finance report sections must be collapsed by default');
-  if (!adminUi.includes('co-admin-back') || !adminUi.includes('← Geri') || !adminUi.includes('history.back()')) throw new Error('Admin dashboard back button is missing');
+  if (adminUi.includes('co-admin-back') || adminUi.includes('← Geri') || adminUi.includes('history.back()')) throw new Error('Admin dashboard must not display a redundant back button');
   if (!admin.includes('Müşteri adı veya telefon') || !admin.includes('Seçili müşteri:') || admin.includes('Müşteri hesap kimliği (UUID)')) throw new Error('Star membership customer search is missing');
   if (!admin.includes('Bugün') || !admin.includes('Son 7 gün') || !admin.includes('Bu ay') || !admin.includes('Tüm yöntemler')) throw new Error('Finance quick date filters or concise payment method label are missing');
   if (!adminBarcode.includes("camera.textContent='Kamerayı kapat'") || !adminBarcode.includes("camera.textContent='Kamerayı aç'") || adminBarcode.includes('mevcut veritabanında ürün barkodu/SKU alanı bulunmuyor')) throw new Error('Single camera toggle or customer-facing barcode copy is missing');
