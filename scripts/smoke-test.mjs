@@ -127,7 +127,7 @@ try {
     readFile('scripts/admin-finance.js', 'utf8')
   ]);
   if (!adminFinanceSource.includes('Bekleyen ödemeler') || !adminFinanceSource.includes('finance-pending-count')) throw new Error('Finance pending payment badge is missing');
-  if (!/cadir-pwa-v\\d+/.test(serviceWorker) || !serviceWorker.includes('/admin.html') ||
+  if (!/cadir-pwa-v\d+/.test(serviceWorker) || !serviceWorker.includes('/admin.html') ||
       !serviceWorker.includes('scripts/customer-disposition-v2.js') ||
       !serviceWorker.includes('scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
