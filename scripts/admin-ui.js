@@ -32,6 +32,7 @@
     .co-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
     .co-dialog-head h3{margin:0;color:#f2d27e;font-size:20px}
     .co-dialog-head button{width:auto;margin:0;padding:9px 13px;border:1px solid #607563;border-radius:10px;background:#26372b;color:#f3e8c8}
+    .co-metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.co-metric-card{position:relative;overflow:hidden;border-radius:15px!important;background:linear-gradient(145deg,#263b2d,#1a2a21)!important;border:1px solid #48614d!important;box-shadow:0 8px 22px #0002}.co-metric-card small{color:#b9c9ba}.co-metric-card h3{color:#f1d27e!important;font-size:clamp(18px,2vw,24px)!important;margin-bottom:0}
     .co-admin-dialog .co-quick-grid{margin:0}
     .co-quick-title{margin:24px 0 10px;color:#f2d27e;font-size:18px;font-weight:800}
     .co-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0 20px}
