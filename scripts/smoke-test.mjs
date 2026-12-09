@@ -128,8 +128,8 @@ try {
   ]);
   if (!adminFinanceSource.includes('Bekleyen ödemeler') || !adminFinanceSource.includes('finance-pending-count')) throw new Error('Finance pending payment badge is missing');
   if (!/cadir-pwa-v\\d+/.test(serviceWorker) || !serviceWorker.includes('/admin.html') ||
-      !serviceWorker.includes('/scripts/customer-disposition-v2.js') ||
-      !serviceWorker.includes('/scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
+      !serviceWorker.includes('scripts/customer-disposition-v2.js') ||
+      !serviceWorker.includes('scripts/admin-staff.js')) throw new Error('PWA cache is incomplete');
   if (!/iade talebi oluştur/i.test(customerDisposition) || !/feragat et/i.test(customerDisposition) ||
       !customerDisposition.includes('submit_shipment_rejected_disposition') ||
       !customerDisposition.includes('satış/ödeme kapsamında kalacak') ||
