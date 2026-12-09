@@ -6,6 +6,7 @@
     main{max-width:1440px!important;padding:clamp(14px,2.5vw,34px)!important}
     #dashboard{padding:0!important}
     .co-admin-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 24px;margin:8px 0 22px;border:1px solid #665633;border-radius:20px;background:linear-gradient(115deg,#26382b,#18251d 65%,#302a19);box-shadow:0 18px 50px #0004}
+    .co-admin-back{flex:0 0 auto;width:auto;margin:0;padding:10px 14px;border:1px solid #8c7545!important;border-radius:12px!important;background:#1b2b21!important;color:#f0ce77!important;font-weight:800}.co-admin-back:active{transform:translateY(1px)}
     .co-admin-brand{display:flex;align-items:center;gap:16px;min-width:0}
     .co-admin-brand img{width:66px;height:66px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 3px 12px #d6a83b55)}
     .co-admin-brand h1{font-size:clamp(22px,3vw,32px);margin:0 0 4px;color:#f2d27e;letter-spacing:-.7px}
@@ -56,6 +57,7 @@
   const dashboard=document.getElementById('dashboard'),layout=document.getElementById('adminLayout'),nav=document.getElementById('adminNav'),stats=document.getElementById('statistics');
   if(!dashboard||!layout||!nav||!stats)return;
   const hero=document.createElement('header');hero.className='co-admin-hero';
+  const back=document.createElement('button');back.type='button';back.className='co-admin-back';back.textContent='← Geri';back.onclick=()=>{if(history.length>1)history.back();else location.href='./'};hero.append(back);
   const brand=document.createElement('div');brand.className='co-admin-brand';
   const logo=document.createElement('img');logo.src='./logo.png';logo.alt='Çadır Outlet';
   const copy=document.createElement('div');const title=document.createElement('h1');title.textContent='İşletme kontrol merkezi';const subtitle=document.createElement('p');subtitle.textContent='Operasyon, müşteri ve finans yönetimi';copy.append(title,subtitle);brand.append(logo,copy);
