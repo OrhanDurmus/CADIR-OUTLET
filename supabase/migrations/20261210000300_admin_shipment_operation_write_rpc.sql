@@ -21,16 +21,16 @@ begin
      or not public.is_business_admin_for_rejected_dispositions() then
     raise exception 'AAL2 business administrator access required' using errcode = '42501';
   end if;
-  if p_operation is null or jsonb_typeof(p_operation) <> 'object'
+  if p_operation is null or pg_catalog.jsonb_typeof(p_operation) <> 'object'
      or not (p_operation ? 'shipment_id') then
     raise exception 'A shipment operation object and shipment_id are required' using errcode = '22023';
   end if;
-  for v_key in select jsonb_object_keys(p_operation) loop
+  for v_key in select pg_catalog.jsonb_object_keys(p_operation) loop
     if not (v_key = any(v_allowed)) then
       raise exception 'Unsupported shipment operation field: %', v_key using errcode = '22023';
     end if;
   end loop;
-  v := jsonb_populate_record(null::public.shipment_operations, p_operation);
+  v := pg_catalog.jsonb_populate_record(null::public.shipment_operations, p_operation);
   if v.shipment_id is null then
     raise exception 'shipment_id is required' using errcode = '22023';
   end if;
