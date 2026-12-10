@@ -67,10 +67,16 @@ grant execute on function public.customer_shipment_operations() to authenticated
 -- Hide finance/internal fields from direct authenticated SELECT as well.
 -- The customer RPC above exposes only the fields required by the customer UI;
 -- administrator reads continue through admin_shipment_operations().
+revoke select on public.shipment_operations from authenticated;
 revoke select (
-  approved_amount, payment_status, paid_at, payment_reference, payment_note,
-  gross_kg, fire_kg, fire_percentage, weighed_items
+  shipment_id, stage, tracking_number, actual_kg, approved_amount,
+  payment_status, updated_at, actual_items, paid_at, photo_retention_hold,
+  payment_reference, payment_note, gross_kg, fire_kg, fire_percentage, weighed_items
 ) on public.shipment_operations from authenticated;
+grant select (
+  shipment_id, stage, tracking_number, actual_kg, updated_at, actual_items,
+  photo_retention_hold
+) on public.shipment_operations to authenticated;
 
 -- Admin read/write remain AAL2 checked SECURITY DEFINER RPCs.
 revoke insert, update on public.shipment_operations from anon, public;
