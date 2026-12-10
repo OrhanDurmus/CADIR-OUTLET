@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   ios-simulator:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -62,7 +62,7 @@ jobs:
     #   APPLE_TEAM_ID              - 10-character Apple Developer Team ID
     #   PROVISIONING_PROFILE_NAME  - name of the provisioning profile (optional, for exportOptions)
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
