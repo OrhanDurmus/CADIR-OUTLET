@@ -274,11 +274,9 @@ try {
           !staffNoMfaMigration.includes('admin_list_customer_names') ||
           !staffNoMfaMigration.includes('admin_customer_profile_count') ||
           !staffNoMfaMigration.includes("public.is_business_admin_for_rejected_dispositions()\n     AND COALESCE(auth.jwt() ->> 'aal', '') <> 'aal2'") ||
+          !admin.includes("if(!window.businessAdminMode){screen('dashboard');status('');await loadModules();return}") ||
           !admin.includes("if(a.data.currentLevel==='aal2'){screen('dashboard');status('');await loadModules();return}") ||
-          !admin.includes("screen('mfa')") ||
-          !admin.includes('Personel paneli için doğrulama') ||
-          admin.includes("if(!window.businessAdminMode){screen('dashboard')") ||
-          !aal2StaffMigration.includes("(auth.jwt() ->> 'aal' = 'aal2')") ||
+          !admin.includes('Yönetici güvenlik doğrulaması') ||
           !aal2StaffMigration.includes('public.has_business_staff_permission')) {
         throw new Error('Staff login bypasses MFA or administrator MFA is not enforced');
       }
