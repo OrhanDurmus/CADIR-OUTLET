@@ -237,8 +237,10 @@ try {
     !admin.includes("else{shipmentId.textContent='Gönderi kodu: CO-'") ||
     !admin.includes("Gönderi durumu · Kontrol sonrası güncelle") ||
     !admin.includes('Kontrol bittikten sonra durumu seçip Gönderiyi güncelleye basın.') ||
-    !admin.includes("rows.push(...q.data.filter(x=>{if(window.businessAdminMode)return true;") ||
-    !admin.includes("select('id,created_at,cancelled,'+(window.businessAdminMode?'payment_method,':'')+'shipment_operations(") ||
+    !admin.includes("rows.push(...pageRows.filter(x=>{if(window.businessAdminMode)return true;") ||
+    !admin.includes("db.rpc('admin_shipment_operations')") ||
+    !admin.includes("db.from('shipment_operations').select('shipment_id,stage,actual_kg')") ||
+    !admin.includes("const columns='id,created_at,cancelled'+(window.businessAdminMode?',payment_method':'');") ||
     !admin.includes("bank.hidden=!window.businessAdminMode") ||
     !admin.includes("if(window.businessAdminMode){const payment") ||
     !admin.includes("if(!window.businessAdminMode&&k==='approved_amount')") ||
