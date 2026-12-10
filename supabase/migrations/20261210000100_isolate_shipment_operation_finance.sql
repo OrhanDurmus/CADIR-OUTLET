@@ -1,10 +1,8 @@
--- Isolate shipment operation finance reads from the shared authenticated table role.
+-- Add scoped RPCs before removing direct column privileges.
+-- This migration is backwards-compatible with the currently deployed frontend.
 create or replace function public.admin_shipment_operations()
 returns setof public.shipment_operations
-language plpgsql
-stable
-security definer
-set search_path = ''
+language plpgsql stable security definer set search_path = ''
 as $$
 begin
   if auth.uid() is null
@@ -18,24 +16,14 @@ $$;
 
 create or replace function public.customer_shipment_operations()
 returns setof public.shipment_operations
-language sql
-stable
-security definer
-set search_path = ''
+language sql stable security definer set search_path = ''
 as $$
-  select o.*
-  from public.shipment_operations o
+  select o.* from public.shipment_operations o
   join public.shipments s on s.id = o.shipment_id
-  where s.user_id = auth.uid()
-    and auth.uid() is not null;
+  where s.user_id = auth.uid() and auth.uid() is not null;
 $$;
 
 revoke all on function public.admin_shipment_operations() from public, anon;
 revoke all on function public.customer_shipment_operations() from public, anon;
 grant execute on function public.admin_shipment_operations() to authenticated;
 grant execute on function public.customer_shipment_operations() to authenticated;
-
--- Staff retain operational fields; sensitive finance fields are available only through
--- the two narrowly scoped RPCs above.
-revoke select (approved_amount, payment_status, paid_at, payment_reference, payment_note)
-on public.shipment_operations from authenticated;
