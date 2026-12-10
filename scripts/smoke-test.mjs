@@ -265,7 +265,7 @@ try {
         throw new Error('Staff permission update RPC repair migration is incomplete');
       }
       if (!staffNoMfaMigration.includes('CREATE OR REPLACE FUNCTION public.has_business_staff_permission') ||
-          !staffNoMfaMigration.includes("public.is_business_admin_for_rejected_dispositions()\n        AND COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'") ||
+          !staffNoMfaMigration.includes("public.is_business_admin_for_rejected_dispositions()\n    AND auth.jwt() ->> 'aal' = 'aal2'") ||
           !staffNoMfaMigration.includes('WHERE s.user_id = auth.uid()\n        AND p_permission = ANY(s.permissions)') ||
           !staffNoMfaMigration.includes('admin_list_customer_names') ||
           !staffNoMfaMigration.includes('admin_customer_profile_count') ||
