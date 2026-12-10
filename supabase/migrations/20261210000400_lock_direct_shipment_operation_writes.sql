@@ -64,6 +64,14 @@ $$;
 revoke all on function public.customer_shipment_operations() from public, anon;
 grant execute on function public.customer_shipment_operations() to authenticated;
 
+-- Hide finance/internal fields from direct authenticated SELECT as well.
+-- The customer RPC above exposes only the fields required by the customer UI;
+-- administrator reads continue through admin_shipment_operations().
+revoke select (
+  approved_amount, payment_status, paid_at, payment_reference, payment_note,
+  gross_kg, fire_kg, fire_percentage, weighed_items
+) on public.shipment_operations from authenticated;
+
 -- Admin read/write remain AAL2 checked SECURITY DEFINER RPCs.
 revoke insert, update on public.shipment_operations from anon, public;
 notify pgrst, 'reload schema';
