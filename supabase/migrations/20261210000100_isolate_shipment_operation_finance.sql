@@ -7,7 +7,7 @@ as $$
 begin
   if auth.uid() is null
      or (auth.jwt() ->> 'aal') is distinct from 'aal2'
-     or not exists (select 1 from public.business_admins a where a.user_id = auth.uid()) then
+     or not public.is_business_admin_for_rejected_dispositions() then
     raise exception 'AAL2 business administrator access required' using errcode = '42501';
   end if;
   return query select o.* from public.shipment_operations o;
