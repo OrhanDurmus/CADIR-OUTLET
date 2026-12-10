@@ -109,7 +109,7 @@ try {
 
   if (!index.includes('function approvalBreakdown') || !index.includes('Onaylanan (' ) || !index.includes('Onaylanmayan (' )) throw new Error('Customer approval split is missing');
   if (!admin.includes('Standart uygunluk') || !admin.includes('Onaylanmış') || !admin.includes('Onaylanmamış') || !admin.includes('if(item.shipment_items.length)')) throw new Error('Admin approval split is missing');
-  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, adminFinanceSource] = await Promise.all([
+  const [customerDisposition, adminDisposition, staffAccess, migration, scopeMigration, paymentProofMigration, receiptPolicyMigration, staffPermissionsMigration, staffCredentialsMigration, staffFunction, staffPrivacyMigration, staffRpcFixMigration, staffNoMfaMigration, staffShipmentControlsMigration, staffShipmentVisibilityMigration, aal2StaffMigration, adminFinanceSource] = await Promise.all([
     readFile('scripts/customer-disposition-v2.js', 'utf8'),
     readFile('scripts/admin-disposition.js', 'utf8'),
     readFile('scripts/admin-staff.js', 'utf8'),
@@ -125,6 +125,7 @@ try {
     readFile('supabase/migrations/20261206112000_staff_without_mfa.sql', 'utf8'),
     readFile('supabase/migrations/20261206113000_staff_shipment_controls.sql', 'utf8'),
     readFile('supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql', 'utf8'),
+    readFile('supabase/migrations/20261209222000_enforce_aal2_for_all_staff_permissions.sql', 'utf8'),
     readFile('scripts/admin-finance.js', 'utf8')
   ]);
   if (!adminFinanceSource.includes('Bekleyen ödemeler') || !adminFinanceSource.includes('finance-pending-count')) throw new Error('Finance pending payment badge is missing');
@@ -273,8 +274,12 @@ try {
           !staffNoMfaMigration.includes('admin_list_customer_names') ||
           !staffNoMfaMigration.includes('admin_customer_profile_count') ||
           !staffNoMfaMigration.includes("public.is_business_admin_for_rejected_dispositions()\n     AND COALESCE(auth.jwt() ->> 'aal', '') <> 'aal2'") ||
-          !admin.includes("if(!window.businessAdminMode){screen('dashboard');status('');await loadModules();return}") ||
-          !admin.includes('Yönetici güvenlik doğrulaması')) {
+          !admin.includes("if(a.data.currentLevel==='aal2'){screen('dashboard');status('');await loadModules();return}") ||
+          !admin.includes("screen('mfa')") ||
+          !admin.includes('Personel paneli için doğrulama') ||
+          admin.includes("if(!window.businessAdminMode){screen('dashboard')") ||
+          !aal2StaffMigration.includes("(auth.jwt() ->> 'aal' = 'aal2')") ||
+          !aal2StaffMigration.includes('public.has_business_staff_permission')) {
         throw new Error('Staff login bypasses MFA or administrator MFA is not enforced');
       }
   for (const permission of ['reports', 'shipments', 'customers', 'memberships', 'catalog', 'payments', 'settings', 'branding']) {
