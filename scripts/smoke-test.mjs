@@ -239,6 +239,9 @@ try {
     !admin.includes("Gönderi durumu · Kontrol sonrası güncelle") ||
     !admin.includes('Kontrol bittikten sonra durumu seçip Gönderiyi güncelleye basın.') ||
     !admin.includes("rows.push(...pageRows.filter(x=>{if(window.businessAdminMode)return true;") ||
+    !admin.includes("db.rpc('admin_upsert_shipment_operation',{p_operation:data})") ||
+    !admin.includes("const staffData={shipment_id:item.id}") ||
+    !admin.includes("'actual_items','weighed_items'") ||
     !admin.includes("db.rpc('admin_shipment_operations')") ||
     !admin.includes("db.from('shipment_operations').select('shipment_id,stage,actual_kg')") ||
     !admin.includes("const columns='id,created_at,cancelled'+(window.businessAdminMode?',payment_method':'');") ||
