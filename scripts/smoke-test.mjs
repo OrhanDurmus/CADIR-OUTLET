@@ -1,3 +1,4 @@
+// Security integration validation: staff AAL1 and admin AAL2 checks are intentionally asserted below.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
