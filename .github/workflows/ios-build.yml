@@ -1,0 +1,161 @@
+name: Build iOS App
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios-simulator:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run web smoke tests
+        run: npm test
+      - name: Prepare app assets
+        run: npm run ios:prepare
+      - name: Generate iOS project
+        run: npx cap add ios
+      - name: Configure iOS deep link and icon
+        run: node scripts/configure-ios.mjs
+      - name: Sync Capacitor
+        run: npx cap sync ios
+      - name: Build simulator app
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package simulator app
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -r "$GITHUB_WORKSPACE/cadir-outlet-ios-simulator.zip" App.app
+      - name: Upload simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadir-outlet-ios-simulator
+          path: cadir-outlet-ios-simulator.zip
+          if-no-files-found: error
+
+  ios-device:
+    # Requires Apple Developer account secrets. Run manually via workflow_dispatch
+    # after adding the secrets below to the repository.
+    #
+    # Required repository secrets:
+    #   IOS_DIST_CERT_P12_BASE64   - base64-encoded .p12 (distribution certificate + private key)
+    #   P12_PASSWORD               - password for the .p12 file
+    #   IOS_PROVISIONING_PROFILE   - base64-encoded .mobileprovision (App Store or Ad Hoc)
+    #   APPLE_TEAM_ID              - 10-character Apple Developer Team ID
+    #   PROVISIONING_PROFILE_NAME  - name of the provisioning profile (optional, for exportOptions)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare app assets
+        run: npm run ios:prepare
+      - name: Generate iOS project
+        run: npx cap add ios
+      - name: Configure iOS deep link and icon
+        run: node scripts/configure-ios.mjs
+      - name: Sync Capacitor
+        run: npx cap sync ios
+
+      - name: Import signing certificate
+        env:
+          P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+        run: |
+          echo "$P12_BASE64" | base64 --decode > /tmp/dist.p12
+          KEYCHAIN=build.keychain
+          security create-keychain -p "" $KEYCHAIN
+          security set-keychain-settings -lut 21600 $KEYCHAIN
+          security unlock-keychain -p "" $KEYCHAIN
+          security import /tmp/dist.p12 -k $KEYCHAIN -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "" $KEYCHAIN
+          security list-keychains -d user -s $KEYCHAIN login.keychain
+
+      - name: Install provisioning profile
+        env:
+          PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+        run: |
+          mkdir -p ~/Library/MobileDevice/"Provisioning Profiles"
+          echo "$PROFILE_BASE64" | base64 --decode > /tmp/profile.mobileprovision
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" /dev/stdin <<< "$(security cms -D -i /tmp/profile.mobileprovision)" 2>/dev/null || true)
+          if [ -z "$PROFILE_UUID" ]; then
+            PROFILE_UUID=$(security cms -D -i /tmp/profile.mobileprovision | plutil -extract UUID raw -o - -)
+          fi
+          cp /tmp/profile.mobileprovision ~/Library/MobileDevice/"Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+          echo "PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
+
+      - name: Archive app
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -archivePath build/App.xcarchive \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID" \
+            archive
+
+      - name: Export IPA
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PROFILE_NAME: ${{ secrets.PROVISIONING_PROFILE_NAME }}
+        run: |
+          cat > /tmp/ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store</string>
+            <key>teamID</key>
+            <string>$TEAM_ID</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.cadiroutlet.app</key>
+              <string>${PROFILE_NAME:-$PROFILE_UUID}</string>
+            </dict>
+            <key>compileBitcode</key>
+            <false/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath build/App.xcarchive \
+            -exportOptionsPlist /tmp/ExportOptions.plist \
+            -exportPath build/export
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadir-outlet-ios-ipa
+          path: build/export/*.ipa
+          if-no-files-found: error
