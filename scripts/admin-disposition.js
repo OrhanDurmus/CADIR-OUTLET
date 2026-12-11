@@ -102,9 +102,10 @@ loadShipments = async function () {
     .select('shipment_id,decision,return_scope,approved_kg,rejected_kg,created_at')
     .order('created_at', { ascending: false });
 
-  const section = document.createElement('section');
+  const section = document.createElement('details');
   section.id = 'rejectedDispositionQueue';
-  const heading = document.createElement('h3');
+  section.className = 'co-compact-tool';
+  const heading = document.createElement('summary');
   heading.textContent = 'Onaylanmayan ürün tercihleri';
   const refresh = document.createElement('button');
   refresh.type = 'button';
