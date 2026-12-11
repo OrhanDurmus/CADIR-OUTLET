@@ -17,7 +17,7 @@ function attachPaymentProofGate(form) {
   const hint = document.createElement('small');
   hint.setAttribute('role', 'status');
   form.insertBefore(hint, saveButton);
-  const proofDetails = [...form.parentElement.querySelectorAll('details')]
+  const proofDetails = [...form.querySelectorAll('details')]
     .find(item => item.querySelector('summary')?.textContent === proofTitle);
   let hasProof = proofDetails?.dataset.hasProof === 'true';
   let checking = false;
