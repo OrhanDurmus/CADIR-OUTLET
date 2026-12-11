@@ -160,19 +160,17 @@ try {
     throw new Error('Return scope is not persisted and visible to admins');
   }
   if (!admin.includes("form.dataset.shipmentId=item.id") ||
-      !admin.includes('payment_method,payment_label') ||
-      !admin.includes('Müşterinin seçtiği ödeme yöntemi:') ||
-      !admin.includes("ts.textContent='Kayıt kimlikleri'") ||
-      !admin.includes("customerPhone.textContent='Telefon: '+(customer?.phone||'Kayıtlı değil')") ||
-      !admin.includes('Müşteriyle iletişimde bu kısa gönderi kodunu kullanın') ||
-      !admin.includes("i.dataset.paymentField=k") ||
-      !admin.includes("i.dataset.paymentField=k;fields[k]=i") ||
-      !admin.includes("İşlem referansı veya BİM kart numarası") ||
-      !admin.includes("receipt.dataset.hasProof=String(files.length>0)") ||
-      !adminDisposition.includes("db.storage.from('payment-receipts').list(shipmentId)") ||
-      !adminDisposition.includes("saveButton.disabled = paid && (checking || (!hasReceipt && !hasCardReference))") ||
+      !admin.includes("form.dataset.paymentMethod=item.payment_method||''") ||
+      !admin.includes("Müşterinin seçtiği ödeme yöntemi:") ||
+      !admin.includes("if(item.payment_method==='BİM alışveriş kartı')") ||
+      !admin.includes("proof.dataset.hasProof=String(files.length>0)") ||
+      !admin.includes("item.id+'/'+proofName") ||
+      !admin.includes("if(data.payment_status==='paid'&&m?.payment_status!=='paid')") ||
+      !adminDisposition.includes("const proofName = isBim ? 'bim-card' : 'receipt'") ||
+      !adminDisposition.includes("const validCardNumber = () =>") ||
+      !adminDisposition.includes("const hasPaymentEvidence = () =>") ||
       !adminDisposition.includes("event.stopImmediatePropagation()")) {
-    throw new Error('Admin paid-status update is not gated on receipt or payment reference');
+    throw new Error('Admin paid-status update is not gated by method-specific payment proof');
   }
   if (!paymentProofMigration.includes('BEFORE INSERT OR UPDATE ON public.shipment_operations') ||
       !paymentProofMigration.includes("bucket_id = 'payment-receipts'") ||
