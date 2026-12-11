@@ -301,11 +301,12 @@ try {
     }
   }
 
-  if (!index.includes('approvedShipmentCount()') ||
-      !index.includes('star-member-track-fill') ||
-      !index.includes('onaylı gönderi') ||
-      !index.includes('aria-valuenow')) {
-    throw new Error('Star membership approved-shipment progress bar is missing');
+  if (!index.includes('function starMembershipBar()') ||
+      !index.includes('star-member-rule') ||
+      !index.includes('Gönderi tamamlanmalı; en az 10 kg ve sıfır fire olmalı.') ||
+      index.includes('star-member-track-fill') ||
+      index.includes('approvedShipmentCount()')) {
+    throw new Error('Star membership display must show the actual reward rule, not shipment-count progress');
   }
 
   if (!adminFinanceSource.includes('financeSectionsObserver') ||
