@@ -322,6 +322,8 @@ try {
   if (!index.includes("payment-issue-accordion") || !index.includes("weighed") || !index.includes("payment_status==='paid'")) throw new Error('Payment issue notice stage gating is missing');
   const nativeAuth = await readFile('scripts/native-auth.js', 'utf8');
   const androidDeepLinks = await readFile('scripts/configure-android-deeplinks.mjs', 'utf8');
+  const androidCameraPermission = await readFile('scripts/configure-android-camera-permission.mjs', 'utf8');
+  const barcodeScanner = await readFile('scripts/admin-barcode.js', 'utf8');
   if (!index.includes("cadiroutlet://auth/callback") ||
       !index.includes("window.cadirSupabase=db") ||
       !index.includes("cadir-password-recovery") ||
@@ -344,6 +346,17 @@ try {
       !androidDeepLinks.includes('android:host="auth"') ||
       !androidDeepLinks.includes('android:path="/callback"')) {
     throw new Error('Android deep-link manifest configuration is incomplete');
+  }
+
+  if (!androidCameraPermission.includes('android.permission.CAMERA') ||
+      !androidCameraPermission.includes('duplicate CAMERA permissions') ||
+      !androidCameraPermission.includes('CAMERA permission verification failed')) {
+    throw new Error('Android camera permission declaration/verification is incomplete');
+  }
+  if (!barcodeScanner.includes('navigator.mediaDevices.getUserMedia') ||
+      !barcodeScanner.includes('NotAllowedError') ||
+      !barcodeScanner.includes('Android Ayarlar > Uygulamalar > Çadır Outlet > İzinler')) {
+    throw new Error('Android barcode scanner camera access or permission-denial guidance is missing');
   }
 
   const packageJson = JSON.parse(await readFile('package.json', 'utf8'));
