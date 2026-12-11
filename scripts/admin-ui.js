@@ -124,6 +124,35 @@
     .co-admin-wave{opacity:.45}
   `;
 
+
+    /* FINAL LIGHT THEME POLISH */
+    #adminContent>section,#adminContent>div>section,#adminNav,.co-admin-hero,.co-admin-dialog{
+      border:1.5px solid #CBD8E4!important;
+    }
+    #statistics .co-quick-trigger,
+    #statistics .co-stat-view,
+    #statistics .co-stat-refresh,
+    #adminContent .co-quick-card{
+      box-shadow:0 3px 10px #17324a12!important;
+      filter:none!important;
+    }
+    #statistics .co-quick-trigger{
+      box-shadow:0 3px 10px #087BFF20!important;
+    }
+    #statistics .co-stat-view{
+      box-shadow:0 3px 10px #00A86B20!important;
+    }
+    #statistics .co-stat-refresh{
+      box-shadow:0 3px 10px #D8B90020!important;
+    }
+    .co-admin-brand img{
+      filter:drop-shadow(0 0 7px #D8B63855)!important;
+    }
+    #adminContent .co-compact-tool,
+    #adminContent details,
+    #adminContent .co-metric-card{
+      border:1.5px solid #D1DDE7!important;
+    }
   document.head.append(style);
   const dashboard=document.getElementById('dashboard'),layout=document.getElementById('adminLayout'),nav=document.getElementById('adminNav'),stats=document.getElementById('statistics');
   if(!dashboard||!layout||!nav||!stats)return;
