@@ -5,7 +5,7 @@ function attachPaymentProofGate(form) {
   if (paymentProofForms.has(form)) return;
   const statusField = form.querySelector('[data-payment-field="payment_status"]');
   const referenceField = form.querySelector('[data-payment-field="payment_reference"]');
-  const saveButton = form.querySelector('button');
+  const saveButton = form.querySelector('button[type="submit"],button:not([type])');
   const shipmentId = form.dataset.shipmentId;
   const isBim = form.dataset.paymentMethod === 'BİM alışveriş kartı';
   const proofName = isBim ? 'bim-card' : 'receipt';
