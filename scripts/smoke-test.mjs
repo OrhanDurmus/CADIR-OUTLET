@@ -324,6 +324,7 @@ try {
   const nativeAuth = await readFile('scripts/native-auth.js', 'utf8');
   const androidDeepLinks = await readFile('scripts/configure-android-deeplinks.mjs', 'utf8');
   const androidCameraPermission = await readFile('scripts/configure-android-camera-permission.mjs', 'utf8');
+  const iosConfiguration = await readFile('scripts/configure-ios.mjs', 'utf8');
   const barcodeScanner = await readFile('scripts/admin-barcode.js', 'utf8');
   if (!index.includes("cadiroutlet://auth/callback") ||
       !index.includes("window.cadirSupabase=db") ||
@@ -353,6 +354,12 @@ try {
       !androidCameraPermission.includes('duplicate CAMERA permissions') ||
       !androidCameraPermission.includes('CAMERA permission verification failed')) {
     throw new Error('Android camera permission declaration/verification is incomplete');
+  }
+  if (!iosConfiguration.includes('NSCameraUsageDescription') ||
+      !iosConfiguration.includes('gönderi barkodlarını ve QR kodlarını okutmak için kamerayı kullanır') ||
+      !barcodeScanner.includes("!/iPhone|iPad|iPod/.test(navigator.userAgent)") ||
+      !barcodeScanner.includes("html5Scanner.start({facingMode:'environment'}")) {
+    throw new Error('iOS camera privacy declaration or rear-camera barcode fallback is incomplete');
   }
   if (!barcodeScanner.includes('media.getUserMedia') ||
       !barcodeScanner.includes('NotAllowedError') ||
