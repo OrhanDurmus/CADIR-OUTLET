@@ -3,6 +3,7 @@ name: Build Android APK
 on:
   push:
     branches:
+      - main
       - feature/apk-readiness-hardening
   pull_request:
     branches:
