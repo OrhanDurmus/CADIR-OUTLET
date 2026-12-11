@@ -231,7 +231,7 @@ try {
     !admin.includes("if(!window.businessAdminMode&&(item.cancelled||['completed','rejected'].includes(m?.stage)))continue") ||
     !admin.includes("visibleStages=window.businessAdminMode?stages:Object.fromEntries(Object.entries(stages).filter(([k])=>['pending','in_transit','received','weighed'].includes(k)))") ||
     !admin.includes("if(!window.businessAdminMode&&k==='payment_status')continue") ||
-    !admin.includes("if(window.businessAdminMode)for(const [k,label,max]") ||
+    !admin.includes("if(item.payment_method==='BİM alışveriş kartı'){const l=document.createElement('label')") ||
     !admin.includes('if(!item.cancelled&&window.businessAdminMode)') ||
     !admin.includes("if(window.businessAdminMode){customerPhone.textContent='Telefon: '") ||
     !admin.includes("else{shipmentId.textContent='Gönderi kodu: CO-'") ||
