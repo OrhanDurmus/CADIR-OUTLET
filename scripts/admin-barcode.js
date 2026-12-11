@@ -8,8 +8,9 @@
   async function loadFallback(){if(window.Html5Qrcode)return;await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('Kamera tarayıcı bileşeni yüklenemedi.'));document.head.append(s)})}
   function attachScanner(){
     const panel=document.getElementById('shipments'); if(!panel||panel.querySelector('#barcodeScannerPanel'))return;
-    const box=document.createElement('section');box.id='barcodeScannerPanel';box.style.cssText='margin:14px 0;padding:16px;border:1px solid #a88743;border-radius:14px;background:#14241b';
-    const h=document.createElement('h3');h.textContent='Barkod ve QR ile hızlı gönderi bul';
+    const box=document.createElement('details');box.id='barcodeScannerPanel';box.className='co-compact-tool';
+    const h=document.createElement('summary');h.textContent='Barkod / QR ile gönderi bul';
+    const content=document.createElement('div');content.className='co-compact-tool-body';
     const intro=document.createElement('p');intro.textContent='QR, kargo etiketi, EAN/UPC ve diğer 1D/2D kodları okutun. Kamera veya USB/Bluetooth klavye tipi okuyucu kullanılabilir.';
     const camera=document.createElement('button');camera.type='button';camera.textContent='Kamerayı aç';camera.setAttribute('aria-pressed','false');
     const stop=null;
@@ -18,7 +19,7 @@
     const view=document.createElement('div');view.id='barcodeCamera';view.hidden=true;view.style.cssText='max-width:520px;margin:12px auto;overflow:hidden;border-radius:12px';
     const result=document.createElement('p');result.id='barcodeScanResult';result.setAttribute('role','status');result.style.cssText='color:#e5bd65;white-space:pre-wrap';
     const note=document.createElement('small');note.textContent='EAN/UPC ürün barkodları tanınır. Ürünle eşleştirme için ürün barkodunun ürün kaydına tanımlanmış olması gerekir; mevcut veritabanında ürün barkodu/SKU alanı bulunmuyor.';
-    note.hidden=true;box.append(h,intro,camera,label,view,result,note);panel.querySelector('h2')?.after(box);
+    note.hidden=true;content.append(intro,camera,label,view,result,note);box.append(h,content);panel.querySelector('h2')?.after(box);
     const search=[...panel.querySelectorAll('input')].find(x=>x!==reader&&x.getAttribute('aria-label')?.includes('Gönderi kodu'));
     function handle(raw){const value=normalize(raw);if(!value)return;const now=Date.now();if(value===lastValue&&now-lastAt<2500){msg(result,'Aynı kod tekrar okutuldu; çift işlem önlendi.');return}lastValue=value;lastAt=now;const kind=classify(value);if(search){search.value=value;search.dispatchEvent(new Event('input',{bubbles:true}))}
       const token=value.toLocaleLowerCase('tr-TR');const match=[...panel.querySelectorAll('details')].filter(x=>x.querySelector('summary')).find(node=>{const summary=node.querySelector('summary').textContent.toLocaleLowerCase('tr-TR'),text=node.textContent.toLocaleLowerCase('tr-TR'),values=[...node.querySelectorAll('input')].map(x=>x.value.toLocaleLowerCase('tr-TR'));return summary.includes(token)||text.includes(token)||values.some(x=>x&&x===token)});
