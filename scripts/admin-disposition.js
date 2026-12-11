@@ -7,44 +7,55 @@ function attachPaymentProofGate(form) {
   const referenceField = form.querySelector('[data-payment-field="payment_reference"]');
   const saveButton = form.querySelector('button');
   const shipmentId = form.dataset.shipmentId;
-  if (!statusField || !referenceField || !saveButton || !shipmentId) return;
+  const isBim = form.dataset.paymentMethod === 'BİM alışveriş kartı';
+  const proofName = isBim ? 'bim-card' : 'receipt';
+  const proofTitle = isBim ? 'BİM kart fotoğrafı' : 'Ödeme dekontu';
+  const alreadyPaid = form.dataset.paymentAlreadyPaid === 'true';
+  if (!statusField || !saveButton || !shipmentId) return;
   paymentProofForms.add(form);
 
   const hint = document.createElement('small');
   hint.setAttribute('role', 'status');
   form.insertBefore(hint, saveButton);
-  const receiptDetails = [...form.parentElement.querySelectorAll('details')]
-    .find(item => item.querySelector('summary')?.textContent === 'Ödeme dekontu');
-  let hasReceipt = receiptDetails?.dataset.hasProof === 'true';
+  const proofDetails = [...form.parentElement.querySelectorAll('details')]
+    .find(item => item.querySelector('summary')?.textContent === proofTitle);
+  let hasProof = proofDetails?.dataset.hasProof === 'true';
   let checking = false;
-  let receiptCheckError = '';
+  let proofCheckError = '';
+
+  const validCardNumber = () => {
+    const value = String(referenceField?.value || '').trim();
+    return /^[0-9]{8,20}$/.test(value);
+  };
+  const hasPaymentEvidence = () => isBim ? (validCardNumber() || hasProof) : hasProof;
 
   const update = () => {
-    const paid = statusField.value === 'paid';
-    const hasCardReference = !!referenceField.value.trim();
-    saveButton.disabled = paid && (checking || (!hasReceipt && !hasCardReference));
-    hint.textContent = !paid
-      ? 'Ödeme durumunu “Ödendi” yaparsanız dekont yükleyin veya işlem referansı/BİM kart numarası girin.'
-      : hasReceipt || hasCardReference
-        ? 'Ödeme kanıtı hazır: ' + (hasReceipt ? 'dekont' : 'işlem referansı / BİM kart numarası') + '.'
-        : checking
-          ? 'Ödeme dekontu kontrol ediliyor…'
-          : receiptCheckError
-            ? 'Dekont kontrol edilemedi: ' + receiptCheckError + '. BİM kart numarası veya işlem referansı girebilirsiniz.'
-          : 'Ödendi kaydı için dekont yükleyin veya işlem referansı/BİM kart numarası girin.';
+    const needsProof = statusField.value === 'paid' && !alreadyPaid;
+    saveButton.disabled = needsProof && (checking || !hasPaymentEvidence());
+    hint.textContent = alreadyPaid
+      ? 'Bu ödeme daha önce onaylanmış.'
+      : !needsProof
+        ? (isBim ? 'BİM ödemesinde kart fotoğrafı veya 8-20 rakamlı kart numarası gerekir.' : 'Ödeme onayında dekont zorunludur.')
+        : hasPaymentEvidence()
+          ? (isBim ? 'BİM ödeme bilgisi hazır.' : 'Dekont hazır.')
+          : checking
+            ? proofTitle + ' kontrol ediliyor…'
+            : proofCheckError
+              ? proofTitle + ' kontrol edilemedi: ' + proofCheckError
+              : (isBim ? 'Ödeme onayı için kart fotoğrafı yükleyin veya 8-20 rakamlı kart numarası girin.' : 'Ödeme onayı için dekont yükleyin.');
   };
 
-  const checkReceipt = async () => {
+  const checkProof = async () => {
     checking = true;
     update();
     try {
       const result = await db.storage.from('payment-receipts').list(shipmentId);
       if (result.error) throw result.error;
-      hasReceipt = result.data.some(file => file.name === 'receipt');
-      receiptCheckError = '';
+      hasProof = result.data.some(file => file.name === proofName);
+      proofCheckError = '';
     } catch (error) {
-      hasReceipt = false;
-      receiptCheckError = error.message || 'Bilinmeyen hata';
+      hasProof = false;
+      proofCheckError = error.message || 'Bilinmeyen hata';
     } finally {
       checking = false;
       update();
@@ -52,23 +63,25 @@ function attachPaymentProofGate(form) {
   };
 
   statusField.addEventListener('change', update);
-  referenceField.addEventListener('input', update);
+  referenceField?.addEventListener('input', update);
   form.addEventListener('submit', event => {
-    if (statusField.value !== 'paid' || hasReceipt || referenceField.value.trim()) return;
+    if (statusField.value !== 'paid' || alreadyPaid || hasPaymentEvidence()) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    hint.textContent = 'Ödeme kanıtı olmadan ödendi kaydedilemez. Dekont yükleyin veya BİM kart numarası/işlem referansı girin.';
+    hint.textContent = isBim
+      ? 'Ödeme kanıtı olmadan BİM ödemesi onaylanamaz. Kart fotoğrafı yükleyin veya 8-20 rakamlı kart numarası girin.'
+      : 'Dekont yüklenmeden PTT veya banka havalesi ödemesi onaylanamaz.';
     update();
   }, true);
 
-  if (receiptDetails) {
+  if (proofDetails) {
     new MutationObserver(() => {
-      hasReceipt = receiptDetails.dataset.hasProof === 'true';
+      hasProof = proofDetails.dataset.hasProof === 'true';
       update();
-    }).observe(receiptDetails, { attributes: true, attributeFilter: ['data-has-proof'] });
+    }).observe(proofDetails, { attributes: true, attributeFilter: ['data-has-proof'] });
   }
   update();
-  checkReceipt();
+  checkProof();
 }
 
 const shipmentFormsObserver = new MutationObserver(() => {
