@@ -87,6 +87,41 @@
     #shipments>.financeFilters button{min-height:42px!important;padding:8px!important;font-size:14px!important}
     #shipments>p{margin:8px 0;font-size:13px;color:#B8CBD8}
     @media(max-width:700px){#shipments>.financeFilters{gap:7px;margin:9px 0!important}#rejectedDispositionQueue>summary,#barcodeScannerPanel>summary{padding:11px 12px}}
+    /* EXPERIMENT: LIGHT ADMIN THEME — preserve action button colors */
+    :root{color-scheme:light;--co-bg:#F5F7FA;--co-panel:#FFFFFF;--co-line:#DCE4EC}
+    body{background:#F5F7FA!important;color:#172B3A!important}
+    #adminLayout,#dashboard{color:#172B3A!important}
+    #adminNav,#adminContent,.co-admin-hero,.co-admin-dialog{background:#FFFFFF!important;color:#172B3A!important;border-color:#D6E0E9!important;box-shadow:0 5px 20px #19324a12!important}
+    #adminNav:before{filter:none!important}
+    #adminNav .co-nav-group{color:#087BFF!important}
+    #adminNav button{color:#33485C!important}
+    #adminNav button[aria-current="page"]{background:linear-gradient(100deg,#087BFF,#0754B8)!important;color:#FFFFFF!important;border-color:#087BFF!important;box-shadow:none!important}
+    #adminContent>section,#adminContent>div>section,#adminContent details,.co-compact-tool{background:#FFFFFF!important;border-color:#DCE4EC!important;box-shadow:none!important}
+    #adminContent h2,#adminContent h3,#adminContent label,#adminContent summary{color:#24394D!important}
+    #adminContent p,#adminContent small,.approvalFilterHelp{color:#627386!important}
+    #adminContent input:not([type=checkbox]),#adminContent select,#adminContent textarea,#barcodeScannerPanel input{background:#FFFFFF!important;color:#172B3A!important;border-color:#C9D5E0!important}
+    #adminContent input::placeholder,#adminContent textarea::placeholder{color:#8795A3!important}
+    #adminContent button:not(.co-stat-view):not(.co-quick-trigger):not(.co-stat-refresh):not(.co-quick-card):not(#logout){box-shadow:none}
+    .co-admin-hero{background:linear-gradient(110deg,#FFFFFF,#F0F7FC)!important}
+    .co-admin-brand>div{border-left-color:#00B878!important}
+    .co-admin-brand h1{background:none!important;color:#172B3A!important}
+    .co-admin-brand p{color:#627386!important}
+    .co-admin-live{background:#E8FFF4!important;color:#087C51!important;box-shadow:none!important}
+    #statistics>div>div,.co-metric-card,.co-quick-card{background:#F7FAFC!important;border:1px solid #DCE4EC!important;box-shadow:none!important;color:#172B3A!important}
+    .co-metric-card small,.co-quick-card small{color:#627386!important}
+    .co-metric-card h3,.co-quick-card b{color:#087BFF!important}
+    .co-quick-card{color:#172B3A!important}
+    .co-admin-dialog{color:#172B3A!important}
+    .co-dialog-head h3{color:#172B3A!important}
+    #status{background:#E8FFF4!important;color:#126B4C!important;border-left-color:#00B878!important}
+    #logout{background:#FFFFFF!important;color:#A07800!important;border-color:#D6B638!important}
+    #barcodeScannerPanel>summary,#rejectedDispositionQueue>summary{color:#24394D!important}
+    #barcodeScannerPanel p,#barcodeScannerPanel label,#rejectedDispositionQueue>p,#shipments>p{color:#627386!important}
+    #adminContent .financeEntry{border-bottom-color:#E4EAF0!important}
+    #adminContent .financeEntry strong{color:#087BFF!important}
+    #adminContent .receipt-upload-picker{background:#F7FAFC!important;color:#087BFF!important;border-color:#087BFF!important}
+    #adminContent .receipt-upload-picker input{background:#FFFFFF!important;color:#172B3A!important}
+    .co-admin-wave{opacity:.45}
   `;
 
   document.head.append(style);
