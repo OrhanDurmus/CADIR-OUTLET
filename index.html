@@ -56,6 +56,28 @@ nav button.active{color:var(--neon-yellow);text-shadow:0 0 10px #FFE60055}
 .request-history-state{color:var(--neon-yellow)}
 .customer-danger{background:#211819!important;color:#e8b7b7!important;border-color:#8b4545!important;box-shadow:none!important}.payment-issue-button{background:linear-gradient(135deg,#087BFF,#0754B8)!important;color:#fff!important;border:1px solid #087BFF!important;box-shadow:0 0 14px #087BFF35!important}#error{color:#FFE600}
 @media(prefers-reduced-motion:no-preference){.panel,.tile,.step,button{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}.panel:hover,.tile:hover{box-shadow:0 0 18px #087BFF18,0 8px 24px #0005}}
+/* EXPERIMENT: LIGHT BACKGROUND THEME — buttons retain brand colors */
+:root{color-scheme:light}
+body{background:#F5F7FA!important;color:#172B3A!important}
+p,small,.notice{color:#627386}
+.panel,.tile,.step{background:#FFFFFF!important;color:#172B3A!important;border:1px solid #DCE4EC!important;box-shadow:0 5px 18px #19324a0b}
+.hero{background:linear-gradient(140deg,#FFFFFF,#F1F7FC)!important;border:1px solid #D5E1EC!important}
+h1,h2{color:#172B3A}
+.line{border-bottom-color:#E4EAF0}
+nav{background:#FFFFFF!important;border-top:1px solid #DCE4EC!important;box-shadow:0 -5px 18px #19324a0b}
+nav button{color:#627386}
+nav button.active{color:#FFE000!important}
+.star-member{background:#FFFFFF!important;color:#172B3A!important;border-color:#D9B92B!important;box-shadow:0 5px 18px #19324a0b}
+.star-member-count{color:#087BFF!important}
+.star-member-rule{background:#FFFBE5!important;border-color:#F0D66A!important}
+.star-member-rule small{color:#526273!important}
+.star-info-dialog{background:#FFFFFF!important;color:#172B3A!important}
+.star-info-dialog h2{color:#172B3A!important}
+input,select,textarea,#shippingAddress,#email,#password,#newpass,#fullname,#phone,#alabel,#acity,#adistrict,#atext,.profile-field input,.profile-field textarea{background:#FFFFFF!important;color:#172B3A!important;border-color:#C9D5E0!important}
+input::placeholder,textarea::placeholder{color:#8795A3!important}
+.contract-panel summary{color:#172B3A!important}
+.contract-summary-check{background:#FFFFFF!important}
+.contract-text{border-top-color:#DCE4EC!important;color:#34495E}
 </style><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script>
 async function compressGarmentPhoto(file){
 if(!file||!file.type.startsWith('image/'))throw new Error('Geçerli bir fotoğraf seçin.');
