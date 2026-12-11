@@ -354,7 +354,7 @@ try {
       !androidCameraPermission.includes('CAMERA permission verification failed')) {
     throw new Error('Android camera permission declaration/verification is incomplete');
   }
-  if (!barcodeScanner.includes('navigator.mediaDevices.getUserMedia') ||
+  if (!barcodeScanner.includes('media.getUserMedia') ||
       !barcodeScanner.includes('NotAllowedError') ||
       !barcodeScanner.includes('Android Ayarlar > Uygulamalar > Çadır Outlet > İzinler')) {
     throw new Error('Android barcode scanner camera access or permission-denial guidance is missing');
