@@ -326,6 +326,7 @@ try {
   const androidCameraPermission = await readFile('scripts/configure-android-camera-permission.mjs', 'utf8');
   const iosConfiguration = await readFile('scripts/configure-ios.mjs', 'utf8');
   const barcodeScanner = await readFile('scripts/admin-barcode.js', 'utf8');
+  const adminHtml = await readFile('admin.html', 'utf8');
   if (!index.includes("cadiroutlet://auth/callback") ||
       !index.includes("window.cadirSupabase=db") ||
       !index.includes("cadir-password-recovery") ||
@@ -354,6 +355,12 @@ try {
       !androidCameraPermission.includes('duplicate CAMERA permissions') ||
       !androidCameraPermission.includes('CAMERA permission verification failed')) {
     throw new Error('Android camera permission declaration/verification is incomplete');
+  }
+  if (!adminHtml.includes("const netItems=Object.fromEntries(entries.map(([k,i])=>[k,Number(i.value)]))") ||
+      !adminHtml.includes("data.actual_items=Object.fromEntries(entries.map(([k,i])=>[k,Number(i.value)]))") ||
+      !adminHtml.includes("requestedKg-data.actual_kg") ||
+      adminHtml.includes("Number(i.value)*(1-fireRate/100)")) {
+    throw new Error('Shipment weighing must preserve entered approved net weight and count request difference only once');
   }
   if (!iosConfiguration.includes('NSCameraUsageDescription') ||
       !iosConfiguration.includes('gönderi barkodlarını ve QR kodlarını okutmak için kamerayı kullanır') ||
