@@ -366,8 +366,8 @@ try {
       !iosConfiguration.includes('gönderi barkodlarını ve QR kodlarını okutmak için kamerayı kullanır') ||
       !barcodeScanner.includes("html5Scanner.start({facingMode:'environment'}") ||
       !barcodeScanner.includes("formatsToSupport:supportedFormats") ||
-      barcodeScanner.includes("qrbox:{width:250,height:180}") {
-    throw new Error('iOS camera privacy declaration or rear-camera barcode fallback is incomplete');
+      barcodeScanner.includes("qrbox:{width:250,height:180}")) {
+    throw new Error('Shared full-frame barcode scanner configuration is incomplete');
   }
   if (!barcodeScanner.includes('media.getUserMedia') ||
       !barcodeScanner.includes('NotAllowedError') ||
