@@ -78,6 +78,21 @@ input::placeholder,textarea::placeholder{color:#8795A3!important}
 .contract-panel summary{color:#172B3A!important}
 .contract-summary-check{background:#FFFFFF!important}
 .contract-text{border-top-color:#DCE4EC!important;color:#34495E}
+
+/* Premium neon customer palette v1 */
+:root{--neon-yellow:#f5ff00;--neon-blue:#00cfff;--neon-green:#39ef65;--brand-accent:#f5ff00}
+body{background:#f7f9fb!important}
+.panel,.tile,.step{border-radius:18px;box-shadow:0 4px 16px #172b3a09}
+.hero{background:linear-gradient(145deg,#fff,#f8fbe9)!important;border-color:#dce5b8!important}
+.hero .gold,.tile b{color:#526000!important}
+.hero button,.customer-primary{background:linear-gradient(110deg,#faff00,#e8f900)!important;color:#172000!important;border:1px solid #d5e500!important;box-shadow:0 3px 12px #d9ed0038!important}
+.tile:nth-child(3n+1){border-color:#dbe900!important}
+.tile:nth-child(3n+2){border-color:#00cfff!important}
+.tile:nth-child(3n+3){border-color:#39ef65!important}
+.step .ico,.methods .ico{color:#087b9a!important}
+nav button.active{background:#f5ff0038!important;color:#354000!important;border-radius:12px;box-shadow:inset 0 0 0 1px #dbe900}
+nav button:not(.active){color:#526273!important}
+button:focus-visible{outline:2px solid #087b9a;outline-offset:3px}
 </style><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script>
 async function compressGarmentPhoto(file){
 if(!file||!file.type.startsWith('image/'))throw new Error('Geçerli bir fotoğraf seçin.');
