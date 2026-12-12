@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/apk-readiness-hardening
+      - test/barcode-device-decoding
   pull_request:
     branches:
       - main
