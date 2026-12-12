@@ -38,6 +38,8 @@ await new Promise((resolve, reject) => {
 });
 const origin = 'http://127.0.0.1:' + server.address().port;
 const testPage = origin + '/CADIR-OUTLET/admin.html';
+const adminPage = origin + '/CADIR-OUTLET/admin-integration.html';
+responses.set(new URL(adminPage).pathname, { type: 'text/html', body: admin });
 
 const cases = [
   ['ean13', '4006381333931', 'EAN-13', false],
@@ -50,19 +52,21 @@ const cases = [
 async function installCamera({ png, behavior }) {
   delete window.BarcodeDetector;
   window.cameraCalls = [];
-  navigator.mediaDevices.enumerateDevices = async () => [
+  const mediaDevices = Object.getPrototypeOf(navigator.mediaDevices);
+  mediaDevices.enumerateDevices = async () => [
     { kind: 'videoinput', label: 'Front camera', deviceId: 'front' },
     { kind: 'videoinput', label: 'Back camera', deviceId: 'back' },
   ];
-  navigator.mediaDevices.getUserMedia = async constraints => {
+  mediaDevices.getUserMedia = async constraints => {
     window.cameraCalls.push(constraints);
     if (behavior === 'deny') throw new DOMException('denied', 'NotAllowedError');
     if (behavior === 'label' && constraints.video.facingMode) {
       throw new DOMException('select by label', 'OverconstrainedError');
     }
     const image = new Image();
-    if (png) {
-      image.src = png;
+    const source = window.scanFixturePng ?? png;
+    if (source) {
+      image.src = source;
       await image.decode();
     }
     const canvas = document.createElement('canvas');
@@ -73,7 +77,7 @@ async function installCamera({ png, behavior }) {
     const paint = () => {
       context.fillStyle = '#fff';
       context.fillRect(0, 0, 1280, 720);
-      if (png && performance.now() - start > 450) context.drawImage(image, 540, 315);
+      if (source && performance.now() - start > 450) context.drawImage(image, 540, 315);
     };
     paint();
     const timer = setInterval(paint, 30);
@@ -89,11 +93,119 @@ async function installCamera({ png, behavior }) {
   };
 }
 
+function installShipmentFixture() {
+  const targetId = 'abcdef12-3456-7890-abcd-ef1234567890';
+  const similarIds = Array.from({ length: 26 }, (_, number) => 'abc-' + number);
+  const shipments = [...similarIds, targetId].map(id => ({
+    id, user_id: 'fixture-customer', created_at: '2026-12-12T00:00:00Z',
+    cancelled: true, estimated_total: 100, shipment_items: []
+  }));
+  const dataByTable = {
+    business_settings: { fire_percentage: 10 },
+    shipments,
+    shipment_archive: [{ shipment_id: targetId }],
+    profiles: [],
+    shipment_rejected_dispositions: []
+  };
+  window.supabase = {
+    createClient: () => ({
+      auth: { getUser: async () => ({ data: { user: window.fixtureSignedIn ? { id: 'fixture-admin' } : null } }) },
+      from(table) {
+        if (!(table in dataByTable)) throw new Error('Unexpected test table ' + table);
+        const query = { then: resolve => resolve({ data: dataByTable[table] }) };
+        for (const method of ['select', 'eq', 'single', 'order', 'range', 'in', 'limit']) {
+          query[method] = () => query;
+        }
+        return query;
+      },
+      async rpc(name) {
+        if (name === 'is_business_admin_for_rejected_dispositions') return { data: true };
+        if (name !== 'admin_shipment_operations') throw new Error('Unexpected test RPC ' + name);
+        return { data: shipments.map(({ id }) => ({
+          shipment_id: id, stage: 'completed', tracking_number: id === targetId ? 'TRACK-01' : 'TRACK-01-' + id
+        })) };
+      }
+    })
+  };
+}
+
+async function verifyAdminIntegration(browser, engine) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 }, isMobile: engine === 'webkit' });
+  try {
+    const errors = [];
+    const external = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin === origin) return route.continue();
+      if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.endsWith('/supabase.js')) {
+        return route.fulfill({ contentType: 'text/javascript', body: '' });
+      }
+      external.push(url.origin);
+      return route.abort();
+    });
+    await page.addInitScript(installShipmentFixture);
+    await page.addInitScript(installCamera, { behavior: 'normal' });
+    await page.goto(adminPage);
+    await page.evaluate(async () => {
+      window.fixtureSignedIn = true;
+      window.businessAdminMode = true;
+      screen('dashboard');
+      showAdminModule('shipments');
+      await window.loadShipments();
+    });
+    const box = page.locator('#barcodeScannerPanel');
+    const camera = box.locator('button');
+    const record = page.locator('details[data-shipment-id="abcdef12-3456-7890-abcd-ef1234567890"]');
+    const result = page.locator('#barcodeScanResult');
+    assert.equal(await record.isVisible(), false);
+    await box.locator('summary').click();
+    await camera.click();
+    await page.waitForFunction(() => document.querySelector('#barcodeScanResult')?.textContent.startsWith('Kamera hazır.'), null, { timeout: 9000 }).catch(async error => {
+      console.error(engine, 'camera start', await result.textContent(), errors, external);
+      throw error;
+    });
+    await camera.click();
+    assert.equal(await result.textContent(), 'Kamera kapatıldı.');
+    assert.equal(await page.evaluate(() => lastTrack.readyState), 'ended');
+    assert.equal(await camera.getAttribute('aria-pressed'), 'false');
+
+    const image = await toBuffer({ bcid: 'code128', text: 'TRACK-01', scale: 2, height: 12, padding: 10, backgroundcolor: 'ffffff' });
+    await page.evaluate(png => { window.scanFixturePng = png; }, 'data:image/png;base64,' + image.toString('base64'));
+    await camera.click();
+    await page.waitForFunction(() => document.querySelector('#barcodeScanResult')?.textContent.includes('Eşleşen gönderi açıldı.'), null, { timeout: 6000 }).catch(async error => {
+      console.error(engine, 'rescan', await result.textContent(), errors, external, await page.evaluate(() => ({
+        cameraCalls, hidden: document.hidden,
+        video: [...document.querySelectorAll('video')].map(node => [node.readyState, node.videoWidth, node.videoHeight, node.paused]),
+        track: window.lastTrack?.readyState
+      })));
+      throw error;
+    });
+    assert.equal(await result.textContent(), 'Code 128 okundu: TRACK-01\nEşleşen gönderi açıldı.');
+    assert.equal(await record.isVisible(), true);
+    assert.equal(await record.evaluate(card => card.open), true);
+    assert.equal(await page.evaluate(() => lastTrack.readyState), 'ended');
+    assert.equal(await page.evaluate(() => cameraCalls.length), 2);
+
+    await record.evaluate(card => { card.open = false; });
+    await camera.click();
+    await page.waitForFunction(() => document.querySelector('details[data-shipment-id="abcdef12-3456-7890-abcd-ef1234567890"]').open);
+    assert.equal(await result.textContent(), 'Code 128 okundu: TRACK-01\nEşleşen gönderi açıldı.');
+    assert.equal(await page.evaluate(() => lastTrack.readyState), 'ended');
+    assert.deepEqual(external, []);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+}
+
 async function run(engine) {
   const browserType = engine === 'webkit' ? webkit : chromium;
   const executablePath = engine === 'webkit' ? process.env.CADIR_WEBKIT_PATH : process.env.CADIR_CHROMIUM_PATH;
   const browser = await browserType.launch({ executablePath });
   try {
+    await verifyAdminIntegration(browser, engine);
+    console.log(engine, 'admin shipment matching, camera stop and repeated scan passed');
     for (const [bcid, raw, format, match] of cases) {
       // A two-pixel module at 1280px becomes less than one CSS pixel at 324px.
       const image = await toBuffer({ bcid, text: raw, scale: 2, ...(bcid === 'qrcode' ? {} : { height: 12 }), padding: 10, backgroundcolor: 'ffffff' });

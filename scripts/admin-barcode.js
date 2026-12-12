@@ -89,9 +89,6 @@
 
     const search = panel.querySelector('input[aria-label*="Gönderi kodu"]');
     let session = null;
-    let lastValue = '';
-    let lastAt = 0;
-    let lastLookup = '';
 
     function updateCamera(open) {
       view.hidden = !open;
@@ -115,18 +112,8 @@
     function handle(raw, format) {
       if (!raw.trim()) return;
       const value = lookupValue(raw);
-      const caption = (formatNames[format] || 'Kod') + ' okundu: ' + raw;
-      result.textContent = caption;
-
+      result.textContent = (formatNames[format] || 'Kod') + ' okundu: ' + raw;
       reader.value = '';
-      const now = Date.now();
-      if (value && value === lastValue && now - lastAt < 2500) {
-        result.textContent += lastLookup;
-        result.textContent += '\nAynı kod tekrar okutuldu; çift işlem önlendi.';
-        return;
-      }
-      lastValue = value;
-      lastAt = now;
 
       if (value && search) {
         search.value = value;
@@ -141,15 +128,13 @@
       });
 
       if (!match) {
-        lastLookup = '\nKayıt bulunamadı.';
-      } else if (match.hidden) {
-        lastLookup = '\nEşleşen gönderi mevcut filtrelerin dışında.';
-      } else {
-        match.open = true;
-        match.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        lastLookup = '\nEşleşen gönderi açıldı.';
+        result.textContent += '\nKayıt bulunamadı.';
+        return;
       }
-      result.textContent += lastLookup;
+      if (match.hidden) match.dispatchEvent(new Event('barcode:reveal'));
+      match.open = true;
+      match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      result.textContent += '\nEşleşen gönderi açıldı.';
     }
 
     function scan(current) {
