@@ -63,7 +63,7 @@ async function waitForServer() {
 
 try {
   await waitForServer();
-  for (const path of ['/', '/admin.html', '/manifest.webmanifest', '/sw.js', '/logo.svg', '/logo.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-192.png', '/icon-maskable-512.png', '/.well-known/assetlinks.json', '/scripts/customer-disposition-v2.js', '/scripts/admin-disposition.js', '/scripts/admin-staff.js', '/scripts/admin-finance.js', '/scripts/admin-ui.js', '/scripts/admin-barcode.js']) {
+  for (const path of ['/', '/admin.html', '/manifest.webmanifest', '/sw.js', '/logo.svg', '/logo.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-192.png', '/icon-maskable-512.png', '/.well-known/assetlinks.json', '/scripts/customer-disposition-v2.js', '/scripts/admin-disposition.js', '/scripts/admin-staff.js', '/scripts/admin-finance.js', '/scripts/admin-ui.js', '/scripts/admin-barcode.js', '/scripts/vendor/zxing-0.23.0.min.js']) {
     const response = await fetch(baseUrl + path);
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
   }
@@ -99,9 +99,6 @@ try {
   if (adminUi.includes('co-admin-back') || adminUi.includes('← Geri') || adminUi.includes('history.back()')) throw new Error('Admin dashboard must not display a redundant back button');
   if (!admin.includes('Müşteri adı veya telefon') || !admin.includes('Seçili müşteri:') || admin.includes('Müşteri hesap kimliği (UUID)')) throw new Error('Star membership customer search is missing');
   if (!admin.includes('Bugün') || !admin.includes('Son 7 gün') || !admin.includes('Bu ay') || !admin.includes('Tüm yöntemler')) throw new Error('Finance quick date filters or concise payment method label are missing');
-  if (!adminBarcode.includes("camera.textContent='Kamerayı kapat'") || !adminBarcode.includes("camera.textContent='Kamerayı aç'") || !adminBarcode.includes('note.hidden=true')) throw new Error('Single camera toggle or hidden product-mapping note is missing');
-  if (!adminBarcode.includes("facingMode:{exact:'environment'}") || !adminBarcode.includes('openRearCamera') || !adminBarcode.includes('Ön kamera otomatik olarak kullanılmadı')) throw new Error('Barcode scanner must require the rear camera and never silently fall back to the front camera');
-  if (!adminBarcode.includes("camera.setAttribute('aria-pressed','true');camera.disabled=false") || !adminBarcode.includes("camera.setAttribute('aria-pressed','false');camera.disabled=false")) throw new Error('Barcode camera toggle must be re-enabled after start and stop');
   if (!admin.includes('Marka ve uygulama yönetimi')) throw new Error('Branding administration module is missing');
   if (/src=["']\/scripts\//.test(admin) || !/src=["']\.\/scripts\/admin-disposition\.js(?:\?[^"']*)?["']/.test(admin) || !admin.includes('href="./">Müşteri uygulamasına dön')) throw new Error('Admin assets or customer-home link are not compatible with a GitHub Pages subpath');
   if (!admin.includes("window.addEventListener('load',()=>run(check))")) {
@@ -325,7 +322,6 @@ try {
   const androidDeepLinks = await readFile('scripts/configure-android-deeplinks.mjs', 'utf8');
   const androidCameraPermission = await readFile('scripts/configure-android-camera-permission.mjs', 'utf8');
   const iosConfiguration = await readFile('scripts/configure-ios.mjs', 'utf8');
-  const barcodeScanner = await readFile('scripts/admin-barcode.js', 'utf8');
   const adminHtml = await readFile('admin.html', 'utf8');
   if (!index.includes("cadiroutlet://auth/callback") ||
       !index.includes("window.cadirSupabase=db") ||
@@ -363,16 +359,21 @@ try {
     throw new Error('Shipment weighing must preserve entered approved net weight and count request difference only once');
   }
   if (!iosConfiguration.includes('NSCameraUsageDescription') ||
-      !iosConfiguration.includes('gönderi barkodlarını ve QR kodlarını okutmak için kamerayı kullanır') ||
-      !barcodeScanner.includes("html5Scanner.start({facingMode:'environment'}") ||
-      !barcodeScanner.includes("formatsToSupport:supportedFormats") ||
-      barcodeScanner.includes("qrbox:{width:250,height:180}")) {
-    throw new Error('Shared full-frame barcode scanner configuration is incomplete');
+      !iosConfiguration.includes('gönderi barkodlarını ve QR kodlarını okutmak için kamerayı kullanır')) {
+    throw new Error('iOS camera permission configuration is missing');
   }
-  if (!barcodeScanner.includes('media.getUserMedia') ||
-      !barcodeScanner.includes('NotAllowedError') ||
-      !barcodeScanner.includes('Android Ayarlar > Uygulamalar > Çadır Outlet > İzinler')) {
-    throw new Error('Android barcode scanner camera access or permission-denial guidance is missing');
+  const decoderAsset = './scripts/vendor/zxing-0.23.0.min.js';
+  const scannerAsset = './scripts/admin-barcode.js?v=20261212b';
+  const decoderPosition = adminHtml.indexOf(decoderAsset);
+  if (decoderPosition < 0 || adminHtml.indexOf(scannerAsset) <= decoderPosition ||
+      !serviceWorker.includes(decoderAsset) || !serviceWorker.includes(scannerAsset)) {
+    throw new Error('The local barcode decoder must load before the scanner and be cached by the PWA');
+  }
+  if (!adminBarcode.includes("facingMode: { exact: 'environment' }") ||
+      !adminBarcode.includes('media.getUserMedia') ||
+      !adminBarcode.includes('NotAllowedError') ||
+      !adminBarcode.includes('Android Ayarlar > Uygulamalar > Çadır Outlet > İzinler')) {
+    throw new Error('Rear camera access or permission-denial guidance is missing');
   }
 
   const packageJson = JSON.parse(await readFile('package.json', 'utf8'));
