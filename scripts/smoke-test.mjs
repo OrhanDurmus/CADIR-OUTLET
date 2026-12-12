@@ -357,8 +357,9 @@ try {
   }
   if (!iosConfiguration.includes('NSCameraUsageDescription') ||
       !iosConfiguration.includes('gönderi barkodlarını ve QR kodlarını okutmak için kamerayı kullanır') ||
-      !barcodeScanner.includes("!/iPhone|iPad|iPod/.test(navigator.userAgent)") ||
-      !barcodeScanner.includes("html5Scanner.start({facingMode:'environment'}")) {
+      !barcodeScanner.includes("html5Scanner.start({facingMode:'environment'}") ||
+      !barcodeScanner.includes("formatsToSupport:supportedFormats") ||
+      barcodeScanner.includes("qrbox:{width:250,height:180}") {
     throw new Error('iOS camera privacy declaration or rear-camera barcode fallback is incomplete');
   }
   if (!barcodeScanner.includes('media.getUserMedia') ||
