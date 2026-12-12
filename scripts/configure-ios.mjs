@@ -8,6 +8,18 @@ const iconPath = resolve(root, 'ios/App/App/Assets.xcassets/AppIcon.appiconset/A
 
 let plist = await readFile(plistPath, 'utf8');
 
+if (!plist.includes('<key>NSCameraUsageDescription</key>')) {
+  const cameraUsage = `\t<key>NSCameraUsageDescription</key>
+\t<string>Çadır Outlet, yönetim panelinde gönderi barkodlarını ve QR kodlarını okutmak için kamerayı kullanır.</string>
+`;
+  const closing = plist.lastIndexOf('</dict>');
+  if (closing < 0) throw new Error('Info.plist root dictionary is missing');
+  plist = plist.slice(0, closing) + cameraUsage + plist.slice(closing);
+  console.log('Added iOS camera usage description to Info.plist');
+} else {
+  console.log('iOS camera usage description is already configured');
+}
+
 if (!plist.includes('CFBundleURLTypes')) {
   const urlTypes = `\t<key>CFBundleURLTypes</key>
 \t<array>
@@ -32,6 +44,8 @@ if (!plist.includes('CFBundleURLTypes')) {
 } else {
   console.log('Info.plist already contains CFBundleURLTypes, skipping');
 }
+
+await writeFile(plistPath, plist);
 
 await sharp(resolve(root, 'logo.png'))
   .resize(1024, 1024, { fit: 'cover' })
