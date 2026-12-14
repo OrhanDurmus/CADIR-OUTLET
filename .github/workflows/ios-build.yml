@@ -33,7 +33,12 @@ jobs:
       - name: Run web smoke tests
         run: npm test
       - name: Prepare app assets
-        run: npm run ios:prepare
+        run: |
+          if [ "$GITHUB_REF_NAME" = qa/mobile-release-readiness ]; then
+            export CADIR_SUPABASE_URL=https://cadir-release.invalid
+            export CADIR_SUPABASE_PUBLISHABLE_KEY=sb_publishable_release_fixture
+          fi
+          npm run ios:prepare
       - name: Generate iOS project
         run: npx cap add ios
       - name: Configure iOS deep link and icon
@@ -71,6 +76,25 @@ jobs:
           name: cadir-outlet-ios-simulator
           path: cadir-outlet-ios-simulator.zip
           if-no-files-found: error
+      - name: Launch on an iPhone simulator
+        if: github.ref_name == 'qa/mobile-release-readiness'
+        timeout-minutes: 8
+        run: |
+          simulator=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime in reversed(list(devices.values())) for d in runtime if d["name"].startswith("iPhone")))
+          ')
+          xcrun simctl boot "$simulator"
+          xcrun simctl bootstatus "$simulator" -b
+          xcrun simctl install "$simulator" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$simulator" com.cadiroutlet.app
+      - name: Verify WebKit offline and camera regressions
+        if: github.ref_name == 'qa/mobile-release-readiness'
+        timeout-minutes: 8
+        run: |
+          npx playwright install webkit
+          npm run test:barcode -- webkit
 
   ios-device:
     # Requires Apple Developer account secrets. Run manually via workflow_dispatch

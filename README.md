@@ -6,19 +6,29 @@ Statik PWA müşteri uygulaması ve yönetim paneli. Veriler Supabase üzerinden
 
 - `index.html`: müşteri uygulaması
 - `admin.html`: MFA korumalı yönetim paneli
-- `scripts/customer-disposition.js`, `scripts/admin-disposition.js` ve `scripts/admin-staff.js`: Müşteri iade tercihleri, yönetici kuyruğu ve personel erişim yönetimi
+- `scripts/customer-disposition-v2.js`, `scripts/admin-disposition.js` ve `scripts/admin-staff.js`: Müşteri iade tercihleri, yönetici kuyruğu ve personel erişim yönetimi
 - `manifest.webmanifest`: PWA manifest
 - `sw.js`: çevrimdışı önbellek
 - `logo.png`: uygulama logosu
 
-## Çalıştırma
+## Kurulum ve test
+
+Node.js 24, npm ve Python 3 gerekir. Uygulama dosyaları `www/` altında hazırlanır.
 
 ```bash
-python3 -m http.server 4173
+npm ci
+npm test
+npx playwright install chromium webkit
+npm run test:barcode
+npm run test:release
+npm start
 ```
 
-- Müşteri: `http://127.0.0.1:4173/`
-- Yönetim: `http://127.0.0.1:4173/admin.html`
+- Müşteri uygulaması `http://127.0.0.1:4173/`
+- Yönetim paneli `http://127.0.0.1:4173/admin.html`
+- Yalnızca statik derleme için `npm run web:prepare` kullanın. Web sunucusunun kökü `www/` olmalıdır.
+- Varsayılan yapı mevcut Supabase projesine bağlanır. İzole staging için derlemeden önce `.env.example` içindeki iki değişkeni shell üzerinden dışa aktarın. Yapıya yalnızca Supabase publishable anahtarı girer.
+- [Mobil derleme, mağaza teslimatı ve geri dönüş](docs/mobil-yayin-ve-devir.md)
 
 ## Yönetimden doldurulacak bilgiler
 
@@ -61,7 +71,7 @@ Uygulama aşağıdaki tabloları/RPC işlevlerini bekler:
 - `submit_photo_shipment` RPC
 - `admin_photo_storage_usage` RPC
 
-Tablo, RPC, Storage bucket ve RLS tanımları bu statik depo içinde bulunmuyorsa üretim ortamında ayrı migration dosyalarıyla sürümlendirilmelidir.
+Mevcut migration dizini boş bir projeyi tek başına kuramaz. Baseline envanteri ve staging politikaları geçmişteki tüm migration’ların yerini tutmaz. Aşağıdaki dosya referansları, mevcut veritabanının özellik geçmişini açıklar. Staging ve devir için doğrulanmış tam şema yedeğiyle başlayın.
 
 ### Onaylanmayan ürün tercihi kurulumu
 
@@ -73,13 +83,13 @@ Tablo, RPC, Storage bucket ve RLS tanımları bu statik depo içinde bulunmuyors
 
 Personel yetkilerini etkinleştirmek için, `20261206090000_shipment_rejected_dispositions.sql` migration'ından sonra sırasıyla `supabase/migrations/20261206102000_business_staff_permissions.sql` ve `supabase/migrations/20261206105000_staff_usernames_and_passwords.sql` dosyalarını Supabase SQL Editor'de çalıştırın. Ardından Supabase CLI ile projeyi bağlayıp `supabase functions deploy admin-create-staff` komutuyla `supabase/functions/admin-create-staff/index.ts` Edge Function'ını dağıtın. Function, Supabase'in `SUPABASE_URL`, `SUPABASE_ANON_KEY` ve `SUPABASE_SERVICE_ROLE_KEY` sunucu ortam değişkenlerini kullanır; service-role anahtarını tarayıcıya eklemeyin.
 
-Tam yetkili yönetici, **Personel ve yetkiler** bölümünden kullanıcı adı, ilk şifre ve bölüm yetkilerini belirleyerek personel hesabı oluşturabilir; personelin ayrıca Supabase panelinde hesap açması gerekmez. Personel yönetim paneline kullanıcı adı ve şifresiyle giriş yapar. Mevcut personel e-posta girişini kullanmaya devam edebilir. Yetkili yönetici listeden yetki düzenleyebilir, isteğe bağlı olarak şifre yenileyebilir veya hesabı kaldırabilir. Personel girişi MFA gerektirmez; tam yetkili yönetici işlemleri MFA/AAL2 ile korunur. Şifreler veritabanında tutulmaz; Supabase Auth tarafından yönetilir.
+Tam yetkili yönetici, **Personel ve yetkiler** bölümünden kullanıcı adı, ilk şifre ve bölüm yetkilerini belirleyerek personel hesabı oluşturabilir; personelin ayrıca Supabase panelinde hesap açması gerekmez. Personel yönetim paneline kullanıcı adı ve şifresiyle giriş yapar. Mevcut personel e-posta girişini kullanmaya devam edebilir. Yetkili yönetici listeden yetki düzenleyebilir, isteğe bağlı olarak şifre yenileyebilir veya hesabı kaldırabilir. Güncel politikalar personel bölüm işlemlerini ve yönetici erişimini MFA/AAL2 ile korur. Şifreler veritabanında tutulmaz; Supabase Auth tarafından yönetilir.
 
 Yetkiler raporlar, gönderiler/dekontlar, müşteri görüntüleme, yıldızlı üyelikler, kategori/fiyat, ödeme yöntemleri, kampanya/gönderim ayarları ve marka/içerik bölümlerini kapsar. Yetkiler hem paneldeki modülleri hem de veritabanı RLS erişimini sınırlar. Personel yönetimi yalnızca tam yetkili yöneticilere açıktır.
 
 Personelin müşteri profillerindeki telefon ve diğer kişisel alanları görmesini engelleyip yalnızca ad-soyad bilgisini açmak için `supabase/migrations/20261206110000_staff_customer_name_only.sql` dosyasını önceki personel migration'larından sonra çalıştırın. Bu migration, profil tablosunu personel erişimine kapatır ve yetkili personele yalnızca ad-soyad döndüren kısıtlı bir RPC sağlar. Tam yetkili yöneticiler mevcut müşteri bilgilerini görmeye devam eder.
 
-Personel girişinde MFA'yı devre dışı bırakıp yönetici MFA'sını korumak için `supabase/migrations/20261206112000_staff_without_mfa.sql` dosyasını çalıştırın. Bu ayar personel bölüm yetkilerini değiştirmez; tam yetkili yönetici işlemleri MFA/AAL2 gerektirmeye devam eder.
+Personel MFA politikasının güncel kaynakları `20261209222000_enforce_aal2_for_all_staff_permissions.sql` ve `20261209230000_business_staff_select_requires_aal2.sql` dosyalarıdır.
 
 Gönderi yetkili personelin tamamlanan/reddedilen gönderileri ve ödeme/doküman araçlarını görmemesi, yalnızca "Tartıldı" aşamasına kadar ilerleyebilmesi için `supabase/migrations/20261206113000_staff_shipment_controls.sql` ve ardından `supabase/migrations/20261206114000_hide_terminal_shipments_from_staff.sql` dosyalarını uygulayın. Son migration, tamamlanan/reddedilen ve iptal gönderilerini RLS ile personel API sorgularından da gizler. Yönetici ekranında gönderi kartlarının kayıt kimlikleri altında müşteri adı ve telefon görünür; personel ekranında yalnızca ad-soyad gösterilir.
 

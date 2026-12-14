@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createReadStream } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, resolve, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const endpoint = 'https://cadir-release.invalid';
+const prepare = spawnSync(process.execPath, ['scripts/prepare-android.mjs'], {
+  env: {
+    ...process.env,
+    CADIR_SUPABASE_URL: endpoint,
+    CADIR_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_release_fixture'
+  },
+  stdio: 'inherit'
+});
+assert.equal(prepare.status, 0);
+
+const root = resolve('www');
+const contentType = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const server = createServer((request, response) => {
+  const url = new URL(request.url, 'http://localhost');
+  const path = resolve(root, '.' + (url.pathname === '/' ? '/index.html' : url.pathname));
+  if (!path.startsWith(root + sep)) return response.writeHead(404).end();
+  const stream = createReadStream(path);
+  stream.on('error', () => response.writeHead(404).end());
+  stream.on('open', () => {
+    response.writeHead(200, { 'Content-Type': contentType[extname(path)] || 'text/plain' });
+    stream.pipe(response);
+  });
+});
+await new Promise((resolve, reject) => {
+  server.once('error', reject);
+  server.listen(0, '127.0.0.1', resolve);
+});
+const origin = 'http://127.0.0.1:' + server.address().port;
+let browser;
+try {
+  browser = await chromium.launch({ executablePath: process.env.CADIR_CHROMIUM_PATH });
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const fixtures = {
+    business_settings: [{ minimum_kg: 10, maximum_kg: null, accepting_shipments: true }],
+    payment_methods: [{ code: 'fixture', label: 'Test', enabled: true }],
+    clothing_categories: [{ code: 'fixture', label: 'Test', enabled: true, unit_price: 12 }],
+    app_content: [{ maintenance_mode: false }]
+  };
+  let available = false;
+  const contacted = new Set();
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin) return route.continue();
+    contacted.add(url.origin);
+    if (url.origin !== endpoint || !available) return route.abort();
+    const table = url.pathname.split('/').at(-1);
+    return route.fulfill({ status: 200, json: fixtures[table] ?? [] });
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(origin);
+  assert.equal(await page.evaluate(() => refreshSettings()), false);
+  assert.equal(await page.evaluate(() => settingsReady), false);
+  available = true;
+  assert.equal(await page.evaluate(() => refreshSettings()), true);
+  assert.equal(await page.evaluate(() => settingsReady), true);
+  assert.deepEqual([...contacted], [endpoint]);
+  console.log('Staging configuration and unavailable API recovery passed');
+
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    for (const path of ['/', '/admin.html']) {
+      await page.goto(origin + path);
+      await page.locator('h1').first().waitFor({ state: 'attached' });
+      assert.ok(await page.evaluate(() =>
+        document.documentElement.scrollWidth <= window.innerWidth + 1), path + ' at ' + width);
+    }
+    console.log('Customer and admin layout fit', width, height);
+  }
+  await page.goto(origin);
+  const race = await page.evaluate(async () => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    db.from = table => {
+      const query = {
+        select: () => query,
+        eq: () => query,
+        order: () => query,
+        maybeSingle: () => query,
+        then: resolve => (table === 'profiles' ? gate : Promise.resolve({ data: [] })).then(resolve)
+      };
+      return query;
+    };
+    account = { id: 'fixture-a' };
+    const inFlight = loadAccountData();
+    clearAccountData();
+    account = { id: 'fixture-b' };
+    release({ data: { full_name: 'Fixture A' } });
+    await inFlight;
+    return { profile, orders, callbackHistory, suspensionHistory };
+  });
+  assert.deepEqual(race, { profile: null, orders: [], callbackHistory: [], suspensionHistory: [] });
+  console.log('Delayed prior-account response is discarded');
+
+  const retry = await page.evaluate(async () => {
+    account = { id: 'fixture-customer' };
+    categoryOptions = [{ code: 'fixture', label: 'Test' }];
+    weights = [12];
+    minimumKg = 10;
+    maximumKg = null;
+    accepting = settingsReady = true;
+    paymentOptions = [{ code: 'fixture' }];
+    method = 'fixture';
+    appContent = { terms_text: 'Test ortamı satış koşulları' };
+    acceptedTerms = appContent.terms_text;
+    garmentEntry('fixture').photos.push({ id: crypto.randomUUID(), blob: new Blob(['sample']) });
+    const address = document.createElement('input');
+    address.id = 'shippingAddress';
+    address.value = 'fixture-address';
+    document.body.append(address);
+    window.alert = () => {};
+    const requests = [];
+    let uploads = 0;
+    db.storage.from = () => ({
+      upload: async () => { uploads++; return { error: null }; }
+    });
+    db.rpc = async (name, params) => {
+      if (name === 'customer_shipment_operations') return { data: [] };
+      requests.push(params.p_request);
+      return requests.length === 1 ? { error: new Error('Fixture connection interruption') } : { data: 'ok' };
+    };
+    await Promise.all([submitOrder(), submitOrder()]);
+    const initialCalls = requests.length;
+    await submitOrder();
+    return { uploads, initialCalls, requests };
+  });
+  assert.equal(retry.initialCalls, 1);
+  assert.equal(retry.uploads, 1);
+  assert.equal(retry.requests.length, 2);
+  assert.equal(retry.requests[0], retry.requests[1]);
+  console.log('Repeated click and interrupted shipment retry reuse one upload and request ID');
+  assert.deepEqual(errors, []);
+} finally {
+  await browser?.close();
+  await new Promise(resolve => server.close(resolve));
+}
