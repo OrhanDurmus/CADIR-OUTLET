@@ -84,7 +84,7 @@ jobs:
           fi
           sdkmanager "emulator" "system-images;android-36;google_apis;x86_64"
           echo no | avdmanager create avd -n cadir-qa -k "system-images;android-36;google_apis;x86_64"
-          emulator -avd cadir-qa -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > emulator.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd cadir-qa -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > emulator.log 2>&1 &
           timeout 180 bash -c 'adb wait-for-device && until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' || {
             tail -80 emulator.log
             exit 1
