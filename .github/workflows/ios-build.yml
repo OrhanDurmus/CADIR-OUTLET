@@ -4,17 +4,23 @@ on:
   push:
     branches:
       - main
+      - qa/mobile-release-readiness
   pull_request:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      sign_device_build:
+        description: Archive and sign an App Store build
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   ios-simulator:
-    runs-on: macos-latest
+    runs-on: macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,7 +29,7 @@ jobs:
         with:
           node-version: 24
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Run web smoke tests
         run: npm test
       - name: Prepare app assets
@@ -43,6 +49,18 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
+      - name: Verify release device compilation without signing
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+          xcodebuild -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+          test -f build/Build/Products/Release-iphoneos/App.app/PrivacyInfo.xcprivacy
       - name: Package simulator app
         run: |
           cd build/Build/Products/Debug-iphonesimulator
@@ -61,11 +79,11 @@ jobs:
     # Required repository secrets:
     #   IOS_DIST_CERT_P12_BASE64   - base64-encoded .p12 (distribution certificate + private key)
     #   P12_PASSWORD               - password for the .p12 file
-    #   IOS_PROVISIONING_PROFILE   - base64-encoded .mobileprovision (App Store or Ad Hoc)
+    #   IOS_PROVISIONING_PROFILE   - base64-encoded App Store .mobileprovision
     #   APPLE_TEAM_ID              - 10-character Apple Developer Team ID
     #   PROVISIONING_PROFILE_NAME  - name of the provisioning profile (optional, for exportOptions)
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    if: github.event_name == 'workflow_dispatch' && inputs.sign_device_build
+    runs-on: macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -74,7 +92,7 @@ jobs:
         with:
           node-version: 24
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Prepare app assets
         run: npm run ios:prepare
       - name: Generate iOS project
@@ -136,7 +154,7 @@ jobs:
           <plist version="1.0">
           <dict>
             <key>method</key>
-            <string>app-store</string>
+            <string>app-store-connect</string>
             <key>teamID</key>
             <string>$TEAM_ID</string>
             <key>signingStyle</key>

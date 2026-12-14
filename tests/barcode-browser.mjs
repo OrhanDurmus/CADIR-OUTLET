@@ -19,16 +19,19 @@ ${scannerTags.join('')}
 
 const subpath = 'http://127.0.0.1/CADIR-OUTLET/';
 const assetPaths = new Set([...serviceWorker.matchAll(/'(\.\/[^']*)'/g)].map(match => match[1]));
-const responses = new Map();
+const responses = new Map([['/CADIR-OUTLET/sw.js', { type: 'text/javascript', body: serviceWorker }]]);
 for (const asset of assetPaths) {
   const url = new URL(asset, subpath);
   const isPage = ['./', './admin.html'].includes(asset);
   const type = isPage ? 'text/html' : asset.includes('.js') ? 'text/javascript' : 'application/octet-stream';
-  const body = isPage ? fixture : await readFile(new URL('../' + asset.split('?')[0], import.meta.url));
+  const path = asset.split('?')[0];
+  const body = isPage ? fixture : await readFile(new URL('../www/' + path, import.meta.url));
   responses.set(url.pathname + url.search, { type, body });
 }
 const server = createServer((request, response) => {
-  const asset = responses.get(request.url);
+  const url = new URL(request.url, subpath);
+  const asset = responses.get(request.url) ||
+    (url.pathname === '/CADIR-OUTLET/' ? responses.get(url.pathname) : null);
   if (asset) response.writeHead(200, { 'content-type': asset.type + '; charset=utf-8' }).end(asset.body);
   else response.writeHead(404).end();
 });
@@ -137,10 +140,10 @@ async function verifyAdminIntegration(browser, engine) {
     page.on('pageerror', error => errors.push(error.message));
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
-      if (url.origin === origin) return route.continue();
-      if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.endsWith('/supabase.js')) {
+      if (url.origin === origin && url.pathname.endsWith('/scripts/vendor/supabase.js')) {
         return route.fulfill({ contentType: 'text/javascript', body: '' });
       }
+      if (url.origin === origin) return route.continue();
       external.push(url.origin);
       return route.abort();
     });
@@ -247,6 +250,11 @@ async function run(engine) {
         await navigator.serviceWorker.ready;
       });
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+      const recoveryUrl = origin + '/CADIR-OUTLET/?code=synthetic-recovery-code';
+      await page.goto(recoveryUrl);
+      assert.equal(await page.evaluate(async () =>
+        (await caches.match(location.href)) === undefined), true);
+      console.log(engine, 'recovery query is not stored in Cache Storage');
       await offline.setOffline(true);
       await page.reload();
       assert.equal(await page.evaluate(() => typeof window.ZXing?.MultiFormatReader), 'function');

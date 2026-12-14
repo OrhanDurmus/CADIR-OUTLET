@@ -10,7 +10,7 @@ let plist = await readFile(plistPath, 'utf8');
 
 if (!plist.includes('<key>NSCameraUsageDescription</key>')) {
   const cameraUsage = `\t<key>NSCameraUsageDescription</key>
-\t<string>Çadır Outlet, yönetim panelinde gönderi barkodlarını ve QR kodlarını okutmak için kamerayı kullanır.</string>
+\t<string>Çadır Outlet, gönderilecek kıyafetlerin fotoğraflarını çekmek ve yönetim panelinde gönderi barkodlarını ve QR kodlarını okutmak için kamerayı kullanır.</string>
 `;
   const closing = plist.lastIndexOf('</dict>');
   if (closing < 0) throw new Error('Info.plist root dictionary is missing');
@@ -18,6 +18,13 @@ if (!plist.includes('<key>NSCameraUsageDescription</key>')) {
   console.log('Added iOS camera usage description to Info.plist');
 } else {
   console.log('iOS camera usage description is already configured');
+}
+
+if (!plist.includes('<key>NSPhotoLibraryUsageDescription</key>')) {
+  plist = plist.replace(/<\/dict>\s*<\/plist>$/, `\t<key>NSPhotoLibraryUsageDescription</key>
+\t<string>Çadır Outlet, kıyafet fotoğrafları ve bildirim ekleri için sizin seçtiğiniz fotoğrafları yükler.</string>
+</dict>
+</plist>`);
 }
 
 if (!plist.includes('CFBundleURLTypes')) {
@@ -64,7 +71,7 @@ const buildable = `            <BuildableReference
                BlueprintIdentifier = "${appTargetId}"
                BuildableName = "App.app"
                BlueprintName = "App"
-               ReferencedContainer = "container:App.xcodeproj">;
+               ReferencedContainer = "container:App.xcodeproj">
             </BuildableReference>`;
 const scheme = `<?xml version="1.0" encoding="UTF-8"?>
 <Scheme
@@ -148,3 +155,40 @@ ${buildable}
 `;
 await writeFile(resolve(schemeDir, 'App.xcscheme'), scheme);
 console.log('Created shared App.xcscheme for xcodebuild');
+
+const launchArtwork = await sharp(resolve(root, 'icon-maskable-512.png'))
+  .resize(460, 460)
+  .flatten({ background: '#101010' })
+  .extend({ top: 1136, bottom: 1136, left: 1136, right: 1136, background: '#101010' })
+  .png()
+  .toBuffer();
+const launchDir = resolve(root, 'ios/App/App/Assets.xcassets/Splash.imageset');
+const launchCatalog = JSON.parse(await readFile(resolve(launchDir, 'Contents.json'), 'utf8'));
+await Promise.all(launchCatalog.images.map(({ filename }) => writeFile(resolve(launchDir, filename), launchArtwork)));
+
+await writeFile(resolve(root, 'ios/App/App/PrivacyInfo.xcprivacy'), `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSPrivacyTracking</key><false/>
+  <key>NSPrivacyTrackingDomains</key><array/>
+  <key>NSPrivacyAccessedAPITypes</key><array/>
+</dict>
+</plist>
+`);
+
+const projectPath = resolve(root, 'ios/App/App.xcodeproj/project.pbxproj');
+let project = await readFile(projectPath, 'utf8');
+if (!project.includes('PrivacyInfo.xcprivacy')) {
+  const resourceId = '878FAD7803A44B3EA04BD3C1';
+  const fileId = 'D722B363985A4A66A9F76142';
+  const insert = (anchor, entry) => {
+    if (!project.includes(anchor)) throw new Error('Capacitor iOS project structure changed: ' + anchor);
+    project = project.replace(anchor, anchor + entry);
+  };
+  insert('/* Begin PBXBuildFile section */', `\n\t\t${resourceId} /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ${fileId}; };`);
+  insert('/* Begin PBXFileReference section */', `\n\t\t${fileId} /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };`);
+  insert('504EC3071FED79650016851F /* AppDelegate.swift */,', `\n\t\t\t\t${fileId} /* PrivacyInfo.xcprivacy */,`);
+  insert('504EC30F1FED79650016851F /* Assets.xcassets in Resources */,', `\n\t\t\t\t${resourceId} /* PrivacyInfo.xcprivacy in Resources */,`);
+  await writeFile(projectPath, project);
+}

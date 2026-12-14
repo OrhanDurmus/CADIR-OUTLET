@@ -16,7 +16,7 @@ if (manifest.includes('android:scheme="cadiroutlet"')) {
     '                <data android:scheme="cadiroutlet" android:host="auth" android:path="/callback" />',
     '            </intent-filter>'
   ].join('\n');
-  manifest = manifest.replace(match[0], match[0].replace('</activity>', filter + '\n        </activity>'));
+  manifest = manifest.replace(match[0], match[0].replace(/^[ \t]*<\/activity>/m, filter + '\n        </activity>'));
   await writeFile(manifestPath, manifest);
   console.log('Configured cadiroutlet://auth/callback Android intent filter');
 }
