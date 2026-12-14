@@ -188,6 +188,17 @@ async function until(predicate, label) {
   assert.fail(label);
 }
 
+function assertNotificationOnly(messages) {
+  for (const payload of messages) {
+    assert.ok(payload && typeof payload === 'object');
+    assert.ok(Object.keys(payload).every(key => key === 'id'), 'No database row fields in a broadcast');
+    if (payload.id !== undefined) {
+      assert.match(payload.id, /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i,
+        'Realtime adds its own message ID');
+    }
+  }
+}
+
 await check('Private Realtime notifications respect AAL, refresh current finance data and survive reconnect', async () => {
   const received = [];
   const unauthorized = [];
@@ -204,7 +215,7 @@ await check('Private Realtime notifications respect AAL, refresh current finance
     entry_type: 'expense', description: 'Realtime synthetic expense', total_amount: 8
   }).select('id').single(), 'Send first finance notification');
   await until(() => received.length === 1, 'First broadcast was not delivered');
-  assert.deepEqual(received, [{}]);
+  assertNotificationOnly(received);
   assert.deepEqual(unauthorized, []);
 
   await high.api.removeChannel(connections[2][1].channel);
@@ -216,7 +227,7 @@ await check('Private Realtime notifications respect AAL, refresh current finance
     .single(), 'Refresh authoritative data after reconnect').paid_amount, 3);
   ok(await high.api.from('business_finance_entries').update({ paid_amount: 6 }).eq('id', finance.id), 'Update after reconnect');
   await until(() => received.length === 2, 'Post-reconnect broadcast was not delivered');
-  assert.deepEqual(received, [{}, {}]);
+  assertNotificationOnly(received);
   assert.deepEqual(unauthorized, []);
   await high.api.removeChannel(rejoined.channel);
 });
