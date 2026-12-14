@@ -6,7 +6,10 @@ on:
     paths:
       - 'supabase/**'
       - 'tests/supabase-*.mjs'
+      - 'tests/release-browser.mjs'
       - 'index.html'
+      - 'scripts/admin-finance.js'
+      - 'scripts/smoke-test.mjs'
       - 'admin.html'
       - '.github/workflows/supabase-integration.yml'
   workflow_dispatch:

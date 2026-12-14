@@ -138,6 +138,43 @@ try {
   assert.equal(retry.requests.length, 2);
   assert.equal(retry.requests[0], retry.requests[1]);
   console.log('Repeated click and interrupted shipment retry reuse one upload and request ID');
+  const financeFixture = origin + '/finance-fixture.html';
+  await page.route(financeFixture, route => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><main id="finance"></main>
+<script>
+const db = {
+  from: () => ({ select: () => ({ order: async () => ({ data: [] }) }) }),
+  rpc: async () => ({ data: [] })
+};
+function status() {}
+</script><script src="/scripts/admin-finance.js"></script>`
+  }));
+  await page.goto(financeFixture);
+  const financeRetry = await page.evaluate(async () => {
+    const form = document.querySelector('#finance form');
+    if (!form) throw new Error('Finance form did not mount');
+    form.querySelector('input').value = 'Synthetic finance entry';
+    const writes = [];
+    db.from = () => ({
+      select: () => ({ order: async () => ({ data: [] }) }),
+      upsert: async (entry, options) => {
+        writes.push({ id: entry.id, options });
+        return writes.length === 1 ? { error: new Error('Synthetic lost response') } : { error: null };
+      }
+    });
+    db.rpc = async () => ({ data: [] });
+    await Promise.all([form.onsubmit(new Event('submit')), form.onsubmit(new Event('submit'))]);
+    const initialCalls = writes.length;
+    await form.onsubmit(new Event('submit'));
+    return { initialCalls, writes, formStillMounted: form.isConnected };
+  });
+  assert.equal(financeRetry.initialCalls, 1);
+  assert.equal(financeRetry.writes.length, 2);
+  assert.equal(financeRetry.formStillMounted, true);
+  assert.equal(financeRetry.writes[0].id, financeRetry.writes[1].id);
+  assert.deepEqual(financeRetry.writes[1].options, { onConflict: 'id', ignoreDuplicates: true });
+  console.log('Finance form keeps one request ID across double submission and network retry');
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();

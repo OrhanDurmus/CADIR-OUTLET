@@ -18,11 +18,11 @@ Docker Engine, Node.js 24 ve Python 3 ile yeni bir yerel checkout’ta çalışt
 ```bash
 python3 supabase/verification/verify-history.py
 npx --yes supabase@2.122.1 db start
-npx --yes supabase@2.122.1 db reset --local --no-seed
+npx --yes supabase@2.122.1 db reset --local --no-seed --version 20261214112826
 python3 supabase/verification/verify.py supabase_db_cadir-migration-check --assert-empty
 ```
 
-Doğrulayıcı Docker Unix soketini kullanır. Şema karşılaştırması farklı bir sonuç bulursa hatayla çıkar. Beklenen değerler PostgreSQL katalog sorgusunun salt okunur sonucundan hesaplanır. Tablo ve sütun tanımları, kısıtlar, diziler, indeksler, fonksiyon gövde ve ayarları, tetikleyiciler, RLS, tablo ve sütun izinleri, fonksiyon çalıştırma izinleri, Storage politikaları ve bucket yapılandırması karşılaştırılır. Boşluk kontrolü uygulama tabloları, Auth kullanıcıları ve Storage nesnelerini de denetler.
+Doğrulayıcı Docker Unix soketini kullanır. Şema karşılaştırması farklı bir sonuç bulursa hatayla çıkar. Beklenen değerler PostgreSQL katalog sorgusunun salt okunur sonucundan hesaplanır. Tablo ve sütun tanımları, kısıtlar, diziler, indeksler, fonksiyon gövde ve ayarları, tetikleyiciler, RLS, tablo ve sütun izinleri, fonksiyon çalıştırma izinleri, Storage politikaları ve bucket yapılandırması karşılaştırılır. Boşluk kontrolü uygulama tabloları, Auth kullanıcıları ve Storage nesnelerini de denetler. Bu karşılaştırma yakalanmış Production şema sürümüne kadar çalışır. Sonraki QA migration’larını uçtan uca doğrulayan ayrı [entegrasyon iş akışı](../.github/workflows/supabase-integration.yml) bulunur.
 
 Kurulum Auth kullanıcılarını, iş verilerini, Storage dosyalarını, Edge Function sırlarını, e-posta ayarlarını veya zamanlanmış işleri taşımaz. Platforma ait Auth ve Storage temel şemasını Supabase’in kendi imajı hazırlar. Uygulamayı uçtan uca denemek için yerel projeye yalnızca sentetik hesaplar ve test ayarları ekleyin. Gelecekteki migration’ları `supabase migration new` ile aktif dizine ekleyin ve katalog farklarını doğrulayın.
 

@@ -196,6 +196,17 @@ await check('AAL2 receipt upload and concurrent payment retries leave one paymen
   }
 });
 
+await check('Retries of one finance entry preserve a single payment record', async () => {
+  const id = randomUUID();
+  const entry = { id, entry_type: 'expense', description: 'Synthetic concurrent entry',
+    total_amount: 18, paid_amount: 9 };
+  const writes = await Promise.all(Array.from({ length: 8 }, () => adminAal2
+    .from('business_finance_entries').upsert(entry, { onConflict: 'id', ignoreDuplicates: true })));
+  for (const result of writes) ok(result, 'Idempotent finance write');
+  const rows = ok(await adminAal2.from('business_finance_entries').select('paid_amount').eq('id', id), 'Finance result');
+  assert.deepEqual(rows, [{ paid_amount: 9 }]);
+});
+
 await check('Account deletion preserves protected shipment history and blocks unprocessed owned files', async () => {
   assert.ok((await owner.api.rpc('delete_own_account')).error, 'Historical address/shipment must be preserved');
   assert.equal(ok(await fixture.from('shipments').select('id').eq('id', shipment), 'Retained shipment').length, 1);
@@ -245,7 +256,7 @@ await check('Password-reset email is delivered and consumed entirely through loc
     const response = await fetch(new URL('/api/v1/messages', mailbox));
     assert.ok(response.ok, 'Mailpit list succeeds');
     const body = await response.json();
-    message = body.messages.find(item => item.To.some(to => to.Address === recovery.email));
+    message = (body.messages ?? []).find(item => item.To.some(to => to.Address === recovery.email));
     if (!message) await delay(500);
   }
   assert.ok(message, 'Synthetic reset email arrived');

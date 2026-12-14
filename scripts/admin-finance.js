@@ -33,10 +33,39 @@
     const calc=()=>{if(document.activeElement===total)return;total.value=(Math.max(0,Number(qty.value))*Math.max(0,Number(cost.value))).toFixed(2)};
     qty.oninput=cost.oninput=calc;
     const save=make('button','Kaydı ekle');save.type='submit';form.append(save);
-    form.onsubmit=async e=>{e.preventDefault();try{const amount=Number(total.value),paidValue=Number(paid.value);if(!desc.value.trim()||!date.value||amount<0||paidValue<0||paidValue>amount)throw Error('Açıklama, tarih ve tutarları kontrol edin.');save.disabled=true;const result=await db.from('business_finance_entries').insert({entry_type:type,description:desc.value.trim(),supplier:supplier.value.trim()||null,quantity:Number(qty.value)||0,unit:unit.value.trim()||'adet',unit_cost:Number(cost.value)||0,total_amount:amount,paid_amount:paidValue,payment_method:method.value.trim()||null,entry_date:date.value,notes:memo.value.trim()||null}).select('id').single();if(result.error)throw result.error;form.reset();qty.value='1';date.value=today;await refresh();}catch(err){if(typeof status==='function')status('Finans kaydı eklenemedi: '+(err.message||'Hata'));}finally{save.disabled=false}};
+    let pendingEntry;
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(save.disabled)return;
+      try{
+        const amount=Number(total.value),paidValue=Number(paid.value);
+        if(!desc.value.trim()||!date.value||!Number.isFinite(amount)||!Number.isFinite(paidValue)||
+            amount<0||paidValue<0||paidValue>amount)throw Error('Açıklama, tarih ve tutarları kontrol edin.');
+        const entry={entry_type:type,description:desc.value.trim(),supplier:supplier.value.trim()||null,
+          quantity:Number(qty.value)||0,unit:unit.value.trim()||'adet',unit_cost:Number(cost.value)||0,
+          total_amount:amount,paid_amount:paidValue,payment_method:method.value.trim()||null,
+          entry_date:date.value,notes:memo.value.trim()||null};
+        const signature=JSON.stringify(entry);
+        if(pendingEntry?.signature!==signature)pendingEntry={id:crypto.randomUUID(),signature};
+        save.disabled=true;
+        const result=await db.from('business_finance_entries').upsert(
+          {id:pendingEntry.id,...entry},{onConflict:'id',ignoreDuplicates:true});
+        if(result.error)throw result.error;
+        pendingEntry=null;
+        form.reset();
+        qty.value='1';
+        date.value=today;
+        try{await refresh()}catch{status('Finans kaydı eklendi. Liste yenilenemedi.')}
+      }catch(err){
+        if(typeof status==='function')status('Finans kaydı eklenemedi: '+(err.message||'Hata'));
+      }finally{save.disabled=false}
+    };
     target.append(form);
   }
   addEntryForm('purchase',purchases);addEntryForm('expense',expenses);
+  const purchaseRows=make('div'), expenseRows=make('div');
+  purchases.append(purchaseRows);
+  expenses.append(expenseRows);
   const renderRows=(target,rows)=>{target.replaceChildren();if(!rows.length){target.append(make('p','Henüz kayıt yok.'));return}for(const x of rows.slice(0,100)){const p=make('p');p.className='financeEntry';p.append(make('strong',x.description+' · '+money(x.total_amount)),make('small',(x.entry_date||'')+' · '+(x.supplier||'Tedarikçi belirtilmedi')+' · Ödenen '+money(x.paid_amount)+' / Kalan '+money(Number(x.total_amount)-Number(x.paid_amount))+' · '+x.quantity+' '+x.unit));target.append(p)}};
   function render(){
     const buys=entries.filter(x=>x.entry_type==='purchase'), costs=entries.filter(x=>x.entry_type==='expense');
@@ -46,7 +75,7 @@
     const paidOut=purchasePaid+expensePaid, estimate=revenue-purchaseTotal-expenseTotal;
     summary.replaceChildren();
     for(const [k,v] of [['Alınan ürün miktarı',totalQty.toLocaleString('tr-TR')+' '+(new Set(buys.map(x=>x.unit)).size===1?(buys[0]?.unit||'birim'):'(farklı birimler)')],['Ürün alış toplamı',money(purchaseTotal)],['Toplam yapılan ödeme',money(paidOut)],['Tahsil edilen gönderi tutarı',money(revenue)],['Gider toplamı',money(expenseTotal)],['Tahmini nakit farkı',money(estimate)]]){const c=make('div');c.style.cssText='padding:12px;border:1px solid #526b56;border-radius:10px';c.append(make('small',k),make('h3',v));summary.append(c)}
-    renderRows(purchases,buys);renderRows(expenses,costs);
+    renderRows(purchaseRows,buys);renderRows(expenseRows,costs);
     payments.replaceChildren(make('p','Ürün ve gider kayıtları için yapılan ödemeler: '+money(paidOut)),make('p','Ürün alış ödemesi: '+money(purchasePaid)),make('p','Gider ödemesi: '+money(expensePaid)),make('small','Bu değerler kayıt formunda girilen fiili ödenen tutarların toplamıdır.'));
     profitability.replaceChildren(make('p','Tahsil edilen gönderi tutarı: '+money(revenue)),make('p','Ürün alış maliyeti (stok dahil): − '+money(purchaseTotal)),make('p','İşletme giderleri: − '+money(expenseTotal)),make('h3','Tahmini nakit farkı: '+money(estimate)),make('small','Bu gösterge stok maliyetini satın alma anında gider yazar; satılan ürünün gerçek maliyetine dayalı muhasebe kârı değildir. Stok ve satış maliyeti takibi eklenmeden kesin net kâr olarak yorumlanmamalıdır.'));
     history.replaceChildren();renderRows(history,entries.slice().sort((a,b)=>String(b.entry_date).localeCompare(String(a.entry_date))));
@@ -83,7 +112,7 @@
       const update=()=>{
         const text=section.innerText||'';
         if(isPending){
-          const match=text.match(/(\\d+)\\s+bekleyen ödeme/i);
+          const match=text.match(/(\d+)\s+bekleyen ödeme/i);
           const n=match?Number(match[1]):0;
           label.textContent='Bekleyen ödemeler';
           count.textContent=n>0?n+' bekleyen':'Bekleyen yok';
