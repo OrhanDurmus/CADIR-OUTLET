@@ -72,14 +72,15 @@ async function person(label) {
   return { email, id: user.id, api, session };
 }
 
-const [admin, staff, owner, other, removable, recovery] = await Promise.all(
-  ['admin', 'staff', 'customer', 'other', 'removable', 'recovery'].map(person));
+const [admin, staff, payments, owner, other, removable, recovery] = await Promise.all(
+  ['admin', 'staff', 'payments', 'customer', 'other', 'removable', 'recovery'].map(person));
 const adminMfa = await login(admin.email);
 const adminAal2 = adminMfa.api;
 ok(await fixture.from('business_admins').insert({ user_id: admin.id }), 'Seed administrator');
-ok(await fixture.from('business_staff').insert({
-  user_id: staff.id, email: staff.email, permissions: ['shipments'], created_by: admin.id
-}), 'Seed shipping staff');
+ok(await fixture.from('business_staff').insert([
+  { user_id: staff.id, email: staff.email, permissions: ['shipments'], created_by: admin.id },
+  { user_id: payments.id, email: payments.email, permissions: ['payments'], created_by: admin.id }
+]), 'Seed shipping and payments staff');
 ok(await fixture.from('app_content').insert({ id: true }), 'Seed app content');
 ok(await fixture.from('business_settings').insert({ id: true }), 'Seed business settings');
 ok(await fixture.from('payment_methods').insert(['Banka havalesi', 'PTT havale'].map((name, index) => ({
@@ -97,11 +98,16 @@ for (const user of [owner, removable]) {
     iban: 'TR' + checksum + bankBody }), 'Create synthetic bank recipient');
 }
 
-const factor = ok(await adminAal2.auth.mfa.enroll({ factorType: 'totp' }), 'Enroll administrator TOTP');
-const challenge = ok(await adminAal2.auth.mfa.challenge({ factorId: factor.id }), 'Challenge administrator TOTP');
-ok(await adminAal2.auth.mfa.verify({
-  factorId: factor.id, challengeId: challenge.id, code: totp(factor.totp.secret)
-}), 'Verify administrator TOTP');
+async function elevate(api) {
+  const factor = ok(await api.auth.mfa.enroll({ factorType: 'totp' }), 'Enroll TOTP');
+  const challenge = ok(await api.auth.mfa.challenge({ factorId: factor.id }), 'Challenge TOTP');
+  ok(await api.auth.mfa.verify({
+    factorId: factor.id, challengeId: challenge.id, code: totp(factor.totp.secret)
+  }), 'Verify TOTP');
+}
+await elevate(adminAal2);
+const { api: paymentsAal2 } = await login(payments.email);
+await elevate(paymentsAal2);
 assert.equal(ok(await admin.api.auth.mfa.getAuthenticatorAssuranceLevel(), 'AAL1 session').currentLevel, 'aal1');
 assert.equal(ok(await adminAal2.auth.mfa.getAuthenticatorAssuranceLevel(), 'AAL2 session').currentLevel, 'aal2');
 
@@ -120,6 +126,7 @@ await check('AAL1 administrator cannot read finance, customer PII or administrat
   await hidden(admin.api.from('business_finance_entries').select('total_amount'), 'AAL1 finance');
   await hidden(admin.api.from('profiles').select('phone').eq('user_id', owner.id), 'AAL1 profile');
   assert.ok((await admin.api.rpc('admin_shipment_operations')).error, 'AAL1 admin RPC');
+  assert.ok((await admin.api.rpc('admin_list_business_staff')).error, 'AAL1 staff directory');
 });
 await check('AAL2 administrator reads finance, IBAN, customer profile and garment photo', async () => {
   assert.equal(ok(await adminAal2.from('business_finance_entries').select('total_amount'), 'AAL2 finance').length, 1);
@@ -191,9 +198,31 @@ await check('AAL2 receipt upload and concurrent payment retries leave one paymen
   for (const [api, label] of [[owner.api, 'Owner'], [adminAal2, 'AAL2 admin']]) {
     ok(await api.storage.from('payment-receipts').download(receipt), label + ' receipt');
   }
-  for (const api of [other.api, staff.api, admin.api, anon]) {
+  for (const api of [other.api, staff.api, paymentsAal2, admin.api, anon]) {
     assert.ok((await api.storage.from('payment-receipts').download(receipt)).error, 'Unauthorized receipt');
   }
+});
+
+await check('Payment evidence is scoped to the owner and AAL2 payment staff, without exposing IBAN or receipts', async () => {
+  const evidencePath = [owner.id, shipment, randomUUID() + '.jpg'].join('/');
+  ok(await owner.api.storage.from('payment-issue-evidence').upload(evidencePath, photo,
+    { contentType: 'image/jpeg' }), 'Upload evidence');
+  ok(await owner.api.from('payment_issue_reports').insert({
+    user_id: owner.id, shipment_id: shipment, message: 'Synthetic payment concern', photo_path: evidencePath
+  }), 'File payment issue');
+  for (const [api, role] of [[owner.api, 'Owner'], [paymentsAal2, 'AAL2 payments'], [adminAal2, 'AAL2 admin']]) {
+    assert.equal(ok(await api.from('payment_issue_reports').select('id')
+      .eq('shipment_id', shipment), role + ' payment issue').length, 1);
+    ok(await api.storage.from('payment-issue-evidence').download(evidencePath), role + ' evidence');
+  }
+  for (const api of [staff.api, payments.api, other.api, admin.api, anon]) {
+    assert.ok((await api.storage.from('payment-issue-evidence').download(evidencePath)).error,
+      'Payment evidence requires ownership or AAL2 and the payments permission');
+  }
+  await hidden(paymentsAal2.from('shipment_bank_recipients').select('iban').eq('shipment_id', shipment),
+    'Payment staff cannot read IBAN');
+  await hidden(staff.api.from('shipments').select('id').eq('id', shipment),
+    'Shipping staff cannot read a completed shipment');
 });
 
 await check('Retries of one finance entry preserve a single payment record', async () => {
