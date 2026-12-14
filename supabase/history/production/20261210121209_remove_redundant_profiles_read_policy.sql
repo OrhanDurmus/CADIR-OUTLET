@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Restrict profile reads to owners and admins" ON public.profiles;

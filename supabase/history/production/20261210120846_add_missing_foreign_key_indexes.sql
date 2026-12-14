@@ -1,0 +1,9 @@
+CREATE INDEX IF NOT EXISTS account_suspension_requests_reviewed_by_idx ON public.account_suspension_requests (reviewed_by);
+CREATE INDEX IF NOT EXISTS account_suspensions_lifted_by_idx ON public.account_suspensions (lifted_by);
+CREATE INDEX IF NOT EXISTS business_finance_entries_created_by_idx ON public.business_finance_entries (created_by);
+CREATE INDEX IF NOT EXISTS business_staff_created_by_idx ON public.business_staff (created_by);
+CREATE INDEX IF NOT EXISTS callback_requests_handled_by_idx ON public.callback_requests (handled_by);
+CREATE INDEX IF NOT EXISTS payment_issue_reports_shipment_id_idx ON public.payment_issue_reports (shipment_id);
+CREATE INDEX IF NOT EXISTS payment_issue_reports_user_id_idx ON public.payment_issue_reports (user_id);
+CREATE INDEX IF NOT EXISTS shipment_rejected_dispositions_user_id_idx ON public.shipment_rejected_dispositions (user_id);
+CREATE INDEX IF NOT EXISTS star_reward_events_user_id_idx ON public.star_reward_events (user_id);

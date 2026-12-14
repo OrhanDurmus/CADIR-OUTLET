@@ -1,0 +1,1 @@
+ALTER TRIGGER shipment_operations_staff_limits ON public.shipment_operations RENAME TO a_00_shipment_operations_staff_limits;

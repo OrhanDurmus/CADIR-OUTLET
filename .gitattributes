@@ -1,0 +1,2 @@
+# Preserve the original migration bytes for checksum verification on every platform.
+supabase/history/**/*.sql -text

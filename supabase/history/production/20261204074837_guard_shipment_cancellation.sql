@@ -1,0 +1,6 @@
+create function public.guard_shipment_cancellation() returns trigger language plpgsql security definer set search_path='' as $$ begin if new.cancelled and not old.cancelled and exists(select 1 from public.shipment_operations o where o.shipment_id=old.id and (o.stage<>'pending' or o.payment_status='paid' or nullif(trim(o.tracking_number),'') is not null)) then raise exception 'İşleme alınmış gönderi iptal edilemez'; end if;return new;end $$;
+revoke all on function public.guard_shipment_cancellation() from public,anon,authenticated;
+create trigger guard_shipment_cancellation before update of cancelled on public.shipments for each row execute function public.guard_shipment_cancellation();
+create function public.guard_operation_cancelled() returns trigger language plpgsql security definer set search_path='' as $$ declare is_cancelled boolean;begin select cancelled into is_cancelled from public.shipments where id=new.shipment_id for update;if is_cancelled is distinct from false then raise exception 'İptal edilmiş gönderi işleme alınamaz';end if;return new;end $$;
+revoke all on function public.guard_operation_cancelled() from public,anon,authenticated;
+create trigger guard_operation_cancelled before insert or update on public.shipment_operations for each row execute function public.guard_operation_cancelled();

@@ -1,0 +1,15 @@
+create table public.business_admins(user_id uuid primary key references auth.users(id) on delete cascade,created_at timestamptz not null default now());
+alter table public.business_admins enable row level security;
+revoke all on public.business_admins from anon,authenticated;
+grant select on public.business_admins to authenticated;
+create policy own_admin_membership on public.business_admins for select to authenticated using(user_id=(select auth.uid()));
+create table public.settings_audit(id bigint generated always as identity primary key,actor uuid,changed_at timestamptz not null default now(),old_values jsonb not null,new_values jsonb not null);
+alter table public.settings_audit enable row level security;
+revoke all on public.settings_audit from anon,authenticated;
+grant select on public.settings_audit to authenticated;
+create policy admin_audit_read on public.settings_audit for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid())));
+grant update(minimum_kg,maximum_kg,women_price,men_price,children_price,mixed_price,accepting_shipments) on public.business_settings to authenticated;
+create policy admin_settings_update on public.business_settings for update to authenticated using ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid()))) with check ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid())));
+create function public.audit_business_settings() returns trigger language plpgsql security definer set search_path='' as $$ begin if old is distinct from new then insert into public.settings_audit(actor,old_values,new_values) values(auth.uid(),to_jsonb(old),to_jsonb(new)); end if;return new;end $$;
+revoke all on function public.audit_business_settings() from public,anon,authenticated;
+create trigger audit_settings after update on public.business_settings for each row execute function public.audit_business_settings();

@@ -1,0 +1,1 @@
+alter table public.business_settings add column photo_retention_days integer not null default 7 check(photo_retention_days between 0 and 365); grant update(photo_retention_days) on public.business_settings to authenticated;

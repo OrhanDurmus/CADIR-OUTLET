@@ -1,0 +1,14 @@
+create table public.payment_methods(code text primary key, label text not null check(char_length(label) between 1 and 120), enabled boolean not null default true, sort_order integer not null default 0);
+insert into public.payment_methods(code,label,sort_order) values ('Banka havalesi','Banka havalesi',1),('PTT havale','PTT havale',2),('BİM alışveriş kartı','BİM alışveriş kartı',3);
+alter table public.payment_methods enable row level security;
+revoke all on public.payment_methods from anon,authenticated;
+grant select on public.payment_methods to anon,authenticated;
+grant update(label,enabled,sort_order) on public.payment_methods to authenticated;
+create policy payment_read on public.payment_methods for select to anon,authenticated using(true);
+create policy payment_admin_update on public.payment_methods for update to authenticated using ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid()))) with check ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid())));
+alter table public.shipments add column payment_label text;
+update public.shipments set payment_label=payment_method;
+alter table public.shipments alter column payment_label set not null;
+create function public.validate_payment_method() returns trigger language plpgsql security invoker set search_path='' as $$ begin select label into new.payment_label from public.payment_methods where code=new.payment_method and enabled; if not found then raise exception 'Ödeme yöntemi aktif değil'; end if; return new;end $$;
+create trigger validate_payment before insert on public.shipments for each row execute function public.validate_payment_method();
+create trigger audit_payment after update on public.payment_methods for each row execute function public.audit_business_settings();

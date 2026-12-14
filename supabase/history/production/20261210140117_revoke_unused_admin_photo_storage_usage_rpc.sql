@@ -1,0 +1,1 @@
+revoke execute on function public.admin_photo_storage_usage() from authenticated;

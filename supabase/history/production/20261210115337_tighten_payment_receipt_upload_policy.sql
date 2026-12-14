@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "AAL2 admins can upload payment receipts" ON storage.objects;

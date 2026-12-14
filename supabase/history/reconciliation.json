@@ -1,0 +1,1144 @@
+{
+  "comparison": "PostgreSQL 17 parse trees, ignoring source offsets and comments; whole files compared",
+  "production_count": 114,
+  "repository_count": 64,
+  "same_version_ids": [
+    "20261213012130"
+  ],
+  "production_with_ast_match": 19,
+  "repository_with_ast_match": 19,
+  "production": [
+    {
+      "version": "20261204054208",
+      "name": "cadir_v4_initial_schema",
+      "sha256": "c74ac893454793242b3e118abad3f761f953cf63ee5ab0f482fb91b1d3feb83e",
+      "catalog_array_md5": "1a46078da2946862ed254789b33bb3f9",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204054438",
+      "name": "configurable_business_settings",
+      "sha256": "1381e0c4ea78f6596286a70dd296c137b21cf0094a3fb3a0877bdf8afe4ea154",
+      "catalog_array_md5": "e4ba06a318deb355c380609e616ea82f",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204064910",
+      "name": "admin_settings_audit",
+      "sha256": "87698327343ce25b607f2d34f1b75ac2c11e0232a12cc434a0178e43836c0712",
+      "catalog_array_md5": "c13ea7a97c329c9cdcf34bae9e0577d0",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204065818",
+      "name": "bim_bonus_settings",
+      "sha256": "57f0f6620d0ab190d6594121149e331d1bf13066586bc4f0a7fe77d152deacd7",
+      "catalog_array_md5": "d4d47f0018a9a2bb114b3de7f1d10daa",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204070103",
+      "name": "configurable_payment_methods",
+      "sha256": "f0f0ea8d56dc0deda7392b19e423c61de7c4fb6091788fd3e29ea2bc4b48a96b",
+      "catalog_array_md5": "b4c3d4487f6ac2abb2c45b4514a5452a",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204070310",
+      "name": "category_configuration",
+      "sha256": "5a68dd2e39efa587da2170610ca4479dd596098d480feb8b0c92cb8f2ba12746",
+      "catalog_array_md5": "7173ec577264b17dee27c2989091db5a",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204070405",
+      "name": "editable_app_content",
+      "sha256": "de27ad21962ef56b339e5c97a2da95e777eed536cfca1f0d0a8ae650b5de44a1",
+      "catalog_array_md5": "a187d3c7ed7bca008d462881b4c1118e",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204070533",
+      "name": "brand_shipping_legal_settings",
+      "sha256": "cfab006e7129a41b1341c1747d1ddec604f2cf9e2525b993a3c8cf7850d99740",
+      "catalog_array_md5": "c502985ed00aaa4160111d00a7f27067",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204070746",
+      "name": "expand_payment_catalog",
+      "sha256": "a4a3f7bbb5b144f6d327a96acbb11a4684e8612ecc8565754859efadbbb9f854",
+      "catalog_array_md5": "df7a503bb9b2da5a9f5e85897bc36a13",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204070858",
+      "name": "expand_category_catalog_foundation",
+      "sha256": "97138e78ef31868209fc08bced608760896722d6c1792ec18b7d969664c4bf9d",
+      "catalog_array_md5": "021f2014dbd054d3c1ff6d4ea22eed99",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204070929",
+      "name": "dynamic_shipment_submission",
+      "sha256": "0157c2eb501e36c79db39d412b9db5909d51e23aab5147d9e5d7a6a1bf0e82f9",
+      "catalog_array_md5": "813072769a765903b002164babe9b647",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204071020",
+      "name": "unify_catalog_prices",
+      "sha256": "c54d404e1f3f11a79e8b0cc9a1559d1fc162e0edb73b439629eb28552fb77c84",
+      "catalog_array_md5": "34e659d0821d3f676675611671bcac83",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204071553",
+      "name": "star_membership_foundation",
+      "sha256": "d732173e0e2ba8e7494a2e3e060df6b80e2307237956de170523dd5ba514ff0e",
+      "catalog_array_md5": "9bfc9fc59097fe0510c3888dced46f51",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204073051",
+      "name": "admin_customer_read",
+      "sha256": "844f1680993881bcee21b62342540583404dcc73b144e8210d87e4ec6ef5d564",
+      "catalog_array_md5": "1607afe5cfb8838e6a5f52308e19753b",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204073654",
+      "name": "shipment_operations_foundation",
+      "sha256": "45a868820badeb32cab0254e93b0818e0d53244619b753797a8e2a3f563bd9b8",
+      "catalog_array_md5": "215a4219ee2d67ebc6dbfff492112a73",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204074837",
+      "name": "guard_shipment_cancellation",
+      "sha256": "ad204b5da0501cdf291b46c8e053c7c784c4792c934e4af915f78e88018af3d8",
+      "catalog_array_md5": "d7e2fcd3970a91a7359e1cd8d3ac1fbf",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204075939",
+      "name": "enforce_shipment_payment_integrity",
+      "sha256": "632179f1333fce4759ad98d243b013fb05d05a182ba8197cc08fe9ea68bed9ae",
+      "catalog_array_md5": "e732aa80291a751293b5e81957682556",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204080113",
+      "name": "shipment_idempotency",
+      "sha256": "73b0324449a944536f6964072bb04865d423edf4c997e62891c839996af80792",
+      "catalog_array_md5": "04bc305f0c209017b78ce6608008bf97",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204084344",
+      "name": "fix_catalog_alias_optional_address",
+      "sha256": "51bd43274f8e47db8e837c507930ea2c04eecec556889c87f0dee9f087acb69f",
+      "catalog_array_md5": "c6bfce35b783574b0526b8b5dde37f48",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204094710",
+      "name": "snapshot_bonus_threshold",
+      "sha256": "207ef617dc2640e72636512a5ae828ee2ec8b65af73723d04d51bed32f0795bc",
+      "catalog_array_md5": "3910e438ebe83f6ff84e7fbb702db6cb",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204094916",
+      "name": "weighing_category_foundation",
+      "sha256": "ac26e2cc5585a46c28dfda3396b9f430a5939c02cdb815fbfbd8ce962e56d00f",
+      "catalog_array_md5": "8b8285a14587648514eebd3eba7ababe",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204095116",
+      "name": "calculate_shipment_weighing",
+      "sha256": "41af0698ef2edae3b67624f25278792efdfba71bf2124a330a8517f9135c28eb",
+      "catalog_array_md5": "c730d603f2849a1e98c3544c6dfa920d",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204095213",
+      "name": "enforce_catalog_weighing",
+      "sha256": "26206d656271fc19673a6fc384e3688e2aca4220b49cdfe6626454765a1bed6e",
+      "catalog_array_md5": "0746d4eaa6e4060cc057b39cdd2682fa",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204102710",
+      "name": "photo_retention_configuration",
+      "sha256": "81e08cbe1c18d93298269fbd02e7d9d50231effcdd86985f042db1aeb6b3fcd8",
+      "catalog_array_md5": "b81f150de9ca1f8395b7975bb3a56d70",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204103034",
+      "name": "private_garment_photo_bucket",
+      "sha256": "b2182bfdf7cb80c509ef97bf16355d8d296bf1f949b216a61eeafb2b6a4643c9",
+      "catalog_array_md5": "cc434252de1cd7fa0955cb268df13e79",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204103848",
+      "name": "garment_photo_metadata_foundation",
+      "sha256": "d858caf7c826554d2677c652c4368ae84d3722e44329c1ca3a9a3b27598e5184",
+      "catalog_array_md5": "f21e1e62f639772c87c8f82b52fcc286",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204104238",
+      "name": "garment_storage_access",
+      "sha256": "d040f2fabf1703008acd937e75dd1723f915ca0fd29d43ec4f048ee290f1599d",
+      "catalog_array_md5": "d8dde37ed85433b29220fa3acf5b21aa",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204113402",
+      "name": "photo_shipment_submission",
+      "sha256": "966bbc90ee696746e455c56343229c00f42b06cb607836db371a1dd744b347b5",
+      "catalog_array_md5": "6a601b427ad2279ba98448eaa3f6c6e9",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204114639",
+      "name": "photo_retention_payment_clock",
+      "sha256": "4a21eef47a7924150e25ee51759270dae42da2681d986446e7107df8d6d38473",
+      "catalog_array_md5": "95aead052534e540e310fe88745fd344",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204131113",
+      "name": "photo_retention_dry_run",
+      "sha256": "75a50f5f86acff52ea01781d7b592009d755e0034535f96f1454fa5b07d99658",
+      "catalog_array_md5": "d9610be5c830787a16aad88913778f85",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204131313",
+      "name": "admin_photo_storage_usage",
+      "sha256": "3a3acac2a772c1382cd868d0bb4578633823aa0bea9fb68a855e6894f805667b",
+      "catalog_array_md5": "4a82c89c41d52e2afc46c6cd6c329d61",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204133835",
+      "name": "schedule_photo_retention_dry_run",
+      "sha256": "ffe9ba9de29c7b3df3d0ef96beaf92265c5e923344a36c0369eca89d9756c28d",
+      "catalog_array_md5": "7c44c9a425bf274e5c30ff62876b436e",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204134803",
+      "name": "require_photo_submission",
+      "sha256": "30d7b2c54dc619cb682cfc4b6c48172cadb8d52ec51fd42fdccd09d31be0dc96",
+      "catalog_array_md5": "3bc7b7232fc4ebad280ae4b745401354",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204141228",
+      "name": "photo_cleanup_audit_foundation",
+      "sha256": "84e1b64f753b60f3f8db619ca30e28fba1270ac6369652d3ef3979fcac57998e",
+      "catalog_array_md5": "e704db5c230dbe5ffb265fc9df0b6f4d",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204141308",
+      "name": "abandoned_photo_preview",
+      "sha256": "5cc231f4921f3c01fccaf114b1eebdf317ac59269884db5f8d90bf29a39e43d2",
+      "catalog_array_md5": "de762de21e4b9c96272dfa139858f0c3",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204141408",
+      "name": "photo_cleanup_result_recording",
+      "sha256": "b98d7c7afa7bd9fb0468a0d1076133f6c86cc9f7b78c3cf6c0f4b829c3c7a89e",
+      "catalog_array_md5": "9c0dc94d4d5a683f54f96f28925b1355",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204150843",
+      "name": "shipment_archive",
+      "sha256": "a2156c8e5fc5b3f261fbe177d8a65963e378c924601c213100704085dea17400",
+      "catalog_array_md5": "122e9a49a9b1bcf058ebc6b25a8e0729",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204152206",
+      "name": "bank_recipient_foundation",
+      "sha256": "3d9591b040365d4cf6c43405dfbaafe47ba8f81a863052b9150eff7d696ee452",
+      "catalog_array_md5": "5af37eecfa20feb4880bb1d568f2022d",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204153120",
+      "name": "shipment_bank_snapshot",
+      "sha256": "580c78952b8c4dadf7fd1975ec4b17b3326540283203e1355fcccbbd10daae6f",
+      "catalog_array_md5": "7c56a1c372696fd6b902af153124f673",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204160018",
+      "name": "require_bank_recipient_snapshot",
+      "sha256": "cd22d2bf3a541dcc0d1ea6287d3b9e22b944f06cf92b464e4245d50764664d0f",
+      "catalog_array_md5": "7584d677933c710c81824e5dae96ebc0",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204160333",
+      "name": "payment_reference_foundation",
+      "sha256": "a024725953501a0d0facf78ad2f3599c76fd8ce820f5163b60114c6ead2ddeca",
+      "catalog_array_md5": "ac450178de408693bb457fe3468706ba",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204160504",
+      "name": "private_payment_receipt_bucket",
+      "sha256": "374234743222a23f3fe6cdf0ad1ee6d1a06e0a1494ea90f0927c71d78d420c13",
+      "catalog_array_md5": "fbbef657728994a767d458efb895a3c5",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204160543",
+      "name": "payment_receipt_storage_policies",
+      "sha256": "aeeac790d92373653634ee795697bb601d2377cd8f6b90184d0f39ae02885926",
+      "catalog_array_md5": "37f470fd0c3bc549da0bec0d330fed6f",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204160919",
+      "name": "canonical_receipt_object_path",
+      "sha256": "e7c7ec82e9fa4e3c7e96da0923649301af2b66f35ad2af11c3ced5f214e53880",
+      "catalog_array_md5": "f2b30922627ec55e3876a03725f8f797",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261204173915",
+      "name": "exact_photo_category_path_prefix",
+      "sha256": "234c97b803a1db477663cc2b8a98e01f5b8a2987e5ce662f75c8e9550a5108e2",
+      "catalog_array_md5": "c2e8324c3042f5dfc8247807746b863b",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261205135619",
+      "name": "consolidate_owner_admin_select_policies",
+      "sha256": "7a427ce974c1fc54b0bfce10595cba934661bfc434eb3091ed7e18b747b7224f",
+      "catalog_array_md5": "65b6f0abb61e64aec141e1eb0548572c",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261205135717",
+      "name": "wrap_jwt_call_in_rls_initplan",
+      "sha256": "bd89ce3f3589f6f77f7a5ce96ee9e303df3cafe48c0f669ad6040a9307b36252",
+      "catalog_array_md5": "196a09099bbfee4c6f0e27d6dcc10ff1",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261205135732",
+      "name": "split_profile_owner_policy_by_command",
+      "sha256": "66afdac2870527a2c7376fb5c7daf698e5d7f3996209bca5051d897ee6a77ee1",
+      "catalog_array_md5": "6d0f56460a663006df90cfe20a4c0b73",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261208123121",
+      "name": "configurable_star_threshold",
+      "sha256": "141d7bdb5dd68df20dac529818de28e18412d938a8e1fb1adb3b150c749e421d",
+      "catalog_array_md5": "dab7969c12117c78eb026756c582f1d4",
+      "repository_ast_matches": [
+        "20261208140000_configurable_star_threshold.sql"
+      ]
+    },
+    {
+      "version": "20261208123617",
+      "name": "payment_issue_reports",
+      "sha256": "f5c8d16e71574ed651028a7a69e249c27066be009a375d95cca4d3136ea5f476",
+      "catalog_array_md5": "3ba57c3e7d407160c2e643c016ed1796",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261208124441",
+      "name": "payment_issue_evidence_storage",
+      "sha256": "73c04d08ed77108f9f218d77db8d56c218f3ff12cee9ff56d96a933344581bdd",
+      "catalog_array_md5": "36c196296cc71b71b136377a93189b4f",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261208130311",
+      "name": "customers_read_own_payment_issue_reports",
+      "sha256": "1560ea6507963a8104a838edcc265a86e4b61d98249472a096a98d953675a660",
+      "catalog_array_md5": "de4c9bc8f4ada5e38c27851a4a870f12",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261208132526",
+      "name": "create_customer_app_issue_reports",
+      "sha256": "9f5ea6426452df1d5e15fea585d31309d17f895099a53a66a11b08ed86480d3b",
+      "catalog_array_md5": "6b9857783d6af2470ed184cc1a5809c8",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261208133134",
+      "name": "account_suspension_and_appeal_workflow",
+      "sha256": "c5a598e64bf825e09f82a815110f0240f4009731fd58edf1ac3e7eb1ad4cdd71",
+      "catalog_array_md5": "35fa6aca607ee5ff8b54c545786685bb",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261208144917",
+      "name": "customer_callback_requests_48h",
+      "sha256": "db4a29bc41e0fe483ff2c45c96ccac9be953b2cb23bad0cdfc0631e7bac392bf",
+      "catalog_array_md5": "177ae0ca4a175ab7ed71051871cb205c",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261208145218",
+      "name": "star_member_help_content",
+      "sha256": "a87150301a4272027532a55030f1649ab5ecc34b084925db6bd91bea6656d5b5",
+      "catalog_array_md5": "cb23d1d852c6ed1c74473fa479d636f1",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261208153132",
+      "name": "global_fire_percentage_weighing",
+      "sha256": "a02a3972168356fd1d40b054279c4be225b2e2f60f652d7becc442f2af25f9cf",
+      "catalog_array_md5": "2d2c62c8145247fb8c78b50c734097c8",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261208162541",
+      "name": "add_signup_contract_text",
+      "sha256": "5ba195c2da65ed87c30c53ec87663c5eb493b2983ce7a9b0a4eac28ebeb58cd2",
+      "catalog_array_md5": "c9ed864f7529192ebee020e8d1869ea6",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261208182632",
+      "name": "star_membership_fire_reward_rules",
+      "sha256": "6358c0121f318f1a5a3f9040ffc30ed93fe99ccdaabfb8e62888f082973cb0c3",
+      "catalog_array_md5": "39bcbe5697280a47fc97277297e7b597",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261208232307",
+      "name": "business_finance_tracking",
+      "sha256": "9332c36f6cf00a12cb751ee00eb8556e4ef391c402c34d420b0d3dc11f18ad3e",
+      "catalog_array_md5": "e790b8c5170d300933196512ac66c0ba",
+      "repository_ast_matches": [
+        "20261209190000_business_finance_tracking.sql"
+      ]
+    },
+    {
+      "version": "20261209233327",
+      "name": "fix_staff_rls_and_permission_boundaries",
+      "sha256": "c8d3015d57c3fd1921f2bd4970d548adba54024d3eb1fdfdfd409a5b38e5df4d",
+      "catalog_array_md5": "ae07ce4cc3eaadf44c47e3c19f530a98",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261209233427",
+      "name": "restrict_staff_operation_write_scope",
+      "sha256": "6059b631d7ed05d6be2eb6914a70d704f11dc7ffe9e68f8181b02320666d24d8",
+      "catalog_array_md5": "191f071ce4afbf4b4ec03a2917065104",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261209233443",
+      "name": "close_direct_staff_shipment_visibility_probe",
+      "sha256": "aea99a5dc20961d377ef28636b0ff6c0a47820410a7715ce131965018f60afb1",
+      "catalog_array_md5": "d337f7af88a9a7f597b683ce21206e27",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261209233502",
+      "name": "preserve_admin_aal2_staff_permission_split",
+      "sha256": "e0408b4eb5547fef2ba134405a1fea433eaa7913c2e2c616d7d6a24b1c59701f",
+      "catalog_array_md5": "304d279aca7e52fac5ec7e9a3a8fd8ac",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261209233602",
+      "name": "restrict_staff_archive_and_payment_access",
+      "sha256": "181d6fe7284ae7dc28cb49bc431b2271fd3a8112906973321f5f50a19c7a8109",
+      "catalog_array_md5": "e134fc5becef3964d2e2253937493864",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210052153",
+      "name": "limit_staff_photo_access_and_financial_fields",
+      "sha256": "a5769d56e2523df802651ee365f2beb6339452f90dbb68c5f6833ac9976ecd4b",
+      "catalog_array_md5": "4cce5775bfce3d23c9898ff31e772cdf",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210053751",
+      "name": "protect_staff_operation_identity_and_derived_fields",
+      "sha256": "96d31600cc5a638ba3b70e2f1e83ab5bd1dc04049df1ea518686dad2a0205a59",
+      "catalog_array_md5": "c92a8508257b90dbe590ce5a7d64d9da",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210053929",
+      "name": "separate_internal_staff_weighing_calculation",
+      "sha256": "39b3f61c72bba9b194328382715d601dfec1188f71282e9125f732e192eca5f2",
+      "catalog_array_md5": "9b24221c888d43fd71b9f45d28d1a1d6",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210053935",
+      "name": "secure_catalog_weighing_trigger_execution",
+      "sha256": "be82a67270189d981b95e2083d5cc0896e3ce2d64944f89af6c85665344ce711",
+      "catalog_array_md5": "159e8ca506bcc52a564e082c195a4452",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210061540",
+      "name": "isolate_shipment_operation_finance",
+      "sha256": "c41c50d6dee55d83fb36e15fd8ea8dbc9d47a8e0a07bff2de12b24204c3a95ce",
+      "catalog_array_md5": "7b307d7c4d52ed0b96cba86d424906c1",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210064025",
+      "name": "fix_admin_shipment_operations_authorization",
+      "sha256": "6a981da5002a4f12088553182173bc8a006056e33fb28230496e2c013fd182ca",
+      "catalog_array_md5": "76f83ba2f63c8483a1711409315147e2",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210111204",
+      "name": "isolate_shipment_operation_finance",
+      "sha256": "ebf253aa67dcc7af8f2a178b8fa62b613447cd37821b13f819fb3529f6124cfd",
+      "catalog_array_md5": "387fe8995a4319749abf2f224ea45fcc",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210111215",
+      "name": "admin_shipment_operation_write_rpc",
+      "sha256": "9c722caf24753e873e04e6c2ff7a1d8209dd098473ecfeeb9ddd8b93196bfe8d",
+      "catalog_array_md5": "2463f35c9fbefd729584970707ab9221",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210111307",
+      "name": "revoke_direct_shipment_finance_reads",
+      "sha256": "8db3b7fb0d425832f3c4381b49f862d7a83495f15c38f19b0030ea7e721c9d83",
+      "catalog_array_md5": "22a155a1ef7977ae2dded96c397c954d",
+      "repository_ast_matches": [
+        "20261210100200_revoke_direct_shipment_finance_reads.sql"
+      ]
+    },
+    {
+      "version": "20261210111314",
+      "name": "lock_direct_shipment_operation_writes",
+      "sha256": "4eeb5ad8f83fbffa8c82efbac85ba558c8d69a3a6b64ff06451220559ab16e99",
+      "catalog_array_md5": "62dec0d6f3d59be5bceb202ca09d9d65",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210112923",
+      "name": "auto_create_shipment_operation",
+      "sha256": "c82165f343ab6c8119a44737cc3558de497ed4f69b3566400f46cd60b1e33333",
+      "catalog_array_md5": "6c0c33220c96ddc3b17f7c6699a84d3a",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210115337",
+      "name": "tighten_payment_receipt_upload_policy",
+      "sha256": "d9d9909a06668da8bc7bced07952752f4abb3d2a86ede51cb279fa9a86e1f0ec",
+      "catalog_array_md5": "e1cdb4091c6493fbf1d422e5dae4cd80",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210115708",
+      "name": "remove_duplicate_payment_receipt_read_policy",
+      "sha256": "613ef40f095874f4acaecdcbc14c949d0f4cb6b421ff52cf57e9256af5100ede",
+      "catalog_array_md5": "27c411ea4e9197049e809bd4c98986e0",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210120726",
+      "name": "optimize_rls_auth_initplan_policies",
+      "sha256": "dc21e1647ed95a460500b934e312ea574ba0aea9c236ba16ad5d8f1f6a8a3578",
+      "catalog_array_md5": "26beca5fb21a04c363258c427510ea28",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210120817",
+      "name": "optimize_remaining_rls_auth_calls",
+      "sha256": "c219c465c3f4fa01733a68a65b5cec2ca4cb12d11d97bc3781b3ca765f37b8c0",
+      "catalog_array_md5": "8451ef12d83a7f2a0e6ba57f861e3d06",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210120827",
+      "name": "finalize_payment_report_rls_initplan",
+      "sha256": "8aeaa31d9e92c9e840209cf53a1258c3011568a941562925f98b326d1d19bc52",
+      "catalog_array_md5": "f8638eaac2287f6590c2dc841e22d47a",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210120846",
+      "name": "add_missing_foreign_key_indexes",
+      "sha256": "73a35b4b9b2de12bf6e1ffa9f0d23ee9b15844886da36b056993e6c3be8675b3",
+      "catalog_array_md5": "42047249125470aa856f3866093b81c1",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210120935",
+      "name": "final_profile_policy_initplan_optimization",
+      "sha256": "62fdc8d4e07f078ae4b8c3d64e23009c75350ed3475bf4ad63b06a6363f3f168",
+      "catalog_array_md5": "da13a7151ee7e98209abcd22b3d9746d",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210120957",
+      "name": "scope_staff_shipment_photo_reads",
+      "sha256": "d8763e067fb4d8b855807092baf272ce757514d4b8063dbf950ecc82eafc8946",
+      "catalog_array_md5": "cdd62a72c07c1a0bcef6b5509cf072cc",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210121209",
+      "name": "remove_redundant_profiles_read_policy",
+      "sha256": "b8cd9cc57f95545947e426f04d29f420eaab0e5aa50f20fd8575776e6c8e1097",
+      "catalog_array_md5": "456123fd02116099123eba4a1551cdcd",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210121338",
+      "name": "scope_staff_customer_name_lookup",
+      "sha256": "74089db93afee3e5e6de8109730bd8c2134bf3741316e889c131d88449fcc6ea",
+      "catalog_array_md5": "a1f606f06c1240e2456c6d9a8dd7767a",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210125346",
+      "name": "remove_redundant_public_read_policies",
+      "sha256": "e7c9af6d99c8e46e86f88226f9a853d301526dafa191eadb10332487fc3279d2",
+      "catalog_array_md5": "aa883f4f2f21913eb836a9ed75678a59",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210125754",
+      "name": "consolidate_overlapping_rls_policies",
+      "sha256": "f3a0db5ed425e02a8237d176b3144cdcdc4b026b5615e81900912af82af624bd",
+      "catalog_array_md5": "01a2a16745476f1b5176803a47de2835",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210125815",
+      "name": "consolidate_star_reward_event_read_policy",
+      "sha256": "182731f77ecc388ca29ce73ebdb1f3e1c71035deabc5be96326f89a9bc7fea03",
+      "catalog_array_md5": "0df7adb5ec5c28fb7f435ea6897005fa",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210130219",
+      "name": "add_photo_retention_checks_primary_key",
+      "sha256": "369aaf786f4191e3b62cb4afb7e7b7c3649de63ffc2763d53f12dd9a616f30fc",
+      "catalog_array_md5": "e208967f979b169010f3d8c7adae2fba",
+      "repository_ast_matches": [
+        "20261210150000_add_photo_retention_checks_primary_key.sql"
+      ]
+    },
+    {
+      "version": "20261210140117",
+      "name": "revoke_unused_admin_photo_storage_usage_rpc",
+      "sha256": "50690ed438715121c48700d4b4652bec7cffacb83179ebc4d78860e8fb53cbf0",
+      "catalog_array_md5": "e27d0b62cdefc13dc05b183f557c0869",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210141752",
+      "name": "move_rls_permission_helpers_to_private_schema",
+      "sha256": "87440f4605c27cd2abefd373e9392385555db349302e8120e73c6c7b11277e21",
+      "catalog_array_md5": "634ce49059a7ba1c8cb58090b657db2c",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210142457",
+      "name": "change_admin_role_check_to_invoker_wrapper",
+      "sha256": "f432fa7ef354501f604a1a8d84c88d8bb6fba878afd26ea91d808dadde0e0967",
+      "catalog_array_md5": "878ca7fa9d2802223ab8aacd7c63a904",
+      "repository_ast_matches": [
+        "20261210190000_change_admin_role_check_to_invoker_wrapper.sql"
+      ]
+    },
+    {
+      "version": "20261210142616",
+      "name": "convert_safe_rpc_wrappers_to_invoker",
+      "sha256": "9fc3819e08603dc7840e8cd3ce14a8ba8293e59773c7c6c9459140c4bcd252af",
+      "catalog_array_md5": "319a7f48db53e9fcede6582371c010d7",
+      "repository_ast_matches": [
+        "20261210200000_convert_safe_rpc_wrappers_to_invoker.sql"
+      ]
+    },
+    {
+      "version": "20261210143817",
+      "name": "revoke_public_execute_private_rls_helpers",
+      "sha256": "380ba7017cdfcb26790bdda2db3c2ea1a6cb2ad0146c7aeb656e129b46bcf3dc",
+      "catalog_array_md5": "5335e3de581bf1adf96dc6a271c2cc35",
+      "repository_ast_matches": [
+        "20261210210000_revoke_public_execute_private_rls_helpers.sql"
+      ]
+    },
+    {
+      "version": "20261210160609",
+      "name": "20261210220000_validate_enabled_payment_method_on_shipment",
+      "sha256": "13dde7f34e5a182f4fcb31afa3f16ae8e9ba421db8fa0087e2371cc3c836e1d6",
+      "catalog_array_md5": "38b66eda1dd6889def74b9f02feb2f61",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210160619",
+      "name": "20261210221000_preserve_shipment_weight_validation",
+      "sha256": "0c9da41d3954fc06792d661c83f434d0f2560f806a7cefcc838035c70b7eec84",
+      "catalog_array_md5": "ef9a52e2591d6968ce44064dea26ff05",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210161004",
+      "name": "20261210230000_harden_customer_payment_issue_report_insert",
+      "sha256": "fc33de180f1b056c81964f109c553242dfe9afb610ca03650dee91515aa413e0",
+      "catalog_array_md5": "e9efdccf82dd45cbf1c754f9ae6495f5",
+      "repository_ast_matches": [
+        "20261210230000_harden_customer_payment_issue_report_insert.sql"
+      ]
+    },
+    {
+      "version": "20261210161041",
+      "name": "20261210233000_allow_payment_staff_permission_assignment",
+      "sha256": "74433321dae9218c252ed3a7e9a52d662558d104c8835107a5046dc8dcb16bbd",
+      "catalog_array_md5": "e723a69db116104424f600db2f76f7ed",
+      "repository_ast_matches": [
+        "20261210233000_allow_payment_staff_permission_assignment.sql"
+      ]
+    },
+    {
+      "version": "20261210161616",
+      "name": "harden_paid_shipment_weighing_immutability",
+      "sha256": "a63753f064723e0be720395b177b1aefdd8b86bd622582771b830b6ae620887b",
+      "catalog_array_md5": "def7f30c8e09f6d37e449f299bb9fe1d",
+      "repository_ast_matches": [
+        "20261211090000_harden_paid_shipment_weighing_immutability.sql"
+      ]
+    },
+    {
+      "version": "20261210163152",
+      "name": "add_minimal_admin_action_audit",
+      "sha256": "767ae285af763243423f790a221052a220bf65dac987a98800422403b997b8ea",
+      "catalog_array_md5": "43b48f39a3eedaae8c71370853900c2d",
+      "repository_ast_matches": [
+        "20261211100000_add_minimal_admin_action_audit.sql"
+      ]
+    },
+    {
+      "version": "20261210163856",
+      "name": "restrict_customer_garment_photo_reads",
+      "sha256": "8adb2c1fb33780ad3401594ef271086402e1760194b218de83ac17cb0c695b6d",
+      "catalog_array_md5": "b4f0f5fad6f2337adab36b2f6ab810b2",
+      "repository_ast_matches": [
+        "20261211110000_restrict_customer_garment_photo_reads.sql"
+      ]
+    },
+    {
+      "version": "20261210164003",
+      "name": "restrict_customer_payment_evidence_reads",
+      "sha256": "cf22bc3a202eff40bf894f1a54d5fc404b244af418b26f23ff4c26ed471e6b99",
+      "catalog_array_md5": "f273dcd04ff836864fa1e620e0081fec",
+      "repository_ast_matches": [
+        "20261211120000_restrict_customer_payment_evidence_reads.sql"
+      ]
+    },
+    {
+      "version": "20261210164950",
+      "name": "20261211130000_block_account_deletion_with_owned_storage_objects",
+      "sha256": "88d24285124697ea674277f36bd1b9dd63391586a1876a9b5df4d9eba07ef85d",
+      "catalog_array_md5": "1e17d7eec279d0378aa8ac150086a75d",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261210184010",
+      "name": "20261211200000_restrict_payment_evidence_upload_paths",
+      "sha256": "69a93b074a63bd2d1a42025b2f2dc06cc3bf8def5fbfa8f81e3f725d6be41fd2",
+      "catalog_array_md5": "4ca235575e5b3662ffb1128f94dc2237",
+      "repository_ast_matches": [
+        "20261211200000_restrict_payment_evidence_upload_paths.sql"
+      ]
+    },
+    {
+      "version": "20261210215143",
+      "name": "20261212010000_allow_customer_cleanup_unreferenced_payment_evidence",
+      "sha256": "1b27ea2fe042cbc13a4f34222e8014505b1a8e95fee23a49f342ccca3c5c1368",
+      "catalog_array_md5": "6bd3921626ebfdfe3e20252f0af72f13",
+      "repository_ast_matches": [
+        "20261212010000_allow_customer_cleanup_unreferenced_payment_evidence.sql"
+      ]
+    },
+    {
+      "version": "20261210222147",
+      "name": "20261212020000_allow_customer_cleanup_unreferenced_garment_uploads",
+      "sha256": "836fb5c2272966fcd8ff6667e052f679ded47714ea54552d3c29116ab7859f65",
+      "catalog_array_md5": "8405739cbe9a695e1b807164d23cf0a6",
+      "repository_ast_matches": [
+        "20261212020000_allow_customer_cleanup_unreferenced_garment_uploads.sql"
+      ]
+    },
+    {
+      "version": "20261210222632",
+      "name": "20261212030000_optimize_admin_action_audit_rls",
+      "sha256": "8c7513c09f296dff3ca808b6e7c6bd14bafdac1b9fbf143dfab904eb9f45d027",
+      "catalog_array_md5": "02e531d1e43c6de0d6908d1ccdbbdf25",
+      "repository_ast_matches": [
+        "20261212030000_optimize_admin_action_audit_rls.sql"
+      ]
+    },
+    {
+      "version": "20261211004149",
+      "name": "require_payment_proof_by_method",
+      "sha256": "bfdab99789386002e05c8f193b29f964ded2fefe7d909ca55a343770861f68e0",
+      "catalog_array_md5": "e5161473a8b1fcd066ed89c03709b07d",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261211004236",
+      "name": "adjust_payment_proof_upload_and_legacy",
+      "sha256": "452429ecdbca1bc05eaff661c7a3c717cda6e8c1d53bf009c9ae04e930edce81",
+      "catalog_array_md5": "59dab605e3ff54036be139e37e94aa89",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261211004424",
+      "name": "enforce_method_specific_payment_proof_trigger",
+      "sha256": "8ce07dd471f185f1196614870f3a2b092e662645addbbea533936821c73d6124",
+      "catalog_array_md5": "005e6f951ddc90032391759757ea4fff",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261211004742",
+      "name": "fix_customer_receipt_read_policy_permissions",
+      "sha256": "6a2d0a301333c984cccc3059fcdd0a11050066f6a1176dd5d156cff24c5a2129",
+      "catalog_array_md5": "4ec530a3f6f8758478cb2aaef011d461",
+      "repository_ast_matches": []
+    },
+    {
+      "version": "20261213012130",
+      "name": "staff_guard_before_catalog_weighing",
+      "sha256": "c92e0e45c78ce592c844c2b3edfeb76f3b89790dc08af6043e36ffabb192a798",
+      "catalog_array_md5": "783d8fbfab29dac20021747fd0a41036",
+      "repository_ast_matches": [
+        "20261213012130_staff_guard_before_catalog_weighing.sql"
+      ]
+    },
+    {
+      "version": "20261213012826",
+      "name": "preserve_approved_net_weighing",
+      "sha256": "3174091de02c2eeb79bf36df28dbde541bc82c2df638eae12823952863f6b2d0",
+      "catalog_array_md5": "e1fb6460b0060c723247078192653e1b",
+      "repository_ast_matches": [
+        "20261213033000_preserve_approved_net_weighing.sql"
+      ]
+    }
+  ],
+  "repository": {
+    "20261206090000_shipment_rejected_dispositions.sql": {
+      "sha256": "f5f462fed2aebb17a3efcaec8aae7c7bd344a03a8bb2e10be930bcf5eb290035",
+      "matching_production_versions": []
+    },
+    "20261206092500_add_return_scope.sql": {
+      "sha256": "677d6a7d857a71a445fd67034107dd9f966d3b6e1104ff7f0bb89fda6c5a6384",
+      "matching_production_versions": []
+    },
+    "20261206094000_require_payment_proof_for_paid_shipments.sql": {
+      "sha256": "6d33a020bc53f80023b818a5d3defeb8eae232ff016f057f9a7b818ff7b292dc",
+      "matching_production_versions": []
+    },
+    "20261206100000_allow_admin_payment_receipts.sql": {
+      "sha256": "fc6698eed900e5b820a42ebe21c79c93378f5f6d12c3110cd6d905ba5ead09a7",
+      "matching_production_versions": []
+    },
+    "20261206102000_business_staff_permissions.sql": {
+      "sha256": "5c043f2dccf0b687f1a78bda1ebdc7b5cc26eb8e7a391e8b86e8625326a9529f",
+      "matching_production_versions": []
+    },
+    "20261206105000_staff_usernames_and_passwords.sql": {
+      "sha256": "04a633de1c6ce46a2e6da5b87ce41608d0784b2c67849b7ab0d628cf16e73de5",
+      "matching_production_versions": []
+    },
+    "20261206110000_staff_customer_name_only.sql": {
+      "sha256": "5abac14f9b8ad58b3697214b51a3bcb1d15a2ed753cfd4a1b79241a17ea57c31",
+      "matching_production_versions": []
+    },
+    "20261206111000_fix_staff_permission_update_rpc.sql": {
+      "sha256": "493b610d68cc7d61c13341baced337eed8b2fe880731712b2c25adce98256d4e",
+      "matching_production_versions": []
+    },
+    "20261206112000_staff_without_mfa.sql": {
+      "sha256": "a10565221688d11b000ccda2af28346b2b6c2a466c3103bb7e9d53619906c43c",
+      "matching_production_versions": []
+    },
+    "20261206113000_staff_shipment_controls.sql": {
+      "sha256": "da925d382234907ec29daa288a98fa15f3b92daca91fbaa2ecc3d25a6575951c",
+      "matching_production_versions": []
+    },
+    "20261206114000_hide_terminal_shipments_from_staff.sql": {
+      "sha256": "cd138ad2477dd28268fd87941292582044fd985eff5e22525d9778ab5d0bbc49",
+      "matching_production_versions": []
+    },
+    "20261206120000_delete_own_account.sql": {
+      "sha256": "f69dc62ea741a989c8d4b9774e8bacdbd640531d6d40e5b5d695707eadd524fd",
+      "matching_production_versions": []
+    },
+    "20261208140000_configurable_star_threshold.sql": {
+      "sha256": "9c89873326c5142197e5fc8f856bbb75c37f445b95ddd3e49922b06c2634979b",
+      "matching_production_versions": [
+        "20261208123121"
+      ]
+    },
+    "20261209190000_business_finance_tracking.sql": {
+      "sha256": "1f0e5da438804b2f22bcdc4cf4bd13779a03cc2178b14bc4aa818448e0dc1773",
+      "matching_production_versions": [
+        "20261208232307"
+      ]
+    },
+    "20261209200000_enforce_aal2_for_admin_receipt_and_rejected_access.sql": {
+      "sha256": "7286194f71485ab54d295dc3822519ef69ff2e8946789088f6c4c133a2f7ca6e",
+      "matching_production_versions": []
+    },
+    "20261209201000_revoke_anon_access_to_private_customer_records.sql": {
+      "sha256": "24d34debe9c874ea5f7f6faa038f80a0ceb96c5a4c2ee71f478fc38042b5505e",
+      "matching_production_versions": []
+    },
+    "20261209202000_enable_rls_photo_retention_checks.sql": {
+      "sha256": "a9de7077f7521c61f2da9faf4fced748fae8218ca86529f83df65329923b7ac4",
+      "matching_production_versions": []
+    },
+    "20261209203000_revoke_client_execute_on_trigger_functions.sql": {
+      "sha256": "ba4d143f4a77cdedd069ae783bec8f5cdc1379f911eeea3a739d89ea6a6e2917",
+      "matching_production_versions": []
+    },
+    "20261209210000_fix_customer_account_deletion_shipment_requests.sql": {
+      "sha256": "eca9dcf1251ad94a397d31d04a58e874effc226a7449aff7bd4db25638981652",
+      "matching_production_versions": []
+    },
+    "20261209211000_harden_customer_account_deletion_audit_refs.sql": {
+      "sha256": "2bb88864b5d4690959ff59aacc3f65ebcb9203dea558794730dab4250eb2bf56",
+      "matching_production_versions": []
+    },
+    "20261209212000_fix_photo_cleanup_audit_id_generation.sql": {
+      "sha256": "b3515ac59d4f5927a8e5e6994bb70c63660689b804dc8e36ae36ae5229492274",
+      "matching_production_versions": []
+    },
+    "20261209213000_enforce_payment_permission_and_aal2.sql": {
+      "sha256": "9e37d01d5f7f1fe58d7d17c6da27e302969df3bd758d31d5a7b3d13256d78cc7",
+      "matching_production_versions": []
+    },
+    "20261209214000_limit_payment_issue_report_update_columns.sql": {
+      "sha256": "1f26a774069544c3e804cc2a7802b3e834d4d8c469c1cf1029fb0f593234ecfd",
+      "matching_production_versions": []
+    },
+    "20261209215000_block_account_deletion_until_photo_cleanup.sql": {
+      "sha256": "33e903812aa7e13af52f9dbda8a572a2175413367122805f7fe41c9ef50c280a",
+      "matching_production_versions": []
+    },
+    "20261209220000_guard_shipment_history_account_deletion.sql": {
+      "sha256": "7aab3f02d390c4e890b64353b75def177d026f5710b65a881b0d37217789fb9f",
+      "matching_production_versions": []
+    },
+    "20261209221000_guard_account_deletion_shipment_addresses.sql": {
+      "sha256": "90ef09bb3392907ed5e0ace7a4e90dbe1aea494b7260be93ea3e52ab8ce1ddbc",
+      "matching_production_versions": []
+    },
+    "20261209222000_enforce_aal2_for_all_staff_permissions.sql": {
+      "sha256": "e7e52def46f631dcf184388b3193a491954de987f23c52603b3ec3e12a7aed8a",
+      "matching_production_versions": []
+    },
+    "20261209223000_enforce_aal2_for_app_issue_reports.sql": {
+      "sha256": "27e1a129f65e47559bb6c23e05eae4a470e073a9686511bb695092a8a61fee4e",
+      "matching_production_versions": []
+    },
+    "20261209224000_limit_app_issue_report_update_columns.sql": {
+      "sha256": "6c8dd5e55f2011a9bd639b527f1e8c3eb9f49963a8708c8fc0ff57b5db5a8b54",
+      "matching_production_versions": []
+    },
+    "20261209230000_business_staff_select_requires_aal2.sql": {
+      "sha256": "a84597cf50b7a6fd2dfd3276368e936dce4c602a3c2f2ccb78a147859534f9aa",
+      "matching_production_versions": []
+    },
+    "20261210000000_harden_audit_findings.sql": {
+      "sha256": "ad8887036a1c797629e03c1b3ea3fa2375f29bb0056596c8f857d9535fef4e7d",
+      "matching_production_versions": []
+    },
+    "20261210100000_isolate_shipment_operation_finance.sql": {
+      "sha256": "77275f21b98d1ba9ba58a439b2c1ba83df3c38f6e52961831f0f01d1acc0489c",
+      "matching_production_versions": []
+    },
+    "20261210100100_admin_shipment_operation_write_rpc.sql": {
+      "sha256": "5d1d87fac1efaa3a6549ddb12e15d22b48ff25013853678bb8dc58ea7d7c0193",
+      "matching_production_versions": []
+    },
+    "20261210100200_revoke_direct_shipment_finance_reads.sql": {
+      "sha256": "29e5c0b9bb6ab2e4fc44afb14d10a3dead0e4c310b616381b052ea1c77473b61",
+      "matching_production_versions": [
+        "20261210111307"
+      ]
+    },
+    "20261210100300_lock_direct_shipment_operation_writes.sql": {
+      "sha256": "9389ac75957ae86a063fbb0030191bcb6b9ef10147a55209e4643b2a6222d42d",
+      "matching_production_versions": []
+    },
+    "20261210130000_scope_staff_customer_name_lookup.sql": {
+      "sha256": "cc6b6bba2366444f389b0300cabff04ec01167545e8b0dbe67a2bb3b54093654",
+      "matching_production_versions": []
+    },
+    "20261210140000_remove_redundant_public_read_policies.sql": {
+      "sha256": "74a2893f55f5d21e392d823d274bf912f43d01657d928496ca7802f5332fac1c",
+      "matching_production_versions": []
+    },
+    "20261210143000_consolidate_overlapping_rls_policies.sql": {
+      "sha256": "5f19708e594394624f9bc55224d5bfc9b4b72a083693be2085fa7204f418d689",
+      "matching_production_versions": []
+    },
+    "20261210143100_consolidate_star_reward_event_read_policy.sql": {
+      "sha256": "39eb475e9fc29ced81d667c096264dccc81a0d51bdd61bbfc54d1e34ac1307ea",
+      "matching_production_versions": []
+    },
+    "20261210150000_add_photo_retention_checks_primary_key.sql": {
+      "sha256": "d2d40f1a07cd4ac079b4308baa8be876eb127706ebaca872a0481d85e19aa654",
+      "matching_production_versions": [
+        "20261210130219"
+      ]
+    },
+    "20261210170000_revoke_unused_admin_photo_storage_usage_rpc.sql": {
+      "sha256": "606b802cef7d4be0b1742025bfa57fdd5c8cc4f25c7edb53ec30c54edfc75d57",
+      "matching_production_versions": []
+    },
+    "20261210180000_move_rls_permission_helpers_to_private_schema.sql": {
+      "sha256": "00f97e748c37f24480736dc24a8aa80fca703b71fc456f9b77de5e75b9c60c7d",
+      "matching_production_versions": []
+    },
+    "20261210190000_change_admin_role_check_to_invoker_wrapper.sql": {
+      "sha256": "f432fa7ef354501f604a1a8d84c88d8bb6fba878afd26ea91d808dadde0e0967",
+      "matching_production_versions": [
+        "20261210142457"
+      ]
+    },
+    "20261210200000_convert_safe_rpc_wrappers_to_invoker.sql": {
+      "sha256": "9fc3819e08603dc7840e8cd3ce14a8ba8293e59773c7c6c9459140c4bcd252af",
+      "matching_production_versions": [
+        "20261210142616"
+      ]
+    },
+    "20261210210000_revoke_public_execute_private_rls_helpers.sql": {
+      "sha256": "380ba7017cdfcb26790bdda2db3c2ea1a6cb2ad0146c7aeb656e129b46bcf3dc",
+      "matching_production_versions": [
+        "20261210143817"
+      ]
+    },
+    "20261210220000_validate_enabled_payment_method_on_shipment.sql": {
+      "sha256": "d212fab88629529ca52c80fb247ad9dfa16f4e3b935537d7df286592a1b4c24e",
+      "matching_production_versions": []
+    },
+    "20261210221000_preserve_shipment_weight_validation.sql": {
+      "sha256": "5e82a1322434cf86621ea5d8ea14137dd72cdedee4539b9a94fe6b1a17936112",
+      "matching_production_versions": []
+    },
+    "20261210230000_harden_customer_payment_issue_report_insert.sql": {
+      "sha256": "fc33de180f1b056c81964f109c553242dfe9afb610ca03650dee91515aa413e0",
+      "matching_production_versions": [
+        "20261210161004"
+      ]
+    },
+    "20261210233000_allow_payment_staff_permission_assignment.sql": {
+      "sha256": "74433321dae9218c252ed3a7e9a52d662558d104c8835107a5046dc8dcb16bbd",
+      "matching_production_versions": [
+        "20261210161041"
+      ]
+    },
+    "20261211090000_harden_paid_shipment_weighing_immutability.sql": {
+      "sha256": "052b908c3dbc7bd7e45e4813da1f1450f76ac9769eadaf9d282071e5658c51c5",
+      "matching_production_versions": [
+        "20261210161616"
+      ]
+    },
+    "20261211100000_add_minimal_admin_action_audit.sql": {
+      "sha256": "767ae285af763243423f790a221052a220bf65dac987a98800422403b997b8ea",
+      "matching_production_versions": [
+        "20261210163152"
+      ]
+    },
+    "20261211110000_restrict_customer_garment_photo_reads.sql": {
+      "sha256": "f821ad0db73d978598fbc5ddeec795a50cec47dd1dedb80f9b40b8c9c80f3b07",
+      "matching_production_versions": [
+        "20261210163856"
+      ]
+    },
+    "20261211120000_restrict_customer_payment_evidence_reads.sql": {
+      "sha256": "ad9814e5cba343c191449412219165cc8cdd17a86165f70e4dd1709b720c7217",
+      "matching_production_versions": [
+        "20261210164003"
+      ]
+    },
+    "20261211130000_block_account_deletion_with_owned_storage_objects.sql": {
+      "sha256": "fc744b6fb28da018dc15fab7cc705315c7eb2db2929a97e54545cf9680d2ba71",
+      "matching_production_versions": []
+    },
+    "20261211140000_require_payment_proof_by_method.sql": {
+      "sha256": "2788daec5d533b8ee2822a8802dd24b06448ef63426872c0ca600f35d2fc5390",
+      "matching_production_versions": []
+    },
+    "20261211150000_adjust_payment_proof_upload_and_legacy.sql": {
+      "sha256": "51ec8a47d6c4a73f949dfaaa9258b141e213d9a74c5767801112fb1a731c0279",
+      "matching_production_versions": []
+    },
+    "20261211160000_enforce_method_specific_payment_proof_trigger.sql": {
+      "sha256": "655521caad7f1556f2d8eafd3770c03f81be3a9f0de673db7963a393498ce7d2",
+      "matching_production_versions": []
+    },
+    "20261211170000_fix_customer_receipt_read_policy_permissions.sql": {
+      "sha256": "66cb110fc62daecbc8d9147c28df3ed21e1c327ab78b080379cc4f0c50f90aa9",
+      "matching_production_versions": []
+    },
+    "20261211200000_restrict_payment_evidence_upload_paths.sql": {
+      "sha256": "69a93b074a63bd2d1a42025b2f2dc06cc3bf8def5fbfa8f81e3f725d6be41fd2",
+      "matching_production_versions": [
+        "20261210184010"
+      ]
+    },
+    "20261212010000_allow_customer_cleanup_unreferenced_payment_evidence.sql": {
+      "sha256": "1b27ea2fe042cbc13a4f34222e8014505b1a8e95fee23a49f342ccca3c5c1368",
+      "matching_production_versions": [
+        "20261210215143"
+      ]
+    },
+    "20261212020000_allow_customer_cleanup_unreferenced_garment_uploads.sql": {
+      "sha256": "836fb5c2272966fcd8ff6667e052f679ded47714ea54552d3c29116ab7859f65",
+      "matching_production_versions": [
+        "20261210222147"
+      ]
+    },
+    "20261212030000_optimize_admin_action_audit_rls.sql": {
+      "sha256": "8c7513c09f296dff3ca808b6e7c6bd14bafdac1b9fbf143dfab904eb9f45d027",
+      "matching_production_versions": [
+        "20261210222632"
+      ]
+    },
+    "20261213012130_staff_guard_before_catalog_weighing.sql": {
+      "sha256": "0608817c2ad8cbc5536d0be3008629632e43c06cc471dac80216678f4780cbd1",
+      "matching_production_versions": [
+        "20261213012130"
+      ]
+    },
+    "20261213033000_preserve_approved_net_weighing.sql": {
+      "sha256": "3174091de02c2eeb79bf36df28dbde541bc82c2df638eae12823952863f6b2d0",
+      "matching_production_versions": [
+        "20261213012826"
+      ]
+    }
+  }
+}

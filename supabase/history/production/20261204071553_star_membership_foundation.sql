@@ -1,0 +1,12 @@
+create table public.star_memberships(user_id uuid primary key references auth.users(id) on delete cascade,enabled boolean not null default true,expires_at timestamptz,updated_at timestamptz not null default now());
+alter table public.star_memberships enable row level security;
+revoke all on public.star_memberships from public,anon,authenticated;
+grant select on public.star_memberships to authenticated;
+grant insert(user_id,enabled,expires_at),update(enabled,expires_at) on public.star_memberships to authenticated;
+create policy star_own_read on public.star_memberships for select to authenticated using(user_id=(select auth.uid()));
+create policy star_admin_read on public.star_memberships for select to authenticated using((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid())));
+create policy star_admin_insert on public.star_memberships for insert to authenticated with check((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid())));
+create policy star_admin_update on public.star_memberships for update to authenticated using((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid()))) with check((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid())));
+create function public.audit_star_membership() returns trigger language plpgsql security definer set search_path='' as $$ begin new.updated_at:=now();insert into public.settings_audit(actor,old_values,new_values) values(auth.uid(),case when TG_OP='INSERT' then '{}'::jsonb else to_jsonb(old) end,to_jsonb(new));return new;end $$;
+revoke all on function public.audit_star_membership() from public,anon,authenticated;
+create trigger audit_star_membership before insert or update on public.star_memberships for each row execute function public.audit_star_membership();

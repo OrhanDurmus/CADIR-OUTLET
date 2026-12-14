@@ -1,0 +1,1 @@
+alter table public.shipment_operations add column actual_items jsonb check(actual_items is null or jsonb_typeof(actual_items)='object'); create policy admin_read_shipment_items on public.shipment_items for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid())));

@@ -1,0 +1,1 @@
+create policy profiles_admin_read on public.profiles for select to authenticated using ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid())));

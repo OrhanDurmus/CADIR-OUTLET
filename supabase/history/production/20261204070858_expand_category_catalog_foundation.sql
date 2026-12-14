@@ -1,0 +1,17 @@
+alter table public.clothing_categories add column unit_price numeric(10,2) check(unit_price>=0);
+update public.clothing_categories c set unit_price=case c.code when 'women' then s.women_price when 'men' then s.men_price when 'children' then s.children_price when 'mixed' then s.mixed_price end from public.business_settings s;
+alter table public.clothing_categories alter column unit_price set not null;
+alter table public.clothing_categories drop constraint clothing_categories_code_check;
+alter table public.clothing_categories add constraint category_code_format check(code ~ '^[a-z][a-z0-9_-]{0,63}$');
+grant insert(code,label,enabled,sort_order,unit_price) on public.clothing_categories to authenticated;
+create policy category_admin_insert on public.clothing_categories for insert to authenticated with check ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid())));
+create trigger audit_category_creation after insert on public.clothing_categories for each row execute function public.audit_payment_insert();
+create table public.shipment_items(id uuid primary key default gen_random_uuid(),shipment_id uuid not null references public.shipments(id) on delete cascade,category_code text not null references public.clothing_categories(code),category_label text not null,weight_kg numeric(8,2) not null check(weight_kg>0),unit_price numeric(10,2) not null check(unit_price>=0),line_total numeric generated always as (weight_kg*unit_price) stored,unique(shipment_id,category_code));
+alter table public.shipment_items enable row level security;
+revoke all on public.shipment_items from anon,authenticated;
+grant select on public.shipment_items to authenticated;
+create policy own_items_read on public.shipment_items for select to authenticated using(exists(select 1 from public.shipments s where s.id=shipment_id and s.user_id=(select auth.uid())));
+insert into public.shipment_items(shipment_id,category_code,category_label,weight_kg,unit_price) select s.id,v.code,coalesce(s.category_labels->>v.code,c.label),v.kg,v.price from public.shipments s cross join lateral (values ('women',s.women_kg,s.women_price),('men',s.men_kg,s.men_price),('children',s.children_kg,s.children_price),('mixed',s.mixed_kg,s.mixed_price)) v(code,kg,price) join public.clothing_categories c on c.code=v.code where v.kg>0;
+create function public.capture_legacy_items() returns trigger language plpgsql security definer set search_path='' as $$ begin insert into public.shipment_items(shipment_id,category_code,category_label,weight_kg,unit_price) select new.id,v.code,new.category_labels->>v.code,v.kg,v.price from (values ('women',new.women_kg,new.women_price),('men',new.men_kg,new.men_price),('children',new.children_kg,new.children_price),('mixed',new.mixed_kg,new.mixed_price)) v(code,kg,price) where v.kg>0;return new;end $$;
+revoke all on function public.capture_legacy_items() from public,anon,authenticated;
+create trigger capture_legacy_items after insert on public.shipments for each row execute function public.capture_legacy_items();

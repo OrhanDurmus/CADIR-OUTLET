@@ -1,0 +1,75 @@
+{
+  "server_major": 17,
+  "sections": [
+    {
+      "section": "buckets",
+      "entries": 3,
+      "md5": "ca95ec105e393d7462f3ad06c99d8def"
+    },
+    {
+      "section": "column_grants",
+      "entries": 78,
+      "md5": "b0fde3955ef794603428c43a11944c77"
+    },
+    {
+      "section": "columns",
+      "entries": 228,
+      "md5": "be587aff16268f86d952b04567989793"
+    },
+    {
+      "section": "constraints",
+      "entries": 152,
+      "md5": "cd2dd4767034166bfd911c2ec0fb4e32"
+    },
+    {
+      "section": "function_grants",
+      "entries": 120,
+      "md5": "35f759eddbce07ae05f280e145b6e4fd"
+    },
+    {
+      "section": "functions",
+      "entries": 53,
+      "md5": "a4a131d4f2f04a0a134f52c8362df77f"
+    },
+    {
+      "section": "indexes",
+      "entries": 59,
+      "md5": "99cbf6dd6c473ab101778925781faa05"
+    },
+    {
+      "section": "policies",
+      "entries": 66,
+      "md5": "2d7ffe6a03708bba517eadaf8dcb05dd"
+    },
+    {
+      "section": "relation_grants",
+      "entries": 567,
+      "md5": "6bcfc5b567c568f5bbe8e47d77d92757"
+    },
+    {
+      "section": "relations",
+      "entries": 35,
+      "md5": "237d2fb23106374c0d77be681676c8d2"
+    },
+    {
+      "section": "schemas",
+      "entries": 2,
+      "md5": "623e0e6a038269e85079f06324be82f6"
+    },
+    {
+      "section": "sequences",
+      "entries": 5,
+      "md5": "344a49a17939233075ef0d50751507dd"
+    },
+    {
+      "section": "storage_rls",
+      "entries": 2,
+      "md5": "94a075e613df4c52e2c039ffe0d952e0"
+    },
+    {
+      "section": "triggers",
+      "entries": 31,
+      "md5": "6b01ac7171656968aa189cdb7635791d"
+    }
+  ]
+}

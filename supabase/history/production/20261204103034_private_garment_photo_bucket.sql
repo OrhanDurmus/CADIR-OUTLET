@@ -1,0 +1,1 @@
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values ('garment-photos','garment-photos',false,1048576,array['image/jpeg','image/webp']);

@@ -1,0 +1,1 @@
+alter table public.app_content add column if not exists signup_contract_text text not null default '';

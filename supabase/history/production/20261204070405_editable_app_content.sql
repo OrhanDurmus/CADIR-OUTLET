@@ -1,0 +1,11 @@
+create table public.app_content(id boolean primary key default true check(id), eyebrow text not null default 'YENİDEN HAYAT BULSUN', headline text not null default 'Her Kıyafetin Bir Değeri Var.', description text not null default 'Kullanmadığın kıyafetleri gönder, ödemeni al.', contact_email text, contact_phone text, announcement text not null default '', maintenance_mode boolean not null default false, maintenance_message text not null default 'Şu anda bakım çalışması yapıyoruz.', check(char_length(headline)<=160),check(char_length(description)<=1000),check(char_length(announcement)<=2000));
+insert into public.app_content(id) values(true);
+alter table public.app_content enable row level security;
+revoke all on public.app_content from anon,authenticated;
+grant select on public.app_content to anon,authenticated;
+grant update(eyebrow,headline,description,contact_email,contact_phone,announcement,maintenance_mode,maintenance_message) on public.app_content to authenticated;
+create policy content_read on public.app_content for select to anon,authenticated using(true);
+create policy content_admin_update on public.app_content for update to authenticated using ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid()))) with check ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid())));
+create trigger audit_content after update on public.app_content for each row execute function public.audit_business_settings();
+create function public.check_maintenance() returns trigger language plpgsql security invoker set search_path='' as $$ begin if exists(select 1 from public.app_content where maintenance_mode) then raise exception 'Bakım nedeniyle gönderi kabul edilmiyor';end if;return new;end $$;
+create trigger check_maintenance before insert on public.shipments for each row execute function public.check_maintenance();

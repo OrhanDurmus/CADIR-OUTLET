@@ -1,0 +1,12 @@
+create table public.business_settings(id boolean primary key default true check(id), minimum_kg numeric(8,2) not null default 3 check(minimum_kg>0), maximum_kg numeric(8,2) check(maximum_kg>=minimum_kg), women_price numeric(10,2) not null default 125 check(women_price>=0), men_price numeric(10,2) not null default 125 check(men_price>=0), children_price numeric(10,2) not null default 120 check(children_price>=0), mixed_price numeric(10,2) not null default 150 check(mixed_price>=0), accepting_shipments boolean not null default true);
+insert into public.business_settings(id) values(true);
+alter table public.business_settings enable row level security;
+revoke all on public.business_settings from anon,authenticated;
+grant select on public.business_settings to anon,authenticated;
+create policy read_settings on public.business_settings for select to anon,authenticated using(true);
+alter table public.shipments add column women_price numeric(10,2) not null default 125, add column men_price numeric(10,2) not null default 125, add column children_price numeric(10,2) not null default 120, add column mixed_price numeric(10,2) not null default 150;
+alter table public.shipments drop column estimated_total;
+alter table public.shipments add column estimated_total numeric generated always as (women_kg*women_price+men_kg*men_price+children_kg*children_price+mixed_kg*mixed_price) stored;
+do $$ declare r record; begin for r in select conname from pg_constraint where conrelid='public.shipments'::regclass and contype='c' and pg_get_constraintdef(oid) like '%women_kg + men_kg%' loop execute format('alter table public.shipments drop constraint %I',r.conname); end loop; end $$;
+create function public.apply_shipment_settings() returns trigger language plpgsql security invoker set search_path='' as $$ declare s public.business_settings%rowtype; w numeric; begin select * into strict s from public.business_settings where id=true; w:=new.women_kg+new.men_kg+new.children_kg+new.mixed_kg; if not s.accepting_shipments or w<s.minimum_kg or (s.maximum_kg is not null and w>s.maximum_kg) then raise exception 'Gönderim koşulları karşılanmadı'; end if; new.women_price:=s.women_price;new.men_price:=s.men_price;new.children_price:=s.children_price;new.mixed_price:=s.mixed_price;return new;end $$;
+create trigger shipment_settings before insert on public.shipments for each row execute function public.apply_shipment_settings();

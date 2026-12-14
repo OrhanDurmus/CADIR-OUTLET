@@ -1,0 +1,37 @@
+name: Verify Supabase schema rebuild
+
+on:
+  push:
+    branches: [qa/mobile-release-readiness]
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/supabase-rebuild.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    if: github.ref == 'refs/heads/qa/mobile-release-readiness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      CI: 'true'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify archived SQL digests
+        run: python3 supabase/verification/verify-history.py
+      - name: Start empty local Supabase
+        run: npx --yes supabase@2.122.1 db start
+      - name: Reset from only the active migration
+        run: npx --yes supabase@2.122.1 db reset --local --no-seed
+      - name: Compare application schema with production fingerprints
+        run: python3 supabase/verification/verify.py supabase_db_cadir-migration-check --assert-empty
+      - name: Stop local Supabase
+        if: always()
+        run: npx --yes supabase@2.122.1 stop --no-backup

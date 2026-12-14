@@ -1,0 +1,15 @@
+create table public.profiles(user_id uuid primary key references auth.users(id) on delete cascade, full_name text not null check(char_length(full_name) between 1 and 120), phone text check(char_length(phone)<=30));
+create table public.addresses(id uuid primary key default gen_random_uuid(),user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,label text not null check(char_length(label) between 1 and 80),city text not null,district text not null,address text not null check(char_length(address) between 1 and 500),unique(id,user_id));
+create table public.shipments(id uuid primary key default gen_random_uuid(),user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,address_id uuid not null,created_at timestamptz not null default now(),women_kg numeric(8,2) not null default 0 check(women_kg>=0),men_kg numeric(8,2) not null default 0 check(men_kg>=0),children_kg numeric(8,2) not null default 0 check(children_kg>=0),mixed_kg numeric(8,2) not null default 0 check(mixed_kg>=0),estimated_total numeric generated always as (women_kg*125+men_kg*125+children_kg*120+mixed_kg*150) stored,payment_method text not null check(payment_method in ('Banka havalesi','PTT havale','BİM alışveriş kartı')),cancelled boolean not null default false,check(women_kg+men_kg+children_kg+mixed_kg>=3),foreign key(address_id,user_id) references public.addresses(id,user_id));
+create index on public.addresses(user_id);create index on public.shipments(user_id);
+alter table public.profiles enable row level security;alter table public.addresses enable row level security;alter table public.shipments enable row level security;
+revoke all on public.profiles,public.addresses,public.shipments from anon,authenticated;
+grant select,insert,update on public.profiles,public.addresses to authenticated;
+grant select on public.shipments to authenticated;
+grant insert(address_id,women_kg,men_kg,children_kg,mixed_kg,payment_method) on public.shipments to authenticated;
+grant update(cancelled) on public.shipments to authenticated;
+create policy own_profile on public.profiles for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);
+create policy own_address on public.addresses for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);
+create policy own_shipment_read on public.shipments for select to authenticated using ((select auth.uid())=user_id);
+create policy own_shipment_create on public.shipments for insert to authenticated with check ((select auth.uid())=user_id and not cancelled);
+create policy own_shipment_cancel on public.shipments for update to authenticated using ((select auth.uid())=user_id and not cancelled) with check ((select auth.uid())=user_id and cancelled);

@@ -1,0 +1,1 @@
+revoke execute on function public.submit_catalog_shipment(uuid,text,jsonb),public.submit_catalog_shipment_once(uuid,uuid,text,jsonb) from public,anon,authenticated; revoke insert on public.shipments from public,anon,authenticated; revoke insert(address_id,women_kg,men_kg,children_kg,mixed_kg,payment_method) on public.shipments from public,anon,authenticated;

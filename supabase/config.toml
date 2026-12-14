@@ -1,0 +1,13 @@
+project_id = "cadir-migration-check"
+
+[api]
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+
+[db]
+major_version = 17
+port = 54322
+shadow_port = 54320
+
+[db.seed]
+enabled = false

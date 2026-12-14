@@ -1,0 +1,1 @@
+create policy "Customers read own payment issue reports" on public.payment_issue_reports for select to authenticated using (user_id = (select auth.uid()));

@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS receipt_admin_read ON storage.objects;

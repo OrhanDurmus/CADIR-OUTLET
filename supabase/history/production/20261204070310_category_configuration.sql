@@ -1,0 +1,12 @@
+create table public.clothing_categories(code text primary key check(code in ('women','men','children','mixed')),label text not null check(char_length(label) between 1 and 120),enabled boolean not null default true,sort_order integer not null);
+insert into public.clothing_categories(code,label,sort_order) values ('women','Kadın giyim',1),('men','Erkek giyim',2),('children','Çocuk giyim',3),('mixed','Karışık tekstil',4);
+alter table public.clothing_categories enable row level security;
+revoke all on public.clothing_categories from anon,authenticated;
+grant select on public.clothing_categories to anon,authenticated;
+grant update(label,enabled,sort_order) on public.clothing_categories to authenticated;
+create policy category_read on public.clothing_categories for select to anon,authenticated using(true);
+create policy category_admin_update on public.clothing_categories for update to authenticated using ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid()))) with check ((select auth.jwt()->>'aal')='aal2' and exists(select 1 from public.business_admins where user_id=(select auth.uid())));
+alter table public.shipments add column category_labels jsonb not null default '{"women":"Kadın giyim","men":"Erkek giyim","children":"Çocuk giyim","mixed":"Karışık tekstil"}';
+create function public.validate_categories() returns trigger language plpgsql security invoker set search_path='' as $$ begin if exists(select 1 from public.clothing_categories c where not c.enabled and case c.code when 'women' then new.women_kg when 'men' then new.men_kg when 'children' then new.children_kg when 'mixed' then new.mixed_kg end >0) then raise exception 'Pasif kategori ile gönderim yapılamaz'; end if; select jsonb_object_agg(code,label) into new.category_labels from public.clothing_categories;return new;end $$;
+create trigger validate_categories before insert on public.shipments for each row execute function public.validate_categories();
+create trigger audit_categories after update on public.clothing_categories for each row execute function public.audit_business_settings();
