@@ -14,7 +14,7 @@ ALTER SCHEMA public OWNER TO "pg_database_owner";
 
 -- Tables, columns, constraints and indexes
 CREATE TABLE private.photo_cleanup_audit (
-  "id" bigint GENERATED ALWAYS AS IDENTITY (SEQUENCE NAME private.photo_cleanup_audit_id_seq INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854776000 START WITH 1 CACHE 1 NO CYCLE) NOT NULL,
+  "id" bigint GENERATED ALWAYS AS IDENTITY (SEQUENCE NAME private.photo_cleanup_audit_id_seq INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1 NO CYCLE) NOT NULL,
   "object_path" text NOT NULL,
   "reason" text NOT NULL,
   "outcome" text NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE private.photo_cleanup_audit (
 CREATE TABLE private.photo_retention_checks (
   "checked_at" timestamp with time zone DEFAULT now() NOT NULL,
   "eligible_in_batch" integer NOT NULL,
-  "id" bigint GENERATED ALWAYS AS IDENTITY (SEQUENCE NAME private.photo_retention_checks_id_seq INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854776000 START WITH 1 CACHE 1 NO CYCLE) NOT NULL
+  "id" bigint GENERATED ALWAYS AS IDENTITY (SEQUENCE NAME private.photo_retention_checks_id_seq INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1 NO CYCLE) NOT NULL
 );
 CREATE TABLE public.account_suspension_requests (
   "id" uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -53,7 +53,7 @@ CREATE TABLE public.addresses (
   "address" text NOT NULL
 );
 CREATE TABLE public.admin_action_audit (
-  "id" bigint GENERATED ALWAYS AS IDENTITY (SEQUENCE NAME public.admin_action_audit_id_seq INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854776000 START WITH 1 CACHE 1 NO CYCLE) NOT NULL,
+  "id" bigint GENERATED ALWAYS AS IDENTITY (SEQUENCE NAME public.admin_action_audit_id_seq INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1 NO CYCLE) NOT NULL,
   "occurred_at" timestamp with time zone DEFAULT now() NOT NULL,
   "actor" uuid,
   "source_table" text NOT NULL,
@@ -189,7 +189,7 @@ CREATE TABLE public.profiles (
   "phone" text
 );
 CREATE TABLE public.settings_audit (
-  "id" bigint GENERATED ALWAYS AS IDENTITY (SEQUENCE NAME public.settings_audit_id_seq INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854776000 START WITH 1 CACHE 1 NO CYCLE) NOT NULL,
+  "id" bigint GENERATED ALWAYS AS IDENTITY (SEQUENCE NAME public.settings_audit_id_seq INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1 NO CYCLE) NOT NULL,
   "actor" uuid,
   "changed_at" timestamp with time zone DEFAULT now() NOT NULL,
   "old_values" jsonb NOT NULL,
@@ -291,7 +291,7 @@ CREATE TABLE public.star_reward_balances (
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 CREATE TABLE public.star_reward_events (
-  "id" bigint GENERATED ALWAYS AS IDENTITY (SEQUENCE NAME public.star_reward_events_id_seq INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854776000 START WITH 1 CACHE 1 NO CYCLE) NOT NULL,
+  "id" bigint GENERATED ALWAYS AS IDENTITY (SEQUENCE NAME public.star_reward_events_id_seq INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1 NO CYCLE) NOT NULL,
   "shipment_id" uuid NOT NULL,
   "user_id" uuid NOT NULL,
   "gross_kg" numeric NOT NULL,
