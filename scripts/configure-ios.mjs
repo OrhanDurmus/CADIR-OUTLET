@@ -21,10 +21,12 @@ if (!plist.includes('<key>NSCameraUsageDescription</key>')) {
 }
 
 if (!plist.includes('<key>NSPhotoLibraryUsageDescription</key>')) {
-  plist = plist.replace(/<\/dict>\s*<\/plist>$/, `\t<key>NSPhotoLibraryUsageDescription</key>
+  const closing = plist.lastIndexOf('</dict>');
+  if (closing < 0) throw new Error('Info.plist root dictionary is missing');
+  const libraryUsage = `\t<key>NSPhotoLibraryUsageDescription</key>
 \t<string>Çadır Outlet, kıyafet fotoğrafları ve bildirim ekleri için sizin seçtiğiniz fotoğrafları yükler.</string>
-</dict>
-</plist>`);
+`;
+  plist = plist.slice(0, closing) + libraryUsage + plist.slice(closing);
 }
 
 if (!plist.includes('CFBundleURLTypes')) {

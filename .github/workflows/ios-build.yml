@@ -65,7 +65,10 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
-          test -f build/Build/Products/Release-iphoneos/App.app/PrivacyInfo.xcprivacy
+          app=build/Build/Products/Release-iphoneos/App.app
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
+          plutil -extract NSCameraUsageDescription raw "$app/Info.plist"
+          plutil -extract NSPhotoLibraryUsageDescription raw "$app/Info.plist"
       - name: Package simulator app
         run: |
           cd build/Build/Products/Debug-iphonesimulator
