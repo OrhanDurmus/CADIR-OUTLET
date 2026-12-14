@@ -1,6 +1,23 @@
 -- CADIR-OUTLET application schema captured from the production catalog.
 -- Fresh Supabase PostgreSQL 17 databases only. Existing deployments retain their migration history.
 -- Contains schema and private bucket configuration. Auth, Storage objects and application rows are excluded.
+DO $bootstrap$
+BEGIN
+  IF pg_catalog.to_regclass('public.business_settings') IS NOT NULL
+     OR pg_catalog.to_regclass('public.profiles') IS NOT NULL
+     OR pg_catalog.to_regclass('public.shipments') IS NOT NULL
+     OR pg_catalog.to_regclass('private.photo_cleanup_audit') IS NOT NULL THEN
+    RAISE EXCEPTION 'CADIR bootstrap is only for an empty local database';
+  END IF;
+
+  IF pg_catalog.to_regclass('supabase_migrations.schema_migrations') IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations) THEN
+      RAISE EXCEPTION 'CADIR bootstrap refuses an existing migration history';
+    END IF;
+  END IF;
+END
+$bootstrap$;
+
 SET search_path = public, extensions;
 SET check_function_bodies = off;
 

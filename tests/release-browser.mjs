@@ -175,6 +175,24 @@ function status() {}
   assert.equal(financeRetry.writes[0].id, financeRetry.writes[1].id);
   assert.deepEqual(financeRetry.writes[1].options, { onConflict: 'id', ignoreDuplicates: true });
   console.log('Finance form keeps one request ID across double submission and network retry');
+  await page.goto(origin);
+  await page.waitForFunction(() => settingsReady);
+  const navigated = page.waitForURL('**/hesap-silme.html');
+  await page.evaluate(() => {
+    account = { id: 'fixture-customer' };
+    window.confirm = () => true;
+    window.alert = () => {};
+    db.rpc = async () => ({ error: new Error('Linked shipment must be reviewed') });
+    void deleteAccount();
+  });
+  await navigated;
+  await page.getByText('Hesap silme destek kanalı henüz yapılandırılmadı.').waitFor();
+  Object.assign(fixtures.app_content[0], { contact_email: 'qa-support@example.com' });
+  await page.reload();
+  const support = page.getByRole('link', { name: 'Hesap silme talebi e-postası aç' });
+  await support.waitFor();
+  assert.match(await support.getAttribute('href'), /^mailto:qa-support@example\.com\?subject=/);
+  console.log('Blocked deletion opens the public support route and displays only configured contact details');
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();

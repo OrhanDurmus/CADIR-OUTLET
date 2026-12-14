@@ -1,11 +1,11 @@
 const ROOT = new URL('./', self.location.href);
-const CACHE = 'cadir-pwa-v54';
+const CACHE = 'cadir-pwa-v55';
 const ASSETS = [
   './', './admin.html', './logo.svg', './manifest.webmanifest',
   './app-config.js', './native-auth.js', './scripts/vendor/supabase.js',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
   './scripts/customer-disposition-v2.js', './scripts/admin-disposition.js?v=20261211a',
-  './scripts/admin-staff.js', './scripts/admin-finance.js',
+  './scripts/admin-staff.js', './scripts/admin-finance.js?v=20261214b',
   './scripts/admin-ui.js?v=20261211-light3', './scripts/vendor/zxing-0.23.0.min.js',
   './scripts/admin-barcode.js?v=20261212b'
 ].map(path => new URL(path, ROOT).href);

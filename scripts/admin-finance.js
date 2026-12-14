@@ -4,6 +4,36 @@
   const money = n => Number(n || 0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺';
   const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(new Date());
   let entries = [], revenue = 0, channel = null;
+  let refreshTimer, refreshGeneration = 0;
+  const canRefresh = () => window.businessAdminMode && !document.getElementById('dashboard')?.hidden;
+  function refreshSoon() {
+    if (!canRefresh()) return;
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => {
+      if (canRefresh()) refresh().catch(() => {});
+    }, 150);
+  }
+  function stopRealtime() {
+    refreshGeneration++;
+    clearTimeout(refreshTimer);
+    if (!channel) return;
+    const oldChannel = channel;
+    channel = null;
+    void db.removeChannel(oldChannel);
+  }
+  function startRealtime() {
+    if (channel || !canRefresh()) return;
+    channel = db.channel('cadir:finance', { config: { private: true } });
+    channel.on('broadcast', { event: 'changed' }, refreshSoon).subscribe((status, error) => {
+      if (status === 'SUBSCRIBED') refreshSoon();
+      if (status === 'CHANNEL_ERROR' && !error?.message?.includes('permission')) refreshSoon();
+    });
+  }
+  window.stopCadirFinanceRealtime = stopRealtime;
+  window.addEventListener('online', () => { startRealtime(); refreshSoon(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { startRealtime(); refreshSoon(); }
+  });
   const make = (tag, text, cls) => { const n=document.createElement(tag); if(text!==undefined)n.textContent=text; if(cls)n.className=cls; return n; };
   const panel = make('section'); panel.className='finance-extra'; panel.style.cssText='padding:16px;margin-top:16px';
   const heading=make('h3','İşletme finans kayıtları'); panel.append(heading);
@@ -81,7 +111,7 @@
     history.replaceChildren();renderRows(history,entries.slice().sort((a,b)=>String(b.entry_date).localeCompare(String(a.entry_date))));
     report.replaceChildren();const from=input(report,'Başlangıç tarihi','date',today.slice(0,7)+'-01'),to=input(report,'Bitiş tarihi','date',today);const out=make('div');report.append(out);const renderPeriod=()=>{out.replaceChildren();const rows=entries.filter(x=>x.entry_date>=from.value&&x.entry_date<=to.value);const paid=rows.reduce((n,x)=>n+Number(x.paid_amount),0),sum=rows.reduce((n,x)=>n+Number(x.total_amount),0);out.append(make('p',rows.length+' kayıt · Toplam '+money(sum)+' · Ödenen '+money(paid)));};from.onchange=to.onchange=renderPeriod;renderPeriod();const csv=make('button','Finans kayıtlarını CSV indir');csv.type='button';csv.onclick=()=>{const rows=[['Tür','Açıklama','Tedarikçi','Miktar','Birim','Birim maliyet','Toplam','Ödenen','Tarih','Ödeme yöntemi','Not'],...entries.map(x=>[x.entry_type,x.description,x.supplier||'',x.quantity,x.unit,x.unit_cost,x.total_amount,x.paid_amount,x.entry_date,x.payment_method||'',x.notes||''])];const data='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');const a=make('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download='cadir-finans-'+today+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};report.append(csv);
   }
-  async function refresh(){const [e,o]=await Promise.all([db.from('business_finance_entries').select('*').order('entry_date',{ascending:false}),db.rpc('admin_shipment_operations')]);if(e.error)throw e.error;if(o.error)throw o.error;entries=e.data||[];revenue=(o.data||[]).filter(x=>x.payment_status==='paid'&&x.stage!=='rejected').reduce((n,x)=>n+Number(x.approved_amount||0),0);render();}
+  async function refresh(){const generation=++refreshGeneration;const [e,o]=await Promise.all([db.from('business_finance_entries').select('*').order('entry_date',{ascending:false}),db.rpc('admin_shipment_operations')]);if(generation!==refreshGeneration)return;if(e.error)throw e.error;if(o.error)throw o.error;entries=e.data||[];revenue=(o.data||[]).filter(x=>x.payment_status==='paid'&&x.stage!=='rejected').reduce((n,x)=>n+Number(x.approved_amount||0),0);render();}
   const financeSectionsObserver = new MutationObserver(() => {
     const targets = [...root.querySelectorAll(':scope > section')].filter(node => !node.dataset.collapsible);
     for (const section of targets) {
@@ -131,9 +161,7 @@
   });
   financeSectionsObserver.observe(root,{childList:true,subtree:true});
   const original=typeof loadStatistics==='function'?loadStatistics:null;
-  if(original){window.loadStatistics=async function(...args){const result=await original.apply(this,args);if(!panel.isConnected)root.append(panel);await refresh();return result;};}
+  if(original){window.loadStatistics=async function(...args){const result=await original.apply(this,args);if(!panel.isConnected)root.append(panel);startRealtime();await refresh();return result;};}
   const refreshButton=make('button','Finans kayıtlarını yenile');refreshButton.type='button';refreshButton.onclick=()=>refresh().catch(e=>status('Finans verisi alınamadı: '+e.message));panel.append(refreshButton);
   root.append(panel);
-  refresh().catch(e=>{const p=make('p','Finans kayıtları yüklenemedi. Yetki veya veritabanı kontrolü gerekli: '+(e.message||''));panel.append(p)});
-  try{channel=db.channel('business-finance-live').on('postgres_changes',{event:'*',schema:'public',table:'business_finance_entries'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'shipment_operations'},()=>refresh()).subscribe();}catch{}
 })();

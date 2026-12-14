@@ -43,43 +43,39 @@ async function removeObject(path: string): Promise<string | null> {
 }
 
 Deno.serve(async (req) => {
+  if (req.method !== "POST") {
+    return new Response("method not allowed", { status: 405, headers: { Allow: "POST" } });
+  }
   const secret = Deno.env.get("CLEANUP_SECRET");
   if (!secret || req.headers.get("x-cleanup-secret") !== secret) {
     return new Response("unauthorized", { status: 401 });
   }
-  const results = { abandoned_deleted: 0, retention_deleted: 0, failed: 0, errors: [] as string[] };
+
+  const results = { abandoned_deleted: 0, retention_deleted: 0, failed: 0 };
+  const groups = [
+    { rpcName: "abandoned_photo_candidates", reason: "abandoned_upload", count: "abandoned_deleted" },
+    { rpcName: "photo_retention_candidates", reason: "paid_retention", count: "retention_deleted" },
+  ] as const;
 
   try {
-    const abandoned = await rpc("abandoned_photo_candidates");
-    for (const row of abandoned ?? []) {
-      const path = row.object_path as string;
-      const err = await removeObject(path);
-      try {
-        await record(path, "abandoned_upload", err ? "failed" : "deleted", err);
-        if (err) { results.failed++; results.errors.push(`${path}: ${err}`); }
-        else results.abandoned_deleted++;
-      } catch (recErr) {
-        results.failed++;
-        results.errors.push(`${path}: record: ${(recErr as Error).message}`);
+    for (const group of groups) {
+      const rows = await rpc(group.rpcName);
+      for (const row of rows ?? []) {
+        const path = row.object_path as string;
+        const error = await removeObject(path);
+        try {
+          await record(path, group.reason, error ? "failed" : "deleted", error);
+          if (error) results.failed++;
+          else results[group.count]++;
+        } catch {
+          results.failed++;
+          console.error("Could not record photo cleanup outcome", group.reason);
+        }
       }
     }
-
-    const retention = await rpc("photo_retention_candidates");
-    for (const row of retention ?? []) {
-      const path = row.object_path as string;
-      const err = await removeObject(path);
-      try {
-        await record(path, "paid_retention", err ? "failed" : "deleted", err);
-        if (err) { results.failed++; results.errors.push(`${path}: ${err}`); }
-        else results.retention_deleted++;
-      } catch (recErr) {
-        results.failed++;
-        results.errors.push(`${path}: record: ${(recErr as Error).message}`);
-      }
-    }
-  } catch (e) {
-    return new Response(JSON.stringify({ fatal: (e as Error).message }), { status: 500 });
+    return Response.json(results, { status: results.failed ? 500 : 200 });
+  } catch {
+    console.error("Photo cleanup could not complete");
+    return Response.json({ ...results, error: "photo_cleanup_incomplete" }, { status: 500 });
   }
-
-  return new Response(JSON.stringify(results), { headers: { "content-type": "application/json" } });
 });

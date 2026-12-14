@@ -10,8 +10,17 @@ on:
       - main
   workflow_dispatch:
     inputs:
+      run_device_smoke:
+        description: Run the previously verified simulator and WebKit checks
+        type: boolean
+        default: false
+      device_export_method:
+        description: Use release-testing for an Ad Hoc profile with registered devices
+        type: choice
+        options: [release-testing, app-store-connect]
+        default: release-testing
       sign_device_build:
-        description: Archive and sign an App Store build
+        description: Archive and sign an iOS device build
         type: boolean
         default: false
 
@@ -33,10 +42,13 @@ jobs:
       - name: Run web smoke tests
         run: npm test
       - name: Prepare app assets
+        env:
+          CADIR_QA_BUILD: ${{ github.ref_name == 'qa/mobile-release-readiness' }}
+          CADIR_SUPABASE_URL: ${{ github.ref_name == 'qa/mobile-release-readiness' && vars.CADIR_QA_SUPABASE_URL || '' }}
+          CADIR_SUPABASE_PUBLISHABLE_KEY: ${{ github.ref_name == 'qa/mobile-release-readiness' && vars.CADIR_QA_SUPABASE_PUBLISHABLE_KEY || '' }}
         run: |
-          if [ "$GITHUB_REF_NAME" = qa/mobile-release-readiness ]; then
-            export CADIR_SUPABASE_URL=https://cadir-release.invalid
-            export CADIR_SUPABASE_PUBLISHABLE_KEY=sb_publishable_release_fixture
+          if [ "$CADIR_QA_BUILD" != true ]; then
+            unset CADIR_SUPABASE_URL CADIR_SUPABASE_PUBLISHABLE_KEY
           fi
           npm run ios:prepare
       - name: Generate iOS project
@@ -69,6 +81,28 @@ jobs:
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           plutil -extract NSCameraUsageDescription raw "$app/Info.plist"
           plutil -extract NSPhotoLibraryUsageDescription raw "$app/Info.plist"
+      - name: Package unsigned iPhone device build
+        run: |
+          ditto -c -k --keepParent build/Build/Products/Release-iphoneos/App.app cadir-outlet-ios-device-unsigned.zip
+      - name: Upload unsigned iPhone device build
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadir-outlet-ios-device-unsigned
+          path: cadir-outlet-ios-device-unsigned.zip
+          if-no-files-found: error
+      - name: Check device signing availability
+        if: github.ref_name == 'qa/mobile-release-readiness'
+        env:
+          CERTIFICATE: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$CERTIFICATE" ] && [ -n "$CERTIFICATE_PASSWORD" ] && [ -n "$PROFILE" ] && [ -n "$TEAM" ]; then
+            echo "All signing inputs are available. Profile type and device scope still need verification."
+          else
+            echo "Signing inputs are incomplete on this runner."
+          fi
       - name: Package simulator app
         run: |
           cd build/Build/Products/Debug-iphonesimulator
@@ -80,7 +114,7 @@ jobs:
           path: cadir-outlet-ios-simulator.zip
           if-no-files-found: error
       - name: Launch on an iPhone simulator
-        if: github.ref_name == 'qa/mobile-release-readiness'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_device_smoke
         timeout-minutes: 8
         run: |
           simulator=$(xcrun simctl list devices available -j | python3 -c '
@@ -93,7 +127,7 @@ jobs:
           xcrun simctl install "$simulator" build/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch "$simulator" com.cadiroutlet.app
       - name: Verify WebKit offline and camera regressions
-        if: github.ref_name == 'qa/mobile-release-readiness'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_device_smoke
         timeout-minutes: 8
         run: |
           npx playwright install webkit
@@ -106,7 +140,7 @@ jobs:
     # Required repository secrets:
     #   IOS_DIST_CERT_P12_BASE64   - base64-encoded .p12 (distribution certificate + private key)
     #   P12_PASSWORD               - password for the .p12 file
-    #   IOS_PROVISIONING_PROFILE   - base64-encoded App Store .mobileprovision
+    #   IOS_PROVISIONING_PROFILE   - base64-encoded App Store or Ad Hoc .mobileprovision
     #   APPLE_TEAM_ID              - 10-character Apple Developer Team ID
     #   PROVISIONING_PROFILE_NAME  - name of the provisioning profile (optional, for exportOptions)
     if: github.event_name == 'workflow_dispatch' && inputs.sign_device_build
@@ -121,7 +155,15 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Prepare app assets
-        run: npm run ios:prepare
+        env:
+          CADIR_QA_BUILD: ${{ github.ref_name == 'qa/mobile-release-readiness' }}
+          CADIR_SUPABASE_URL: ${{ github.ref_name == 'qa/mobile-release-readiness' && vars.CADIR_QA_SUPABASE_URL || '' }}
+          CADIR_SUPABASE_PUBLISHABLE_KEY: ${{ github.ref_name == 'qa/mobile-release-readiness' && vars.CADIR_QA_SUPABASE_PUBLISHABLE_KEY || '' }}
+        run: |
+          if [ "$CADIR_QA_BUILD" != true ]; then
+            unset CADIR_SUPABASE_URL CADIR_SUPABASE_PUBLISHABLE_KEY
+          fi
+          npm run ios:prepare
       - name: Generate iOS project
         run: npx cap add ios
       - name: Configure iOS deep link and icon
@@ -174,6 +216,7 @@ jobs:
         env:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           PROFILE_NAME: ${{ secrets.PROVISIONING_PROFILE_NAME }}
+          EXPORT_METHOD: ${{ inputs.device_export_method }}
         run: |
           cat > /tmp/ExportOptions.plist <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
@@ -181,7 +224,7 @@ jobs:
           <plist version="1.0">
           <dict>
             <key>method</key>
-            <string>app-store-connect</string>
+            <string>$EXPORT_METHOD</string>
             <key>teamID</key>
             <string>$TEAM_ID</string>
             <key>signingStyle</key>

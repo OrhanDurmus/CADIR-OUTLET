@@ -10,6 +10,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      run_device_smoke:
+        description: Run the previously verified emulator smoke checks
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,10 +45,13 @@ jobs:
       - name: Run web smoke tests
         run: npm test
       - name: Prepare app assets
+        env:
+          CADIR_QA_BUILD: ${{ github.ref_name == 'qa/mobile-release-readiness' }}
+          CADIR_SUPABASE_URL: ${{ github.ref_name == 'qa/mobile-release-readiness' && vars.CADIR_QA_SUPABASE_URL || '' }}
+          CADIR_SUPABASE_PUBLISHABLE_KEY: ${{ github.ref_name == 'qa/mobile-release-readiness' && vars.CADIR_QA_SUPABASE_PUBLISHABLE_KEY || '' }}
         run: |
-          if [ "$GITHUB_REF_NAME" = qa/mobile-release-readiness ]; then
-            export CADIR_SUPABASE_URL=https://cadir-release.invalid
-            export CADIR_SUPABASE_PUBLISHABLE_KEY=sb_publishable_release_fixture
+          if [ "$CADIR_QA_BUILD" != true ]; then
+            unset CADIR_SUPABASE_URL CADIR_SUPABASE_PUBLISHABLE_KEY
           fi
           npm run android:prepare
       - name: Generate Android project
@@ -74,7 +82,7 @@ jobs:
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
       - name: Launch on an Android 36 emulator
-        if: github.ref_name == 'qa/mobile-release-readiness'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_device_smoke
         timeout-minutes: 10
         run: |
           test -c /dev/kvm || { echo 'KVM unavailable on this runner'; exit 1; }

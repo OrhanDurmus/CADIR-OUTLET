@@ -1,0 +1,80 @@
+name: Verify Supabase platform and release
+
+on:
+  push:
+    branches: [qa/mobile-release-readiness]
+    paths:
+      - 'supabase/**'
+      - 'tests/supabase-platform.mjs'
+      - 'tests/release-browser.mjs'
+      - 'hesap-silme.html'
+      - 'scripts/account-deletion-help.js'
+      - 'scripts/admin-finance.js'
+      - '.github/workflows/supabase-platform.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    if: github.ref == 'refs/heads/qa/mobile-release-readiness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CI: 'true'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Start isolated Edge Runtime and Realtime
+        run: |
+          set -e
+          umask 077
+          cadir_cleanup_secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$cadir_cleanup_secret"
+          echo "CADIR_TEST_CLEANUP_SECRET=$cadir_cleanup_secret" >> "$GITHUB_ENV"
+          printf 'CLEANUP_SECRET=%s\n' "$cadir_cleanup_secret" > supabase/functions/.env
+          npx --yes supabase@2.122.1 start -x imgproxy,postgres-meta,studio,logflare,vector,supavisor
+          npx --yes supabase@2.122.1 status -o json > "$RUNNER_TEMP/cadir-local.json"
+      - name: Verify Edge Function and Realtime contracts
+        run: node tests/supabase-platform.mjs "$RUNNER_TEMP/cadir-local.json"
+      - name: Verify affected application flows
+        if: ${{ !cancelled() }}
+        run: |
+          npm test
+          if command -v google-chrome >/dev/null; then
+            export CADIR_CHROMIUM_PATH="$(command -v google-chrome)"
+          else
+            npx playwright install --with-deps chromium
+          fi
+          npm run test:release
+      - name: Stop isolated Supabase
+        if: always()
+        run: npx --yes supabase@2.122.1 stop --no-backup
+
+  transition:
+    if: github.ref == 'refs/heads/qa/mobile-release-readiness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: 'true'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify bootstrap safety and rehearse upgrade and rollback
+        run: bash supabase/release/verify-transition.sh
+      - name: Upload reviewed migration package
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadir-production-review-sql
+          path: |
+            ${{ runner.temp }}/cadir-release-sql/upgrade.sql
+            ${{ runner.temp }}/cadir-release-sql/rollback.sql
+          if-no-files-found: error

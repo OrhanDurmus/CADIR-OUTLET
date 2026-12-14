@@ -4,3 +4,5 @@ android/
 ios/
 supabase/.branches/
 supabase/.temp/
+
+supabase/functions/.env
