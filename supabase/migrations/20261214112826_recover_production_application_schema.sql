@@ -478,11 +478,6 @@ CREATE INDEX shipments_address_id_user_id_idx ON public.shipments USING btree (a
 CREATE INDEX shipments_payment_method_idx ON public.shipments USING btree (payment_method);
 CREATE INDEX shipments_user_id_idx ON public.shipments USING btree (user_id);
 CREATE INDEX star_reward_events_user_id_idx ON public.star_reward_events USING btree (user_id);
-ALTER TABLE private.photo_cleanup_audit_id_seq REPLICA IDENTITY NOTHING;
-ALTER TABLE private.photo_retention_checks_id_seq REPLICA IDENTITY NOTHING;
-ALTER TABLE public.admin_action_audit_id_seq REPLICA IDENTITY NOTHING;
-ALTER TABLE public.settings_audit_id_seq REPLICA IDENTITY NOTHING;
-ALTER TABLE public.star_reward_events_id_seq REPLICA IDENTITY NOTHING;
 
 -- Functions, triggers and row-level security
 CREATE OR REPLACE FUNCTION private.calculate_shipment_weighing_for_operation(p_shipment uuid, p_items jsonb)
