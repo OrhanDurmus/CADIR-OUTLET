@@ -4,7 +4,9 @@ on:
   push:
     branches: [qa/mobile-release-readiness]
     paths:
-      - 'supabase/**'
+      - 'supabase/migrations/20261214112826_recover_production_application_schema.sql'
+      - 'supabase/verification/**'
+      - 'supabase/history/**'
       - '.github/workflows/supabase-rebuild.yml'
   workflow_dispatch:
 
@@ -29,7 +31,7 @@ jobs:
       - name: Start empty local Supabase
         run: npx --yes supabase@2.122.1 db start
       - name: Reset from only the active migration
-        run: npx --yes supabase@2.122.1 db reset --local --no-seed
+        run: npx --yes supabase@2.122.1 db reset --local --no-seed --version 20261214112826
       - name: Compare application schema with production fingerprints
         run: python3 supabase/verification/verify.py supabase_db_cadir-migration-check --assert-empty
       - name: Stop local Supabase

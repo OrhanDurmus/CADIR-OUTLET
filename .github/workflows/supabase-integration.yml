@@ -1,0 +1,63 @@
+name: Supabase integration and browser endurance
+
+on:
+  push:
+    branches: [qa/mobile-release-readiness]
+    paths:
+      - 'supabase/**'
+      - 'tests/supabase-*.mjs'
+      - 'index.html'
+      - 'admin.html'
+      - '.github/workflows/supabase-integration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    if: github.ref == 'refs/heads/qa/mobile-release-readiness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Start local Auth, API, Storage and Mailpit
+        id: stack
+        run: |
+          set -e
+          umask 077
+          npx --yes supabase@2.122.1 start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes supabase@2.122.1 status -o json > "$RUNNER_TEMP/cadir-local.json"
+      - name: Check access, account lifecycle and concurrent writes
+        run: node tests/supabase-integration.mjs "$RUNNER_TEMP/cadir-local.json"
+      - name: Check local Supabase Security Advisor
+        if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
+        run: npx --yes supabase@2.122.1 db advisors --local --type security --level info --fail-on none -o json
+      - name: Measure browser memory and latency
+        if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
+        run: |
+          npm run web:prepare
+          if command -v google-chrome >/dev/null; then
+            export CADIR_CHROMIUM_PATH="$(command -v google-chrome)"
+          else
+            npx playwright install --with-deps chromium
+          fi
+          node tests/supabase-endurance.mjs "$RUNNER_TEMP/cadir-local.json"
+      - name: Run affected browser regressions
+        if: ${{ !cancelled() }}
+        run: |
+          npm test
+          if command -v google-chrome >/dev/null; then
+            export CADIR_CHROMIUM_PATH="$(command -v google-chrome)"
+          fi
+          npm run test:release
+      - name: Stop local Supabase
+        if: always()
+        run: npx --yes supabase@2.122.1 stop --no-backup
