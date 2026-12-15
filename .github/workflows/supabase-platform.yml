@@ -34,6 +34,9 @@ jobs:
         run: |
           set -e
           umask 077
+          sed -i -e '/^\[api\]$/a port = 59121' -e 's/^port = 54322$/port = 59122/' \
+            -e 's/^shadow_port = 54320$/shadow_port = 59120/' supabase/config.toml
+          printf '\n[inbucket]\nport = 59124\n' >> supabase/config.toml
           cadir_cleanup_secret="$(openssl rand -hex 32)"
           echo "::add-mask::$cadir_cleanup_secret"
           echo "CADIR_TEST_CLEANUP_SECRET=$cadir_cleanup_secret" >> "$GITHUB_ENV"

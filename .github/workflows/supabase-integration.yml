@@ -36,6 +36,10 @@ jobs:
         run: |
           set -e
           umask 077
+          sed -i -e 's/^project_id = .*/project_id = "cadir-integration-qa"/' \
+            -e '/^\[api\]$/a port = 59021' -e 's/^port = 54322$/port = 59022/' \
+            -e 's/^shadow_port = 54320$/shadow_port = 59020/' supabase/config.toml
+          printf '\n[inbucket]\nport = 59024\n' >> supabase/config.toml
           npx --yes supabase@2.122.1 start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
           npx --yes supabase@2.122.1 status -o json > "$RUNNER_TEMP/cadir-local.json"
       - name: Check access, account lifecycle and concurrent writes

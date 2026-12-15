@@ -2,7 +2,7 @@ name: Verify support contact on isolated QA
 
 on:
   push:
-    branches: [qa/support-contact]
+    branches: [qa/support-contact, qa/mobile-release-readiness]
     paths:
       - 'admin.html'
       - 'hesap-silme.html'

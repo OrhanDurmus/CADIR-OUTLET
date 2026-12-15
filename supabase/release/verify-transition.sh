@@ -7,7 +7,9 @@ workspace="$(mktemp -d)"
 out="${RUNNER_TEMP:-/tmp}/cadir-release-sql"
 cli=(npx --yes supabase@2.122.1)
 mkdir -p "$workspace/supabase/migrations"
-sed 's/cadir-migration-check/cadir-release-rehearsal/' supabase/config.toml > "$workspace/supabase/config.toml"
+sed -e 's/cadir-migration-check/cadir-release-rehearsal/' \
+  -e 's/^port = 54322$/port = 59222/' -e 's/^shadow_port = 54320$/shadow_port = 59220/' \
+  supabase/config.toml > "$workspace/supabase/config.toml"
 cp supabase/migrations/20261214112826_recover_production_application_schema.sql "$workspace/supabase/migrations/"
 trap '"${cli[@]}" stop --workdir "$workspace" --no-backup' EXIT
 "${cli[@]}" db start --workdir "$workspace"
