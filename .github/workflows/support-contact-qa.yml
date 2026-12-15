@@ -3,6 +3,12 @@ name: Verify support contact on isolated QA
 on:
   push:
     branches: [qa/support-contact]
+    paths:
+      - 'admin.html'
+      - 'hesap-silme.html'
+      - 'scripts/account-deletion-help.js'
+      - 'supabase/migrations/**'
+      - 'tests/support-contact.mjs'
 
 permissions:
   contents: read
