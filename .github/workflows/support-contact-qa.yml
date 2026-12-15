@@ -22,7 +22,7 @@ jobs:
       - name: Start local Supabase
         run: |
           umask 077
-          npx --yes supabase@2.122.1 start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes supabase@2.122.1 start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
           npx --yes supabase@2.122.1 status -o json > "$RUNNER_TEMP/cadir-support.json"
       - name: Verify RLS, contact writes and signed-out Chromium
         env:
