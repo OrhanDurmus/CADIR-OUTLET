@@ -1,0 +1,39 @@
+name: Verify support contact on isolated QA
+
+on:
+  push:
+    branches: [qa/support-contact]
+
+permissions:
+  contents: read
+
+jobs:
+  support-contact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Start local Supabase
+        run: |
+          umask 077
+          npx --yes supabase@2.122.1 start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes supabase@2.122.1 status -o json > "$RUNNER_TEMP/cadir-support.json"
+      - name: Verify RLS, contact writes and signed-out Chromium
+        env:
+          CADIR_QA_SUPPORT_EMAIL: ${{ vars.CADIR_QA_SUPPORT_EMAIL }}
+        run: |
+          if command -v google-chrome >/dev/null; then
+            export CADIR_CHROMIUM_PATH="$(command -v google-chrome)"
+          else
+            npx playwright install --with-deps chromium
+          fi
+          node tests/support-contact.mjs "$RUNNER_TEMP/cadir-support.json"
+      - name: Stop local Supabase
+        if: always()
+        run: npx --yes supabase@2.122.1 stop --no-backup

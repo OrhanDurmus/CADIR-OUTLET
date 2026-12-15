@@ -10,6 +10,7 @@ SUPABASE = Path(__file__).resolve().parents[1]
 TARGET = (
     "20261214115825_require_live_sessions_and_deduplicate_payment_audits.sql",
     "20261214122005_authorize_finance_realtime_notifications.sql",
+    "20261215002847_protect_support_contact.sql",
 )
 
 
@@ -74,6 +75,8 @@ def main():
         baseline, flags=re.S
     ).group()
     rollback = [
+        "DROP TRIGGER cadir_guard_support_contact ON public.app_content;",
+        "DROP FUNCTION private.cadir_guard_support_contact();",
         "DROP TRIGGER cadir_finance_shipment_changes ON public.shipment_operations;",
         "DROP TRIGGER cadir_finance_entry_changes ON public.business_finance_entries;",
         'DROP POLICY "Active AAL2 administrator receives finance notifications" ON realtime.messages;',

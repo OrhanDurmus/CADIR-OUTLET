@@ -35,9 +35,9 @@ for row in history['production']:
     print(f"INSERT INTO supabase_migrations.schema_migrations(version) VALUES ('{version}');")
 PY
 "${psql_local[@]}" < "$out/upgrade.sql"
-test "$("${psql_local[@]}" -c "select to_regprocedure('private.cadir_notify_finance_changed()') is not null and to_regprocedure('private.cadir_has_active_session()') is not null and (select count(*)=116 from supabase_migrations.schema_migrations)")" = t
-echo 'PASS reviewed upgrade installs exactly two migrations'
+test "$("${psql_local[@]}" -c "select to_regprocedure('private.cadir_notify_finance_changed()') is not null and to_regprocedure('private.cadir_has_active_session()') is not null and exists (select from pg_trigger where tgrelid='public.app_content'::regclass and tgname='cadir_guard_support_contact' and tgenabled='O') and (select count(*)=117 from supabase_migrations.schema_migrations)")" = t
+echo 'PASS reviewed upgrade installs exactly three migrations with the support contact guard'
 "${psql_local[@]}" < "$out/rollback.sql"
-test "$("${psql_local[@]}" -c "select to_regprocedure('private.cadir_notify_finance_changed()') is null and to_regprocedure('private.cadir_has_active_session()') is null and (select count(*)=114 from supabase_migrations.schema_migrations)")" = t
+test "$("${psql_local[@]}" -c "select to_regprocedure('private.cadir_notify_finance_changed()') is null and to_regprocedure('private.cadir_has_active_session()') is null and to_regprocedure('private.cadir_guard_support_contact()') is null and not exists (select from pg_trigger where tgrelid='public.app_content'::regclass and tgname='cadir_guard_support_contact') and (select count(*)=114 from supabase_migrations.schema_migrations)")" = t
 python3 supabase/verification/verify.py supabase_db_cadir-release-rehearsal --assert-empty
 echo 'PASS rollback restores the reviewed application schema and migration count'
