@@ -22,6 +22,9 @@ jobs:
       - name: Start local Supabase
         run: |
           umask 077
+          sed -i -e 's/^project_id = .*/project_id = "cadir-support-contact-qa"/' \
+            -e '/^\[api\]$/a port = 58873' -e 's/^port = 54322$/port = 58874/' \
+            -e 's/^shadow_port = 54320$/shadow_port = 58875/' supabase/config.toml
           npx --yes supabase@2.122.1 start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
           npx --yes supabase@2.122.1 status -o json > "$RUNNER_TEMP/cadir-support.json"
       - name: Verify RLS, contact writes and signed-out Chromium
