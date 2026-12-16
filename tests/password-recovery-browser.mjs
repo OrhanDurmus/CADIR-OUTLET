@@ -163,6 +163,41 @@ try {
       assert.ok((await signIn().auth.signInWithPassword({ email, password: oldPassword })).error, 'Old password is rejected');
       ok(await signIn().auth.signInWithPassword({ email, password: newPassword }), 'New password signs in');
       console.log('PASS The local email opens the project pathname, survives a delayed settings load, and changes the password');
+      // Enroll a real TOTP factor on the synthetic account, then recover again.
+      const enrolledClient=signIn();
+      ok(await enrolledClient.auth.signInWithPassword({email,password:newPassword}),'Sign in for MFA enrollment');
+      const factor=ok(await enrolledClient.auth.mfa.enroll({factorType:'totp'}),'Enroll TOTP');
+      const {createHmac}=await import('node:crypto');
+      function totp(secret){
+        let bits=0,value=0;const bytes=[];
+        for(const ch of secret.toUpperCase().replace(/=+$/,'')){const n='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(ch);assert.ok(n>=0);value=(value<<5)|n;bits+=5;if(bits>=8){bytes.push((value>>>(bits-8))&255);bits-=8;}}
+        const counter=Buffer.alloc(8);counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
+        const hash=createHmac('sha1',Buffer.from(bytes)).update(counter).digest();const offset=hash[hash.length-1]&15;
+        return String((hash.readUInt32BE(offset)&0x7fffffff)%1000000).padStart(6,'0');
+      }
+      ok(await enrolledClient.auth.mfa.challengeAndVerify({factorId:factor.id,code:totp(factor.totp.secret)}),'Verify enrollment');
+      // Generate a fresh recovery link without depending on Mailpit ordering or rate limits.
+      const link=ok(await fixture.auth.admin.generateLink({type:'recovery',email,options:{redirectTo:target}}),'Generate MFA recovery link');
+      const isolated=await browser.newContext({serviceWorkers:'block'});
+      try{
+        await isolated.route('**/*',route=>[origin,api.origin].includes(new URL(route.request().url()).origin)?route.continue():route.abort());
+        const mfaPage=await isolated.newPage();await mfaPage.goto(link.properties.action_link);
+        await mfaPage.locator('#newpass').fill('QA-MFA-'+newPassword);
+        const save=mfaPage.getByRole('button',{name:'Kaydet',exact:true});
+        await save.click();await mfaPage.locator('#recoveryMfaCode').waitFor();
+        const invalid=totp(factor.totp.secret)==='000000'?'111111':'000000';
+        await mfaPage.locator('#recoveryMfaCode').fill(invalid);
+        const denied=mfaPage.waitForEvent('dialog').then(async d=>{const msg=d.message();await d.accept();return msg;});
+        await save.click();assert.match(await denied,/Doğrulama başarısız/);
+        ok(await signIn().auth.signInWithPassword({email,password:newPassword}),'Password unchanged after invalid MFA');
+        await mfaPage.locator('#recoveryMfaCode').fill(totp(factor.totp.secret));
+        const accepted=mfaPage.waitForEvent('dialog').then(async d=>{const msg=d.message();await d.accept();return msg;});
+        await save.click();assert.equal(await accepted,'Şifre güncellendi.');
+        assert.ok((await signIn().auth.signInWithPassword({email,password:newPassword})).error);
+        ok(await signIn().auth.signInWithPassword({email,password:'QA-MFA-'+newPassword}),'MFA recovery new password works');
+        console.log('PASS Real TOTP recovery rejects incorrect code and accepts verified AAL2 password update');
+      }finally{await isolated.close();}
+
     } finally {
       allowSettings();
     }
