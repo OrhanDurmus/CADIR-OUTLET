@@ -1,0 +1,25 @@
+{
+  "project": "eircjxzqaphmenssvqwt",
+  "qa_tested_commit": "d41b0581df684da83053698922e9a7e882d8f6f7",
+  "production_main": "802b29cc211d26c62b51ecff82a1852bea9a1343",
+  "migration_count": 114,
+  "migration_version_list_md5": "39a1970ec582794cf287d06ebe080043",
+  "photo_cleanup": {
+    "version": 4,
+    "verify_jwt": false,
+    "status": "ACTIVE",
+    "archive": "CADIR-OUTLET-EDGE-BACKUP.7z",
+    "archive_bytes": 1215,
+    "archive_sha256": "6DB7D4095C1C2A1299D372746C3B556FA8BA1713EE68F327DD42A8CCD69FD802",
+    "source": "photo-cleanup/index.ts",
+    "source_bytes": 2910,
+    "source_sha256": "CC4806D3B37CF3F8539C2D908EE4FD8E22C68A6BC3429332777AFCBD07CED1FC",
+    "evidence": "Operator supplied PowerShell output: archive extraction, original local source and fresh production API download all matched SHA256. Live metadata independently read via Supabase connector. Archive retained locally; not uploaded."
+  },
+  "admin_create_staff": {
+    "version": 2,
+    "verify_jwt": true,
+    "status": "ACTIVE"
+  },
+  "limitations": "Manifest only; no deployment or rollback execution. Existing release artifacts still correspond to tested QA commit. Verify local archive availability and rollback command before deployment."
+}
