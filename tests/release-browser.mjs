@@ -77,6 +77,27 @@ try {
     console.log('Customer and admin layout fit', width, height);
   }
   await page.goto(origin);
+  fixtures.clothing_categories.push({ code: 'paused', label: 'Kadın', enabled: false, unit_price: 20 });
+  await page.evaluate(() => refreshSettings());
+  await page.evaluate(() => go('sell'));
+  const paused = page.locator('.weight-row').filter({ hasText: 'Kadın' });
+  assert.equal(await paused.count(), 1);
+  assert.match(await paused.innerText(), /Alım geçici olarak durduruldu/);
+  assert.equal(await paused.locator(':disabled').count(), 3);
+  await page.evaluate(() => { update(1, 5); adjustWeight(1, 1); });
+  assert.equal(await page.evaluate(() => weights[1]), 0);
+  fixtures.clothing_categories[1].enabled = true;
+  await page.evaluate(() => refreshSettings());
+  assert.equal(await paused.locator(':disabled').count(), 0);
+  await page.evaluate(() => { update(0, 10); update(1, 5); });
+  assert.equal(await page.evaluate(() => total()), 220);
+  fixtures.clothing_categories[1].enabled = false;
+  await page.evaluate(() => refreshSettings());
+  assert.deepEqual(await page.evaluate(() => weights), [10, 0]);
+  assert.equal(await page.evaluate(() => total()), 120);
+  console.log('Paused category visibility, controls, reopening and stale weight reset passed');
+  fixtures.clothing_categories.pop();
+  await page.evaluate(() => refreshSettings());
   const race = await page.evaluate(async () => {
     let release;
     const gate = new Promise(resolve => { release = resolve; });
@@ -103,7 +124,7 @@ try {
 
   const retry = await page.evaluate(async () => {
     account = { id: 'fixture-customer' };
-    categoryOptions = [{ code: 'fixture', label: 'Test' }];
+    categoryOptions = [{ code: 'fixture', label: 'Test', enabled: true }];
     weights = [12];
     minimumKg = 10;
     maximumKg = null;
@@ -119,6 +140,8 @@ try {
     document.body.append(address);
     window.alert = () => {};
     const requests = [];
+    const approvals = [];
+    const unpublished = [usableText('KVKK\n[E-posta]'), usableText('DOLDURULACAK')];
     let uploads = 0;
     db.storage.from = () => ({
       upload: async () => { uploads++; return { error: null }; }
@@ -126,13 +149,25 @@ try {
     db.rpc = async (name, params) => {
       if (name === 'customer_shipment_operations') return { data: [] };
       requests.push(params.p_request);
+      approvals.push({name, terms: params.p_terms});
       return requests.length === 1 ? { error: new Error('Fixture connection interruption') } : { data: 'ok' };
     };
+    acceptedTerms = '';
+    await submitOrder();
+    const noApprovalCalls = requests.length;
+    acceptedTerms = 'Eski sözleşme';
+    await submitOrder();
+    const staleApprovalCalls = requests.length;
+    acceptedTerms = appContent.terms_text;
     await Promise.all([submitOrder(), submitOrder()]);
     const initialCalls = requests.length;
     await submitOrder();
-    return { uploads, initialCalls, requests };
+    return { uploads, initialCalls, requests, approvals, unpublished, noApprovalCalls, staleApprovalCalls };
   });
+  assert.deepEqual(retry.unpublished, ['', '']);
+  assert.equal(retry.noApprovalCalls, 0);
+  assert.equal(retry.staleApprovalCalls, 0);
+  assert.deepEqual(retry.approvals, Array(2).fill({name:'submit_photo_shipment_with_terms', terms:'Test ortamı satış koşulları'}));
   assert.equal(retry.initialCalls, 1);
   assert.equal(retry.uploads, 1);
   assert.equal(retry.requests.length, 2);
