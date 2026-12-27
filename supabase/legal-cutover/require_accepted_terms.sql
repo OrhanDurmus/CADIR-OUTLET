@@ -2,7 +2,7 @@
 -- Existing signed/installed clients using the legacy RPC will no longer submit.
 BEGIN;
 CREATE OR REPLACE FUNCTION private.cadir_capture_signup_acceptance()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE expected text;
 BEGIN
   -- Only the server-managed Auth app metadata may exempt staff creation.
@@ -27,7 +27,7 @@ BEGIN
     VALUES(NEW.id,'membership',NEW.id,expected);
   RETURN NEW;
 END;
-$;
+$$;
 REVOKE EXECUTE ON FUNCTION public.submit_photo_shipment(uuid,uuid,text,jsonb,jsonb,jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.submit_catalog_shipment(uuid,text,jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.submit_catalog_shipment_once(uuid,uuid,text,jsonb) FROM PUBLIC, anon, authenticated;
