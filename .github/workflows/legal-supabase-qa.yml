@@ -59,6 +59,8 @@ jobs:
       - name: Verify legal cutover privileges on disposable database
         if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
         run: docker exec -i supabase_db_cadir-integration-qa psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/legal-cutover/require_accepted_terms.sql
+      - name: Check strict signup and disabled payment API after cutover
+        run: node tests/legal-cutover.mjs "$RUNNER_TEMP/cadir-local.json"
       - name: Stop local Supabase
         if: always()
         run: npx --yes supabase@2.122.1 stop --no-backup
