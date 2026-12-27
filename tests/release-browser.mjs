@@ -140,6 +140,8 @@ try {
     document.body.append(address);
     window.alert = () => {};
     const requests = [];
+    const approvals = [];
+    const unpublished = [usableText('KVKK\n[E-posta]'), usableText('DOLDURULACAK')];
     let uploads = 0;
     db.storage.from = () => ({
       upload: async () => { uploads++; return { error: null }; }
@@ -147,13 +149,25 @@ try {
     db.rpc = async (name, params) => {
       if (name === 'customer_shipment_operations') return { data: [] };
       requests.push(params.p_request);
+      approvals.push({name, terms: params.p_terms});
       return requests.length === 1 ? { error: new Error('Fixture connection interruption') } : { data: 'ok' };
     };
+    acceptedTerms = '';
+    await submitOrder();
+    const noApprovalCalls = requests.length;
+    acceptedTerms = 'Eski sözleşme';
+    await submitOrder();
+    const staleApprovalCalls = requests.length;
+    acceptedTerms = appContent.terms_text;
     await Promise.all([submitOrder(), submitOrder()]);
     const initialCalls = requests.length;
     await submitOrder();
-    return { uploads, initialCalls, requests };
+    return { uploads, initialCalls, requests, approvals, unpublished, noApprovalCalls, staleApprovalCalls };
   });
+  assert.deepEqual(retry.unpublished, ['', '']);
+  assert.equal(retry.noApprovalCalls, 0);
+  assert.equal(retry.staleApprovalCalls, 0);
+  assert.deepEqual(retry.approvals, Array(2).fill({name:'submit_photo_shipment_with_terms', terms:'Test ortamı satış koşulları'}));
   assert.equal(retry.initialCalls, 1);
   assert.equal(retry.uploads, 1);
   assert.equal(retry.requests.length, 2);
