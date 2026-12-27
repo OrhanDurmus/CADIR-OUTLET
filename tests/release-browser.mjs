@@ -77,6 +77,27 @@ try {
     console.log('Customer and admin layout fit', width, height);
   }
   await page.goto(origin);
+  fixtures.clothing_categories.push({ code: 'paused', label: 'Kadın', enabled: false, unit_price: 20 });
+  await page.evaluate(() => refreshSettings());
+  await page.evaluate(() => go('sell'));
+  const paused = page.locator('.weight-row').filter({ hasText: 'Kadın' });
+  assert.equal(await paused.count(), 1);
+  assert.match(await paused.innerText(), /Alım geçici olarak durduruldu/);
+  assert.equal(await paused.locator(':disabled').count(), 3);
+  await page.evaluate(() => { update(1, 5); adjustWeight(1, 1); });
+  assert.equal(await page.evaluate(() => weights[1]), 0);
+  fixtures.clothing_categories[1].enabled = true;
+  await page.evaluate(() => refreshSettings());
+  assert.equal(await paused.locator(':disabled').count(), 0);
+  await page.evaluate(() => { update(0, 10); update(1, 5); });
+  assert.equal(await page.evaluate(() => total()), 220);
+  fixtures.clothing_categories[1].enabled = false;
+  await page.evaluate(() => refreshSettings());
+  assert.deepEqual(await page.evaluate(() => weights), [10, 0]);
+  assert.equal(await page.evaluate(() => total()), 120);
+  console.log('Paused category visibility, controls, reopening and stale weight reset passed');
+  fixtures.clothing_categories.pop();
+  await page.evaluate(() => refreshSettings());
   const race = await page.evaluate(async () => {
     let release;
     const gate = new Promise(resolve => { release = resolve; });
@@ -103,7 +124,7 @@ try {
 
   const retry = await page.evaluate(async () => {
     account = { id: 'fixture-customer' };
-    categoryOptions = [{ code: 'fixture', label: 'Test' }];
+    categoryOptions = [{ code: 'fixture', label: 'Test', enabled: true }];
     weights = [12];
     minimumKg = 10;
     maximumKg = null;
