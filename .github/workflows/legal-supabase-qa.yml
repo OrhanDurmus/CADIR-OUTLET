@@ -1,17 +1,8 @@
 name: Legal release isolated Supabase verification
 
 on:
-  push:
-    branches: [legal-release-20261227]
-    paths:
-      - 'supabase/**'
-      - 'tests/supabase-*.mjs'
-      - 'tests/release-browser.mjs'
-      - 'index.html'
-      - 'scripts/admin-finance.js'
-      - 'scripts/smoke-test.mjs'
-      - 'admin.html'
-      - '.github/workflows/supabase-integration.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +10,7 @@ permissions:
 
 jobs:
   integration:
-    if: github.ref == 'refs/heads/legal-release-20261227'
+    if: github.head_ref == 'legal-release-20261227' || github.ref == 'refs/heads/legal-release-20261227'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
