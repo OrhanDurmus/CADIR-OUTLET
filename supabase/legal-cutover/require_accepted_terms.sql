@@ -1,6 +1,8 @@
 -- Execute only AFTER the new RPC migration and compatible clients are verified.
 -- Existing signed/installed clients using the legacy RPC will no longer submit.
 BEGIN;
+-- Initial release: preserve historical payment records; disable new selections.
+UPDATE public.payment_methods SET enabled=false WHERE code IN ('PTT havale','BİM alışveriş kartı') AND enabled;
 CREATE OR REPLACE FUNCTION private.cadir_capture_signup_acceptance()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE expected text;
