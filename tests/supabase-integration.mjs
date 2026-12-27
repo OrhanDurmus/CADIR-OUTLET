@@ -338,7 +338,10 @@ await check('Legal shipment rejects missing or stale terms and accepts concurren
   assert.equal(ok(await owner.api.rpc('submit_photo_shipment_with_terms',accepted),'Retry original acceptance'),results[0].data);
 });
 await check('Signup rejects stale explicit acceptance and accepts current membership text', async () => {
-  const data = {signup_contract_accepted:true,signup_contract_text:'Stale membership'};
+  const data = {adult_confirmed:true,signup_contract_accepted:true,signup_contract_text:'Stale membership'};
+  for (const adult of [undefined,false,'true']) {
+    assert.ok((await fixture.auth.admin.createUser({email:'age-'+String(adult)+'-'+code+'@example.com',password,email_confirm:true,user_metadata:{...data,adult_confirmed:adult,signup_contract_text:'Synthetic membership v1'}})).error,'Missing or invalid adult declaration must fail');
+  }
   assert.ok((await fixture.auth.admin.createUser({email:'stale-'+code+'@example.com',password,email_confirm:true,user_metadata:data})).error);
   ok(await fixture.auth.admin.createUser({email:'legal-'+code+'@example.com',password,email_confirm:true,user_metadata:{...data,signup_contract_text:'Synthetic membership v1'}}),'Current explicit acceptance');
 });
