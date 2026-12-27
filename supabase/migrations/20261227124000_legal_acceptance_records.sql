@@ -62,6 +62,9 @@ BEGIN
   IF NEW.raw_user_meta_data->'signup_contract_accepted' IS DISTINCT FROM 'true'::jsonb THEN
     RETURN NEW;
   END IF;
+  IF NEW.raw_user_meta_data->'adult_confirmed' IS DISTINCT FROM 'true'::jsonb THEN
+    RAISE EXCEPTION 'Üyelik için 18 yaş beyanı gerekli.';
+  END IF;
   SELECT btrim(signup_contract_text) INTO expected FROM public.app_content WHERE id=true FOR SHARE;
   IF expected IS NULL OR expected='' OR expected ~ '[[][^]]+[]]'
      OR expected ~* 'YAYIN ÖNCESİ|DOLDURULACAK|yayımlanamaz'
