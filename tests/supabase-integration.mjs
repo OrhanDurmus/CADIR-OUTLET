@@ -309,5 +309,39 @@ await check('Password-reset email is delivered and consumed entirely through loc
   ok(await client().auth.signInWithPassword({ email: recovery.email, password: changedPassword }), 'New password works');
 });
 
+
+await check('Legal content requires AAL2 admin and rejects incomplete documents', async () => {
+  for (const api of [owner.api, staff.api, admin.api]) {
+    const result = await api.from('app_content').update({terms_text:'Unauthorized QA'}).eq('id',true);
+    const current = ok(await anon.from('app_content').select('terms_text').eq('id',true).single(), 'Public terms');
+    assert.notEqual(current.terms_text,'Unauthorized QA');
+  }
+  assert.ok((await adminAal2.from('app_content').update({terms_text:'[E-posta]'}).eq('id',true)).error);
+  ok(await adminAal2.from('app_content').update({terms_text:'Synthetic purchase terms v1',signup_contract_text:'Synthetic membership v1'}).eq('id',true),'Publish local QA terms');
+});
+await check('Legal shipment rejects missing or stale terms and accepts concurrent exact retries', async () => {
+  const id = randomUUID();
+  const photoPath = [owner.id,id,'women',randomUUID()+'.jpg'].join('/');
+  ok(await owner.api.storage.from('garment-photos').upload(photoPath,photo,{contentType:'image/jpeg'}),'Legal photo');
+  const payload = {...shipmentPayload,p_request:id,p_photos:{women:[photoPath]}};
+  for (const p_terms of [null,'','Stale terms']) {
+    assert.ok((await owner.api.rpc('submit_photo_shipment_with_terms',{...payload,p_terms})).error);
+  }
+  assert.deepEqual(ok(await fixture.from('shipment_requests').select('shipment_id').eq('request_id',id),'No rejected request'),[]);
+  const accepted = {...payload,p_terms:'Synthetic purchase terms v1'};
+  assert.ok((await anon.rpc('submit_photo_shipment_with_terms',accepted)).error);
+  const results = await Promise.all(Array.from({length:4},()=>owner.api.rpc('submit_photo_shipment_with_terms',accepted)));
+  assert.equal(new Set(results.map(x=>ok(x,'Accepted legal shipment'))).size,1);
+  assert.ok((await owner.api.rpc('submit_photo_shipment_with_terms',{...accepted,p_terms:'Different terms'})).error);
+  assert.ok((await owner.api.rpc('submit_photo_shipment_with_terms',{...shipmentPayload,p_terms:accepted.p_terms})).error,'Legacy shipment cannot acquire retroactive acceptance');
+  ok(await adminAal2.from('app_content').update({terms_text:'Synthetic purchase terms v2'}).eq('id',true),'Update local terms');
+  assert.equal(ok(await owner.api.rpc('submit_photo_shipment_with_terms',accepted),'Retry original acceptance'),results[0].data);
+});
+await check('Signup rejects stale explicit acceptance and accepts current membership text', async () => {
+  const data = {signup_contract_accepted:true,signup_contract_text:'Stale membership'};
+  assert.ok((await fixture.auth.admin.createUser({email:'stale-'+code+'@example.com',password,email_confirm:true,user_metadata:data})).error);
+  ok(await fixture.auth.admin.createUser({email:'legal-'+code+'@example.com',password,email_confirm:true,user_metadata:{...data,signup_contract_text:'Synthetic membership v1'}}),'Current explicit acceptance');
+});
+
 console.log(JSON.stringify({ passed, failed }));
 process.exitCode = Number(failed > 0);
