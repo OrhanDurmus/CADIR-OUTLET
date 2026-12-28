@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 const require = createRequire(import.meta.url);
 const output = resolve('www');
 const files = [
-  'index.html', 'admin.html', 'hesap-silme.html', 'app-config.js', 'native-auth.js',
+  'index.html', 'admin.html', 'hesap-silme.html', 'privacy.html', 'app-config.js', 'native-auth.js',
   'logo.svg', 'logo.png', 'manifest.webmanifest', 'sw.js',
   'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png',
   '.well-known/assetlinks.json',
