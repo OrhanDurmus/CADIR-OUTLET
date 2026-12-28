@@ -346,5 +346,22 @@ await check('Signup rejects stale explicit acceptance and accepts current member
   ok(await fixture.auth.admin.createUser({email:'legal-'+code+'@example.com',password,email_confirm:true,user_metadata:{...data,signup_contract_text:'Synthetic membership v1'}}),'Current explicit acceptance');
 });
 
+await check('Return preference is owner-only, explicit, immutable and visible to authorized admin', async () => {
+  const id=randomUUID(), photoPath=[owner.id,id,'women',randomUUID()+'.jpg'].join('/');
+  ok(await owner.api.storage.from('garment-photos').upload(photoPath,photo,{contentType:'image/jpeg'}),'Return photo');
+  const sid=ok(await owner.api.rpc('submit_photo_shipment_with_terms',{...shipmentPayload,p_request:id,p_photos:{women:[photoPath]},p_terms:'Synthetic purchase terms v2'}),'Return fixture shipment');
+  const payload={p_shipment_id:sid,p_decision:'return',p_scope:'rejected'};
+  const rpc=(api,p=payload)=>api.rpc('submit_shipment_rejected_disposition',p);
+  assert.ok((await rpc(owner.api)).error,'No return before weighing');
+  ok(await adminAal2.rpc('admin_upsert_shipment_operation',{p_operation:{shipment_id:sid,stage:'weighed',actual_items:{women:6}}}),'Partial weighing');
+  for(const api of [anon,other.api,staff.api,adminAal2])assert.ok((await rpc(api)).error,'Only owner can decide');
+  assert.deepEqual(ok(await owner.api.from('shipment_rejected_dispositions').select('decision').eq('shipment_id',sid),'No implicit preference'),[]);
+  const results=await Promise.all(Array.from({length:4},()=>rpc(owner.api)));
+  for(const result of results){const row=ok(result,'Return retry');assert.equal(row.decision,'return');assert.equal(row.return_scope,'rejected');assert.ok(Number(row.rejected_kg)>0);}
+  assert.ok((await rpc(owner.api,{...payload,p_decision:'waive'})).error,'Conflicting decision rejected');
+  for(const api of [owner.api,adminAal2])assert.equal(ok(await api.from('shipment_rejected_dispositions').select('decision').eq('shipment_id',sid),'Authorized return view').length,1);
+  for(const api of [other.api,anon,admin.api])await hidden(api.from('shipment_rejected_dispositions').select('decision').eq('shipment_id',sid),'Unauthorized return view');
+});
+
 console.log(JSON.stringify({ passed, failed }));
 process.exitCode = Number(failed > 0);
