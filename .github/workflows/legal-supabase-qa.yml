@@ -1,0 +1,66 @@
+name: Legal release isolated Supabase verification
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    if: github.head_ref == 'legal-release-20261227' || github.ref == 'refs/heads/legal-release-20261227'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Start local Auth, API, Storage and Mailpit
+        id: stack
+        run: |
+          set -e
+          umask 077
+          sed -i -e 's/^project_id = .*/project_id = "cadir-integration-qa"/' \
+            -e '/^\[api\]$/a port = 59021' -e 's/^port = 54322$/port = 59022/' \
+            -e 's/^shadow_port = 54320$/shadow_port = 59020/' supabase/config.toml
+          printf '\n[inbucket]\nport = 59024\n' >> supabase/config.toml
+          npx --yes supabase@2.122.1 start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes supabase@2.122.1 status -o json > "$RUNNER_TEMP/cadir-local.json"
+      - name: Check access, account lifecycle and concurrent writes
+        run: node tests/supabase-integration.mjs "$RUNNER_TEMP/cadir-local.json"
+      - name: Check local Supabase Security Advisor
+        if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
+        run: npx --yes supabase@2.122.1 db advisors --local --type security --level info --fail-on none -o json
+      - name: Measure browser memory and latency
+        if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
+        run: |
+          npm run web:prepare
+          if command -v google-chrome >/dev/null; then
+            export CADIR_CHROMIUM_PATH="$(command -v google-chrome)"
+          else
+            npx playwright install --with-deps chromium
+          fi
+          node tests/supabase-endurance.mjs "$RUNNER_TEMP/cadir-local.json"
+      - name: Run affected browser regressions
+        if: ${{ !cancelled() }}
+        run: |
+          npm test
+          if command -v google-chrome >/dev/null; then
+            export CADIR_CHROMIUM_PATH="$(command -v google-chrome)"
+          fi
+          npm run test:release
+      - name: Verify legal cutover privileges on disposable database
+        if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
+        run: docker exec -i supabase_db_cadir-integration-qa psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/legal-cutover/require_accepted_terms.sql
+      - name: Check strict signup and disabled payment API after cutover
+        run: node tests/legal-cutover.mjs "$RUNNER_TEMP/cadir-local.json"
+      - name: Stop local Supabase
+        if: always()
+        run: npx --yes supabase@2.122.1 stop --no-backup

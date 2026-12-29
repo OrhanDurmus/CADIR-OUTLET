@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gizlilik Politikası | ÇADIR OUTLET</title>
+<style>body{margin:0;background:#101116;color:#f5f5f5;font:16px/1.65 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:28px 20px}a{color:#e7ff65}img{width:96px;height:auto}h1{line-height:1.2}article{white-space:pre-wrap;overflow-wrap:anywhere}button{font:inherit;padding:8px 16px} </style></head>
+<body><main><a href="./index.html"><img src="./logo.svg" alt="ÇADIR OUTLET"></a><h1>Gizlilik Politikası</h1><p id="status" role="status">Gizlilik politikası yükleniyor…</p><article id="policy" hidden></article><button id="retry" hidden>Tekrar dene</button><p><a href="./index.html">Uygulamaya dön</a></p></main>
+<script src="./scripts/vendor/supabase.js"></script><script src="./app-config.js"></script>
+<script>
+'use strict';
+const statusEl=document.getElementById('status'), policy=document.getElementById('policy'), retry=document.getElementById('retry');
+async function loadPolicy(){
+  retry.hidden=true;policy.hidden=true;policy.textContent='';statusEl.hidden=false;statusEl.textContent='Gizlilik politikası yükleniyor…';
+  try {
+    const db=window.supabase.createClient(window.cadirConfig.url,window.cadirConfig.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:(input,init)=>fetch(input,{...init,cache:'no-store'})}});
+    const {data,error}=await db.from('app_content').select('privacy_text').eq('id',true).single();
+    if(error)throw error;
+    const value=String(data?.privacy_text||'').trim();
+    if(!value||/\[[^\]]+\]|YAYIN ÖNCESİ|DOLDURULACAK|yayımlanamaz/i.test(value))throw new Error('Unavailable');
+    policy.textContent=value;policy.hidden=false;statusEl.hidden=true;
+  }catch{statusEl.textContent='Gizlilik politikası şu anda görüntülenemiyor. Lütfen daha sonra tekrar deneyin.';retry.hidden=false;}
+}
+retry.addEventListener('click',loadPolicy);loadPolicy();
+</script></body></html>
