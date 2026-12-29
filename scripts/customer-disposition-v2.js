@@ -171,7 +171,10 @@ function openRejectedReturnDialog() {
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
-  dialog.append(title, tabs, summary, note, confirmButton, cancelButton);
+  const shippingNotice = document.createElement('p');
+  shippingNotice.className = 'notice';
+  shippingNotice.textContent = 'İade kargo ücreti müşteriye aittir. Kesin masraf ve iade yöntemi için işletmeden bilgi alın. Bu talep otomatik ücret tahsilatı veya kargo işlemi başlatmaz.';
+  dialog.append(title, tabs, summary, note, shippingNotice, confirmButton, cancelButton);
   document.body.append(dialog);
   chooseScope(scope);
   dialog.showModal();
@@ -203,6 +206,9 @@ function renderRejectedDisposition() {
     ? 'Onaylanmayan: ' + split.rejectedKg.toFixed(2) + ' kg — tüm gönderi iade talebine dahil.'
     : 'Onaylanmayan: ' + split.rejectedKg.toFixed(2) + ' kg — aşağıdaki tercih yalnızca bu miktar için geçerlidir.';
   panel.append(approvedLine, rejectedLine);
+  const consentNotice = document.createElement('p');
+  consentNotice.textContent = 'İade kargo ücreti müşteriye aittir. Tercih bildirmemeniz feragat anlamına gelmez.';
+  panel.append(consentNotice);
 
   if (order.disposition) {
     const message = document.createElement('p');
